@@ -56,3 +56,9 @@ from source.
 - **Mosh-Pro** is a commercial app by Airtight Interactive, not an MLow tool.
 - ~M.Texture~ also lives in its own repo, [0xmlow/mtexture](https://github.com/0xmlow/mtexture).
   The copy here is a snapshot.
+
+## License
+
+- **Code**: MIT, see [`LICENSE`](LICENSE). Fork it, change it, ship it.
+- **Art and brand marks**: © MLow, all rights reserved, not CC0. See
+  [`ART-LICENSE.md`](ART-LICENSE.md) for exactly which files that covers.
