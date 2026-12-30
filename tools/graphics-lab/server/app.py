@@ -405,23 +405,24 @@ def bucket():
     return storage.Client().bucket(BUCKET)
 
 
-def store_list():
+def store_list(who=""):
     if BUCKET:
-        rows = [{"id": b.name[7:-5], "name": (b.metadata or {}).get("title", "Untitled"), "saved": b.updated.isoformat()} for b in bucket().list_blobs(prefix="boards/")]
+        rows = [{"id": b.name[7:-5], "name": (b.metadata or {}).get("title", "Untitled"), "saved": b.updated.isoformat(), "who": (b.metadata or {}).get("who", "")} for b in bucket().list_blobs(prefix="boards/")]
     else:
         rows = []
         for p in STORE.glob("*.json"):
             try:   # one damaged file must not hide the others
-                rows.append({"id": p.stem, "name": json.loads(p.read_text()).get("name", "Untitled"), "saved": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))})
+                d = json.loads(p.read_text())
+                rows.append({"id": p.stem, "who": d.get("who", ""), "name": d.get("name", "Untitled"), "saved": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))})
             except (OSError, ValueError, AttributeError):
                 print("skipped a damaged board:", p.name, file=sys.stderr)
-    return sorted(rows, key=lambda r: r["saved"], reverse=True)
+    return sorted(({k: v for k, v in r.items() if k != "who"} for r in rows if r["who"] == who), key=lambda r: r["saved"], reverse=True)
 
 
-def store_put(i, name, body):
+def store_put(i, name, body, who=""):
     if BUCKET:
         b = bucket().blob(f"boards/{i}.json")
-        b.metadata = {"title": name}
+        b.metadata = {"title": name, **({"who": who} if who else {})}
         b.upload_from_string(body, "application/json")
     else:
         STORE.mkdir(parents=True, exist_ok=True)
@@ -440,7 +441,7 @@ def store_get(i):
 
 async def boards(request):
     if request.method == "GET":
-        return JSONResponse(await asyncio.to_thread(store_list))
+        return JSONResponse(await asyncio.to_thread(store_list, request.scope.get("member") or ""))
     body = await request.body()
     if len(body) > 30 * 1024 * 1024:
         return JSONResponse({"error": "That board is over 30 MB. Use smaller pictures."}, 400)
@@ -451,21 +452,53 @@ async def boards(request):
             raise ValueError
     except (ValueError, AttributeError):
         return JSONResponse({"error": "That board could not be read"}, 400)
-    d["id"] = i
-    await asyncio.to_thread(store_put, i, str(d.get("name", "Untitled"))[:80], json.dumps(d).encode())
+    me, old = request.scope.get("member") or "", await asyncio.to_thread(store_get, i)
+    if old and json.loads(old).get("who", "") != me:   # somebody else's board: keep theirs, save this as a new one
+        i = uuid.uuid4().hex
+    d["id"], d["who"] = i, me
+    await asyncio.to_thread(store_put, i, str(d.get("name", "Untitled"))[:80], json.dumps(d).encode(), me)
+    if me and d.get("layers"):   # a first saved design is what makes a friend count
+        await asyncio.to_thread(members.reward, me)
     return JSONResponse({"id": i})
 
 
 async def board(request):
     i = request.path_params["id"]
     data = await asyncio.to_thread(store_get, i) if re.fullmatch(r"[0-9a-f]{32}", i) else None
+    if data and json.loads(data).get("who", "") != (request.scope.get("member") or ""):
+        data = None
     return Response(data, media_type="application/json") if data else JSONResponse({"error": "No such board"}, 404)
+
+
+@quick
+async def fontpack(request):
+    """A font to take away: the file, a web version, how to use it on a page, and its license."""
+    f = FONTS.get(request.path_params["name"])
+    if not f:
+        raise Bad("I do not have that font")
+    path = WEB / "fonts" / f["file"]
+
+    def pack():
+        import zipfile
+        web, out, tt = io.BytesIO(), io.BytesIO(), TTFont(path)
+        tt.flavor = "woff2"
+        tt.save(web)
+        stem, lic = path.stem, WEB / "licenses" / f.get("licenseFile", "")
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(path, path.name)
+            z.writestr(stem + ".woff2", web.getvalue())
+            z.writestr("use on a web page.css", f"@font-face {{ font-family: '{f['name']}'; src: url('{stem}.woff2') format('woff2'); }}\nh1 {{ font-family: '{f['name']}', sans-serif; }}\n")
+            z.writestr("READ ME.txt", f"{f['name']}\nBy {f['by']}\nLicense: {f['license']}\n\nOpen the {path.suffix[1:].upper()} file to install it. The WOFF2 file is for web pages.\n")
+            if lic.is_file():
+                z.write(lic, "LICENSE.txt")
+        return out.getvalue()
+    return Response(await asyncio.to_thread(pack), media_type="application/zip")
 
 
 async def health(request):
     themes = sorted(p.stem for p in Path(MAPS, "themes").glob("*.json")) if MAPS else []
     return JSONResponse({"ok": True, "cloud": bool(os.environ.get("K_SERVICE")), "mapThemes": themes,
-                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir() and not hidden("apps/cards"), "gate": bool(gate.active), "gemini": bool(find.PROJECT), "price": find.PRICE})
+                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir() and not hidden("apps/cards"), "gate": bool(gate.active), "gemini": bool(find.PROJECT), "price": find.PRICE, "member": bool(request.scope.get("member")), "units": members.UNITS})
 
 
 def hidden(path):
@@ -492,7 +525,7 @@ class Guard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         heads = dict(scope["headers"])
-        if scope["method"] == "POST" and heads.get(b"sec-fetch-site", b"same-origin") not in (b"same-origin", b"none"):
+        if scope["method"] == "POST" and heads.get(b"sec-fetch-site", b"same-origin") not in (b"same-origin", b"none") and not (scope["path"].startswith("/api/m/") and members.CANVA.fullmatch(heads.get(b"origin", b"").decode("latin-1"))):
             return await JSONResponse({"error": "Not allowed"}, 403)(scope, receive, send)
         if int(heads.get(b"content-length") or 0) > 40 * 1024 * 1024:
             return await JSONResponse({"error": "That is too large to send in one go"}, 413)(scope, receive, send)
@@ -512,8 +545,23 @@ P = ["POST"]
 app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimum_size=2000)], routes=[
     Route("/api/health", health), Route("/api/vectorize", vectorize, methods=P), Route("/api/primitive", primitive, methods=P),
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
-    Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), 
+    Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), Route("/api/fontpack/{name}", fontpack),
     Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
     Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, *members.routes, Route("/art.json", art_list), Mount("/", Files(directory=WEB, html=True))])
+def forget(who):
+    """A member left: their boards and pictures go too."""
+    if BUCKET:
+        for b in [*bucket().list_blobs(prefix="boards/"), *bucket().list_blobs(prefix="made/")]:
+            if (b.metadata or {}).get("who") == who:
+                b.delete()
+        return
+    for r in store_list(who):
+        (STORE / f"{r['id']}.json").unlink(missing_ok=True)
+    for r in find.history(who):
+        for e in (".webp", ".webp.meta"):
+            (find.STORE / "made" / (r["id"] + e)).unlink(missing_ok=True)
+
+
+members.forget, gate.visitor = forget, members.visitor
 gate.lets_in = members.lets_in   # the sign-up pages and the command line tool, only when LAB_JOIN is set
 app = gate.guard(app)   # outermost, so nothing gets past the password when there is one

@@ -3,7 +3,7 @@
 It wraps the finished app, so nothing (pages, pictures, boards, the AI connection) is reached without the signed cookie.
 If LAB_PASSWORD is set but blank, or the Cloud Run service is named *-web and has none, the lab stays shut.
 """
-import asyncio, base64, hashlib, hmac, os, sys, time
+import asyncio, base64, hashlib, hmac, os, re, sys, time
 from collections import deque
 from pathlib import Path
 from urllib.parse import parse_qs, quote
@@ -16,28 +16,31 @@ SERVICE = os.environ.get("K_SERVICE", "")
 COOKIE, DAYS = "__Host-lab", 30
 EACH, ALL, WINDOW, HOUR = 8, 200, 900, 3600   # wrong guesses: 8 in 15 minutes from one address, 200 an hour from everyone
 active = None
+visitor = None                 # set by members.py: who is signed in with an invite, if anyone
 lets_in = lambda path: False   # set by members.py: addresses that do their own checking
 
 _uri = lambda kind, path: f"data:{kind};base64," + base64.b64encode((WEB / path).read_bytes()).decode()
 
 
 def page(note=""):
-    return PAGE.replace("NOTE", f'<p class="note" role="alert">{note}</p>' if note else "")
+    return PAGE.replace("DOOR", '<p class="small"><a href="/door">I have an invite</a></p>' if lets_in("/door") else '<p class="small">Invite only for now.</p>').replace("NOTE", f'<p class="note" role="alert">{note}</p>' if note else "")
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>MLow Graphics Lab</title><link rel="icon" href="ICON"><style>
 @font-face{font-family:Redacted;src:url(FONT)}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#e7eaed;color:#0d0d0d;font:17px/1.45 system-ui,sans-serif}
-main{width:min(100%,460px)}img{display:block;height:28px;width:auto;margin-bottom:56px}
-h1{font:400 clamp(52px,15vw,84px)/.95 Redacted,sans-serif;margin:0 0 32px;text-transform:uppercase}
+main{width:min(100%,460px)}p{margin:0 0 16px}.strip{width:100%!important;height:auto!important;margin:8px 0 28px!important}.small{font-size:15px;color:#3b4650;margin:16px 0 0}a{color:#1b4fe0}img{display:block;height:28px;width:auto;margin-bottom:56px}
+h1{font:400 clamp(46px,12vw,76px)/.95 Redacted,sans-serif;margin:0 0 20px;text-transform:uppercase}
 label{display:block;font-weight:600;margin-bottom:8px}form{display:grid}
 input,button{font:inherit;border:0;border-radius:12px;padding:14px 16px;min-height:52px;width:100%}
 input{background:#fff;color:inherit;border:1px solid #87919b}button{margin-top:12px;background:#0d0d0d;color:#fff;font-weight:600;cursor:pointer}button:hover{background:#2962ff}
 :focus-visible{outline:3px solid #2962ff;outline-offset:2px}.note{margin:0 0 20px;font-weight:600}
-</style></head><body><main><img src="LOGO" alt="MLow Graphics Lab"><h1>Come on in</h1>NOTE
-<form method="post" action="/sign-in"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required autofocus><button>Open the lab</button></form></main></body></html>"""
-PAGE = PAGE.replace("ICON", _uri("image/png", "favicon.png")).replace("FONT", _uri("font/otf", "fonts/n3w-redacted.otf")).replace("LOGO", _uri("image/png", "logo.png"))
+</style></head><body><main><img src="LOGO" alt="MLow Graphics Lab"><h1>Make something new</h1><p>MLow's design studio. Posters, memes, lettering and patterns, made with the art and fonts of an artist in New York.</p><img class="strip" src="STRIP" alt="Cutouts from MLow's paintings">NOTE
+<form method="post" action="/sign-in"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required autofocus><button>Open the lab</button></form>DOOR</main></body></html>"""
+SHELL = PAGE[:PAGE.index("<h1>")].replace("MLow Graphics Lab</title>", "TITLE, MLow Graphics Lab</title>").replace("</style>", ".code{display:block;font:700 40px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:0 0 20px}.go{display:block;text-align:center;background:#0d0d0d;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-weight:600}#mail{margin-top:24px}</style>") + "INSIDE</main></body></html>"
+PAGE = PAGE.replace("ICON", _uri("image/png", "favicon.png")).replace("FONT", _uri("font/otf", "fonts/n3w-redacted.otf")).replace("LOGO", _uri("image/png", "logo.png")).replace("STRIP", _uri("image/webp", "door.webp"))
+SHELL = SHELL.replace("ICON", _uri("image/png", "favicon.png")).replace("FONT", _uri("font/otf", "fonts/n3w-redacted.otf")).replace("LOGO", _uri("image/png", "logo.png"))
 HEAD = {"cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer",
         "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}
 
@@ -121,6 +124,11 @@ class Gate:
             return await self.sign_in(request)
         if self.good(request.cookies.get(COOKIE)):
             return RedirectResponse("/", 303, HEAD) if path == "/sign-in" else None
+        if visitor and (me := await visitor(request)):
+            if re.match(r"/(api/agent|mcp|openapi\.json)", path):   # these make designs without counting them. Members have /connect.
+                return JSONResponse({"error": "Use /connect with your own key"}, 403, HEAD)
+            request.scope["member"] = me
+            return None
         if request.method in ("GET", "HEAD") and "text/html" in request.headers.get("accept", ""):
             return HTMLResponse(page(), 401, HEAD)
         return JSONResponse({"error": "Please sign in"}, 401, HEAD)

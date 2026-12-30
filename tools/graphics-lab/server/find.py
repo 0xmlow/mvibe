@@ -295,13 +295,16 @@ def load(name):
     return p.read_bytes() if p.exists() else None
 
 
-def history():
+charge = None   # set by members.py: members pay with their own pictures
+
+
+def history(who=""):
     if BUCKET:
         rows = [{"id": b.name[5:-5], "at": b.updated.isoformat(), **(b.metadata or {})} for b in bucket().list_blobs(prefix="made/") if b.name.endswith(".webp")]
     else:
         rows = [{"id": p.stem, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime)), **(json.loads(Path(str(p) + ".meta").read_text()) if Path(str(p) + ".meta").exists() else {})}
                 for p in (STORE / "made").glob("*.webp")]
-    return sorted(rows, key=lambda r: r["at"], reverse=True)[:200]
+    return sorted(({k: v for k, v in r.items() if k != "who"} for r in rows if r.get("who", "") == who), key=lambda r: r["at"], reverse=True)[:200]
 
 
 today = lambda: time.strftime("%Y-%m-%d", time.gmtime())
@@ -323,17 +326,68 @@ def cost(use):
     return (use.get("promptTokenCount", 0) * 1.5 + (use.get("thoughtsTokenCount", 0) + out.get("TEXT", 0)) * 7.5 + out.get("IMAGE", 0) * 30) / 1e6
 
 
+STYLES = json.loads((Path(__file__).resolve().parent.parent / "web" / "styles.json").read_text())
+PRESET = {p["id"]: p for p in STYLES["presets"]}
+MADE = {"Flat graphic": "Flat screen print graphic with crisp edges and at most five ink colours.", "Worn print": "Screen print on old cloth, soft cracked ink and a little fading.", "Poster": "Printed poster with real paper grain, the design filling the sheet.",
+        "Sticker": "Die cut vinyl sticker with an even white edge all round.", "Embroidery": "Made entirely of dense embroidery thread with visible stitches.", "Neon": "Made of real glass neon tubes on a dark wall.", "Enamel pin": "Hard enamel pin with raised metal lines.",
+        "Riso print": "Two colour risograph print with grain and slightly shifted inks.", "3D object": "A real object made in glossy plastic and metal, soft studio light."}
+DRAWN = {"Cartoon": "a clean modern cartoon with bold outlines and flat colour", "Comic book": "a printed comic book panel with ink lines and halftone dots", "Clay": "a stop motion clay model scene with finger marks", "Toy figures": "plastic toy figures in a small model set",
+         "Pixel art": "16 bit pixel art", "Pencil": "a loose pencil drawing on white paper", "Paper cut": "layered cut paper with small shadows", "Old engraving": "a black and white newspaper engraving", "Felt puppets": "hand sewn felt puppets on a small stage", "Oil painting": "a thick brush oil painting with exaggerated shapes"}
+QUOTED = ("word", "line", "number", "month")
+
+
+def preset_prompt(d):
+    """A filled in preset, as the words Gemini gets. The website and the command line both come through here."""
+    p = PRESET.get(str(d.get("style")))
+    if not p:
+        raise Bad("I do not have that preset")
+    b = d.get("blanks") if isinstance(d.get("blanks"), dict) else {}
+    says = {k: re.sub(r'[\s"{}]+', " ", str(b.get(k) if b.get(k) is not None else v)).strip()[:90] for k, v in p["start"].items()}
+    if "word" in says and not says["word"]:
+        raise Bad("Type the main words first")
+    text = p["say"]
+    for k, v in says.items():
+        text = text.replace("{" + k + "}", (f'"{v}"' if v else "no words") if k in QUOTED else v or "anything that fits")
+    words = [says[k] for k in QUOTED if says.get(k)]
+    ground = STYLES["grounds"].get(d.get("ground") or p["ground"], STYLES["grounds"]["paper"])
+    colours = re.sub(r"[^\w ,#]+", " ", str(d.get("colours") or "")).strip()[:80]
+    return (f"{text}. {MADE.get(d.get('made'), MADE['Flat graphic'])} " + (f"Main colours: {colours}. " if colours else "")
+            + ("On a transparent background with nothing behind it. " if d.get("clear") else f"On a plain {ground}. ")
+            + "One idea, centred, with generous empty space around it. The standard of the best streetwear graphics: simple, exact, a little funny. "
+            + "Spell these exactly, letter for letter: " + ", ".join(f'"{w}"' for w in words) + ". Add other small text only if the description asks for it. "
+            + "No shirt, no mock-up, no border around the picture, no signature, no brand names or logos.")
+
+
+def star_prompt(d):
+    """Puts someone into a meme. Always redrawn, never photo real, so nobody can mistake it for a photo of a thing that happened."""
+    look, who = DRAWN.get(d.get("made")), re.sub(r"[^\w ,'-]+", " ", str(d.get("who") or "")).strip()[:80]
+    if not look:
+        raise Bad("Pick how it should be drawn")
+    if d.get("yes") is not True:
+        raise Bad("Tick the box first. Only use yourself, or an adult who said yes.")
+    return (f"The first picture is a meme. The second picture shows a person or a character. Redraw the whole first picture as {look}, and give the part of {who or 'the main person'} to the one from the second picture. "
+            "Keep the scene, the framing, the poses and the expressions of the first picture so the joke still reads. Keep the second one recognisable by hair, glasses, beard, colours and clothing, but drawn in this style. "
+            "Everything must clearly be a drawing or a model, never a realistic photograph. Everyone keeps ordinary clothes. Nothing sexual, no injuries, no weapons, drugs or hateful symbols that were not in the first picture. "
+            "If the second picture shows a child, do not make a picture. Fill the whole frame to every edge, with no border, panel frame or margin. Leave out all words, captions and watermarks.")
+
+
 def request_for(d):
     """Turn what the studio sent into a Gemini request, and the most it is likely to cost."""
     task, prompt, size = d.get("task", "make"), str(d.get("prompt", "")).strip()[:4000], d.get("size", "1K")
-    if task not in ("make", "change", "layers"):
+    if task == "style":
+        prompt = preset_prompt(d)
+    if task == "star":
+        prompt = star_prompt(d)
+        if len(d.get("refs") or []) != 2:
+            raise Bad("Pick a meme and one picture of who should be in it")
+    if task not in ("make", "change", "layers", "style", "star"):
         raise Bad("Pick what Gemini should do")
     if size not in PRICE:
         raise Bad("Pick a size")
     if task != "layers" and not prompt:
         raise Bad("Say what you need first")
     refs = d.get("refs") or []
-    if not isinstance(refs, list) or len(refs) > 4 or task != "make" and not refs:
+    if not isinstance(refs, list) or len(refs) > 4 or task not in ("make", "style") and not refs:
         raise Bad("Pick a picture on the board first" if not refs else "Four guide pictures at most")
     parts = []
     for r in refs:
@@ -355,7 +409,11 @@ def request_for(d):
 async def ask(body):
     head = {"Authorization": "Bearer " + await asyncio.to_thread(token)}
     url = f"https://aiplatform.googleapis.com/v1/projects/{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent"
-    r = await http.post(url, json=body, headers=head, timeout=280)
+    for wait in (6, 14, 0):   # Google shares its picture machines, so a busy answer often clears in seconds. Nothing is charged for it.
+        r = await http.post(url, json=body, headers=head, timeout=280)
+        if r.status_code != 429 or not wait:
+            break
+        await asyncio.sleep(wait)
     if r.status_code != 200:
         print("gemini failed:", r.status_code, r.text[:500], file=sys.stderr)
         raise Bad({429: "Gemini is busy. Wait a minute and try again.", 401: "The lab could not sign in to Gemini.", 403: "The lab is not allowed to use Gemini yet."}.get(r.status_code, "Gemini could not make that. Try different words."))
@@ -373,12 +431,12 @@ def pack(png):
     return b.getvalue(), im.width, im.height
 
 
-async def generate(d):
+async def generate(d, bought=False):
     """Make the pictures inside the daily limit. Returns [(webp, width, height)], what it cost, and fills d with the day's total."""
     body, each = request_for(d)
-    n = 1 if d.get("task") in ("change", "layers") else max(1, min(4, int(d.get("count") or 1)))
+    n = 1 if d.get("task") in ("change", "layers", "star") else max(1, min(4, int(d.get("count") or 1)))
     held = each * n
-    await spend(held, limit=True)          # held first, so two windows cannot run past the limit together
+    await spend(held, limit=not bought)          # held first, so two windows cannot run past the limit together
     real = 0.0
     try:
         got = await asyncio.gather(*[ask(body) for _ in range(n)], return_exceptions=True)
@@ -402,11 +460,12 @@ async def gemini(request):
     d = await request.json()
     if not isinstance(d, dict):
         raise Bad("That could not be read")
-    got, real = await generate(d)
+    me = request.scope.get("member")
+    got, real = await (charge({"id": me}, d) if me else generate(d))
     out = []
     for data, w, h in got:
         i = uuid.uuid4().hex
-        await asyncio.to_thread(save, i + ".webp", data, "image/webp", {"words": str(d.get("label") or d.get("prompt") or "Split into layers")[:200], "task": d.get("task", "make"), "clear": "1" if d.get("clear") else ""})
+        await asyncio.to_thread(save, i + ".webp", data, "image/webp", {"words": str(d.get("label") or d.get("prompt") or "Split into layers")[:200], "task": d.get("task", "make"), "clear": "1" if d.get("clear") else "", "who": me or ""})
         out.append({"id": i, "w": w, "h": h})
     return JSONResponse({"items": out, "cost": round(real, 4), "today": round(d["total"], 4), "limit": DAY, "missed": d["missed"]})
 
@@ -417,8 +476,8 @@ async def made(request):
     if i is None:
         if not PROJECT:
             return JSONResponse({"items": [], "today": 0, "limit": 0})
-        rows, now = await asyncio.gather(asyncio.to_thread(history), asyncio.to_thread(spent))
-        return JSONResponse({"items": rows, "today": now, "limit": DAY})
+        rows, now = await asyncio.gather(asyncio.to_thread(history, request.scope.get("member") or ""), asyncio.to_thread(spent))
+        return JSONResponse({"items": rows, "today": 0 if request.scope.get("member") else now, "limit": 0 if request.scope.get("member") else DAY})
     data = await asyncio.to_thread(load, i + ".webp") if re.fullmatch(r"[0-9a-f]{32}", i) else None
     if not data:
         return JSONResponse({"error": "That picture is gone"}, 404)

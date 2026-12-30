@@ -12,6 +12,7 @@
   graphicslab design "NAME" "words"    a finished design with your words, in order
   graphicslab meme "NAME" "words"      a meme with your words, in order
   graphicslab picture "a red bicycle"  an AI picture. Uses one of yours
+  graphicslab preset matchbox --word "PETAL POWER"  a fill in preset. Uses one of yours
   graphicslab make job.json            anything the lab can do. graphicslab guide explains it
      --for ig-story,yt-thumb           also lay it out for these places
      --to FOLDER                       where files go (Downloads/graphics-lab if you do not say)
@@ -223,7 +224,7 @@ def options(a):
     a = list(a)
     while a:
         x = a.pop(0)
-        if x in ("--to", "--for"):
+        if x in ("--to", "--for", "--word", "--line", "--thing", "--number", "--month", "--colour"):
             if not a:
                 raise Stop(f"{x} needs something after it")
             o[x[2:]] = a.pop(0)
@@ -283,6 +284,11 @@ def main(argv):
         put([{"name": name + ".webp", "data": r["data"]}], o.get("to"))
         n = r["me"]["pictures"]
         return print(f"{many(n, 'AI picture')} left." + (f" Bring a friend and you both get {r['me']['bonus']}: graphicslab invite" if n < 3 else ""))
+    if do == "preset" and a:
+        blanks = {k: o[k] for k in ("word", "line", "thing", "number", "month") if o.get(k)}
+        r = ask("picture", {"style": "-".join(a).lower(), "blanks": {**blanks, **({"colour": o["colour"]} if o.get("colour") else {})}, "clear": o.get("clear", False)})
+        put([{"name": "-".join(a).lower() + ".webp", "data": r["data"]}], o.get("to"))
+        return print(f"{many(r['me']['pictures'], 'AI picture')} left.")
     if do == "claim" and a:
         ask("claim", {"to": " ".join(a)})
         return print("You are on MLow's list. The artwork comes from MLow in person, so give it a little time.")

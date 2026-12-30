@@ -122,7 +122,7 @@ q = Member("u200", a.code); r = q.go("picture", {"prompt": "a bike", "size": "4K
 spent["fail"] = True; q.go("picture", {"prompt": "a bike"}, 400); assert q.me["pictures"] == 2 and abs(M.read("pot")["usd"] - .034) < 1e-6; spent["fail"] = False
 q.go("picture", {"prompt": ""}, 400); assert q.me["pictures"] == 2
 while q.me["pictures"]: q.go("picture", {"prompt": "a bike"})
-assert "no AI pictures left" in q.go("picture", {"prompt": "a bike"}, 400)["error"]
+assert "have 0 left" in q.go("picture", {"prompt": "a bike"}, 400)["error"]
 for i in range(9):
     r = a.c.post("/api/m/picture", json={"prompt": "x"}, headers=a.h)
     if r.status_code != 200: break

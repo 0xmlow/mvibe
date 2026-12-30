@@ -8,6 +8,7 @@ vtracer>=1.1
 vpype
 uharfbuzz
 fonttools
+brotli
 google-cloud-storage
 rembg[cpu]
 pillow-heif

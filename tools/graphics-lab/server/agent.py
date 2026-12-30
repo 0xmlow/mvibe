@@ -222,7 +222,7 @@ async def file(request):
     return Response(v[3], media_type=v[1], headers={"Content-Disposition": f'inline; filename="{safe}"', "Content-Security-Policy": "sandbox"})
 
 
-KINDS = ["designs", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments", "memes", "blank memes", "emojis", "stickers", "teams", "free art"]
+KINDS = ["designs", "presets", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments", "memes", "blank memes", "emojis", "stickers", "teams", "free art"]
 S = lambda d, **k: {"type": "string", "description": d, **k}
 L = lambda d, t="string": {"type": "array", "items": {"type": t}, "description": d}
 LAYER = {"type": "object", "required": ["t", "x", "y", "w", "h"], "properties": {

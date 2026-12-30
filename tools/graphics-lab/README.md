@@ -11,6 +11,9 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 
 **What is inside**
 - Find free art: one search over The Met, Cleveland Museum of Art, Wikimedia Commons, Wellcome Collection and Openverse. Only pictures whose own record says CC0 (or public domain, if you ask) are shown, the record is checked again when you add one, and the credit stays with the board
+- Fill in presets: 234 graphic styles, such as a matchbox, a club crest or a word made of tiles. Change the words in the blanks and Gemini draws it, on its own board or with a clear background.
+- Put someone in a meme: pick a character or add a photo, say who they replace, and the whole meme is redrawn as a comic, clay, toys and more. It never makes a realistic photo of a person.
+- Send to: pass a board to any other tool and bring it back, still or moving. Take it apart again to edit the words.
 - Make with Gemini: describe the missing piece and get it with a clear background, change a layer in words, or split a picture into layers. The price is on the button, there is a daily limit, and everything made is kept. Off until you turn it on
 - Meme maker: 2,039 popular memes and GIFs to search, each with its own places for the words, six styles, caption ideas, and 44 blank formats of our own. The pictures are loaded when you pick one and belong to their owners, so keep those to jokes
 - A command line tool with sign-ups, invite codes and bonuses for bringing friends: see `cli/README.md`. Off until you turn it on
@@ -63,3 +66,6 @@ The artist fonts are tributes to a way of handling paint, ink or stone, drawn by
 **Not in this public copy**: photographs by other people, saved boards, and The MLow Show Card Studio, which holds guests' pictures. The quote cards here are the general version.
 
 **License**: the code is MIT. Bundled tools and fonts keep their own licenses, all in `web/licenses/`. MLow's art, marks and the two N3W fonts are all rights reserved, see `ART-LICENSE.md` at the top of this repository.
+
+## Accounts, top-ups and other apps
+Off until `LAB_JOIN` is set. `server/members.py` has the invites, `server/pay.py` the Shop Pay and USDC top-ups, and `server/connect.py` the sign-in that lets Claude and ChatGPT use a member's account. The settings are listed at the top of each file. The Photoshop and Canva panels are in `plugins/`.

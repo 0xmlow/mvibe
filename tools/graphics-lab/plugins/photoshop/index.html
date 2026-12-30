@@ -1,0 +1,10 @@
+<!doctype html><html><head><style>
+body{margin:0;padding:14px;font:13px/1.45 sans-serif;color:var(--uxp-host-text-color,#eee);background:var(--uxp-host-background-color,#323232)}
+h1{font-size:19px;margin:0 0 10px}label{display:block;margin:12px 0 4px;font-weight:600}input,select,textarea{width:100%;margin:0}button{width:100%;margin-top:12px}#list{margin-top:10px}#say{min-height:20px;margin-top:12px}
+.on{font-weight:700}
+</style></head><body><h1>Graphics Lab</h1>
+<div id="sign"><label for="key">Your key</label><input id="key" type="password"><button id="save">Connect</button><p>Make a key at graphicslab.net, in Tools, then Account.</p></div>
+<div id="work" hidden><div id="left"></div><label for="kind">What to make</label><select id="kind"><option value="preset">Fill in a preset</option><option value="picture">Anything, in your words</option></select>
+<div id="presets"><label for="find">Find a preset</label><input id="find" placeholder="matchbox, neon, crest"><select id="style"></select><label for="word">Main words</label><input id="word"><label for="line">Small line</label><input id="line"></div>
+<div id="free" hidden><label for="prompt">Describe it</label><textarea id="prompt"></textarea></div>
+<label><input type="checkbox" id="clear" checked> Clear background</label><button id="go">Make it, uses 1 picture</button><button id="out">Disconnect</button></div><div id="say" role="status"></div><script src="main.js"></script></body></html>
