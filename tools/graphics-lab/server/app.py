@@ -12,6 +12,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from PIL import Image
 from starlette.applications import Starlette
+from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import JSONResponse, Response, StreamingResponse
@@ -20,6 +21,7 @@ from starlette.staticfiles import StaticFiles
 
 import agent
 import find
+import gate
 import memes
 import convert as conv
 try:
@@ -39,6 +41,7 @@ STORE = Path(os.environ.get("LAB_STORE", HERE.parent / "projects"))
 MAX = 25 * 1024 * 1024
 BIG = 400 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 130_000_000
+HIDE = [h.strip("/ ") for h in os.environ.get("LAB_HIDE", "").split(",") if h.strip("/ ")]   # parts of web/ this copy leaves out
 FONTS = {f["name"]: f for f in json.loads((WEB / "fonts.json").read_text())}
 heavy = asyncio.Semaphore(2)
 maps = asyncio.Lock()
@@ -461,7 +464,22 @@ async def board(request):
 async def health(request):
     themes = sorted(p.stem for p in Path(MAPS, "themes").glob("*.json")) if MAPS else []
     return JSONResponse({"ok": True, "cloud": bool(os.environ.get("K_SERVICE")), "mapThemes": themes,
-                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir(), "gemini": bool(find.PROJECT), "price": find.PRICE})
+                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir() and not hidden("apps/cards"), "gate": bool(gate.active), "gemini": bool(find.PROJECT), "price": find.PRICE})
+
+
+def hidden(path):
+    return any(path == h or path.startswith(h + "/") for h in HIDE)
+
+
+class Files(StaticFiles):
+    async def get_response(self, path, scope):   # the path arrives tidied, so ../ and // cannot get round this
+        if hidden(path):
+            raise HTTPException(404)
+        return await super().get_response(path, scope)
+
+
+async def art_list(request):
+    return JSONResponse([a for a in json.loads((WEB / "art.json").read_text()) if not hidden("art/" + a["file"])])
 
 
 class Guard:
@@ -495,4 +513,5 @@ app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimu
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
     Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), 
     Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
-    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, Mount("/", StaticFiles(directory=WEB, html=True))])
+    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, Route("/art.json", art_list), Mount("/", Files(directory=WEB, html=True))])
+app = gate.guard(app)   # outermost, so nothing gets past the password when there is one

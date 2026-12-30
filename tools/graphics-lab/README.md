@@ -43,6 +43,12 @@ The logo was drawn with the lab: Anton lettering, with one effect per patterned 
     docker build -t graphics-lab .
     docker run -p 8080:8080 graphics-lab
 
+**Share it with a password**
+
+    docker run -p 8080:8080 -e LAB_PASSWORD="a long phrase" graphics-lab
+
+Set `LAB_PASSWORD` and nothing loads until it is typed: not the pages, the pictures, the saved boards or the AI connection. Put it behind HTTPS, since the sign-in cookie needs it. Everyone with the password shares the same saved boards. Wrong guesses are limited, and changing the password signs everyone out. `LAB_HIDE=apps/pixel,art/alice.jpg` leaves parts out. The code is `server/gate.py`, and `server/gatetest.py` tries to get past it.
+
 Then open http://localhost:8080.
 
 To turn on Gemini, set `LAB_GEMINI` to your own Google Cloud project, with the Vertex AI API on and an account that may use it. `LAB_GEMINI_DAY` is the most it may spend in a day, in dollars (10 if you leave it out). Prices shown are Google's list prices from December 2026, in `server/find.py`. Do not turn it on in a copy that strangers can open: they would be spending your money.

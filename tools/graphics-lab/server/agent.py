@@ -10,6 +10,8 @@ import websockets
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+import gate
+
 CHROME = os.environ.get("CHROME_BIN") or next((p for p in (shutil.which("chromium"), shutil.which("google-chrome"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome") if p and Path(p).exists()), "")
 PORT = os.environ.get("PORT", "8950")
 KEY = os.environ.get("LAB_AGENT_KEY", "")
@@ -50,6 +52,8 @@ class Browser:
         self.session = None
         target = (await self.send("Target.createTarget", url="about:blank"))["targetId"]
         self.session = (await self.send("Target.attachToTarget", targetId=target, flatten=True))["sessionId"]
+        if gate.active:   # the hidden browser signs in like any visitor
+            await self.send("Network.setCookie", name=gate.COOKIE, value=gate.active.ticket(), url=f"https://127.0.0.1:{self.port}/", path="/", secure=True, httpOnly=True, sameSite="Lax")
         await self.send("Page.navigate", url=f"http://127.0.0.1:{self.port}/?headless=1")
         for _ in range(600):
             if await self.run("document.title==='ready'&&!!window.lab"):
