@@ -13,7 +13,7 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - Find free art: one search over The Met, Cleveland Museum of Art, Wikimedia Commons, Wellcome Collection and Openverse. Only pictures whose own record says CC0 (or public domain, if you ask) are shown, the record is checked again when you add one, and the credit stays with the board
 - Fill in presets: 234 graphic styles, such as a matchbox, a club crest or a word made of tiles. Change the words in the blanks and Gemini draws it, on its own board or with a clear background.
 - Put someone in a meme: pick a character or add a photo, say who they replace, and the whole meme is redrawn as a comic, clay, toys and more. It never makes a realistic photo of a person.
-- Merch Market: put a board on a tee, long sleeve, crewneck, hoodie, tote or poster, order it, sell it, and add it to any website. Makers get a share.
+- Merch Market: 27 things to put a board on, from Champion hoodies and Adidas hats to canvases, journals, mugs and acrylic trays. Print the front and the back, embroider the chest, add your own label. The print is laid on the cloth to the inch and bends with the folds. Order it or sell it, with real shipping prices to 240 countries, and add it to any website. Makers get a share.
 - Send to: pass a board to any other tool and bring it back, still or moving. Take it apart again to edit the words.
 - Make with Gemini: describe the missing piece and get it with a clear background, change a layer in words, or split a picture into layers. The price is on the button, there is a daily limit, and everything made is kept. Off until you turn it on
 - Meme maker: 2,039 popular memes and GIFs to search, each with its own places for the words, six styles, caption ideas, and 44 blank formats of our own. The pictures are loaded when you pick one and belong to their owners, so keep those to jokes
@@ -72,4 +72,6 @@ The artist fonts are tributes to a way of handling paint, ink or stone, drawn by
 Off until `LAB_JOIN` is set. `server/members.py` has the invites, `server/pay.py` the Shop Pay and USDC top-ups, and `server/connect.py` the sign-in that lets Claude and ChatGPT use a member's account. The settings are listed at the top of each file. The Photoshop and Canva panels are in `plugins/`.
 
 ## Merch Market
-Off until `LAB_MERCH=on`. `server/market.py` lists the settings, `web/merch.json` holds every price, and `server/markettest.py` runs it with a stand-in shop and printer. Orders are paid through Shopify. They wait on an order desk to be placed by hand, or go to Printful as drafts.
+Off until `LAB_MERCH=on`. `server/market.py` lists the settings. `server/merchmake.py` holds every price and all the postage, reads the printer's current costs, refuses anything that would lose money, and writes `web/merch.json`. `server/markettest.py` runs it all with a stand-in shop and printers.
+
+The blank garments in `web/blanks` are measured, so an inch on screen is an inch on the garment (`views.json`). When an order is placed, the printer's own print area is read and used. Orders are paid through Shopify, then go to Printful as drafts, to Printify for trays, or wait on an order desk to be placed by hand. Trays, pencil sets and silk screen are priced by hand for each order.
