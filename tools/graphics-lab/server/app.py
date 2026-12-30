@@ -19,6 +19,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 import agent
+import find
 import convert as conv
 try:
     import pillow_heif
@@ -287,32 +288,6 @@ async def lettering(request):
 
 
 # ---- free pictures and icons, fetched only from these hosts
-async def met(request):
-    q = request.query_params.get("q", "")[:80]
-    r = (await http.get("https://collectionapi.metmuseum.org/public/collection/v1.1/search", params={"hasImages": "true", "isPublicDomain": "true", "limit": 30, "q": q})).json()
-
-    async def one(i):
-        try:
-            o = (await http.get(f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{i}")).json()
-            if o.get("isPublicDomain") and o.get("primaryImageSmall"):
-                return {"id": i, "title": o["title"], "by": o.get("artistDisplayName") or o.get("culture") or "", "date": o.get("objectDate", ""), "url": o["objectURL"]}
-        except (httpx.HTTPError, ValueError, KeyError):
-            return None
-    found = await asyncio.gather(*[one(i) for i in (r.get("objectIDs") or [])[:30]])
-    return JSONResponse([x for x in found if x])
-
-
-async def met_image(request):
-    o = (await http.get(f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{request.path_params['id']}")).json()
-    u = o.get("primaryImageSmall" if request.query_params.get("small") else "primaryImage", "")
-    if not o.get("isPublicDomain") or not u.startswith("https://images.metmuseum.org/"):
-        return JSONResponse({"error": "That picture is not public domain"}, 404)
-    r = await http.get(u)
-    if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
-        return JSONResponse({"error": "The museum did not send that picture"}, 502)
-    return Response(r.content, media_type=r.headers["content-type"], headers={"Cache-Control": "private, max-age=86400"})
-
-
 async def icon(request):
     s, n = request.path_params["style"], request.path_params["name"]
     if s not in {"thin", "light", "regular", "bold", "fill", "duotone"} or not re.fullmatch(r"[a-z0-9-]{1,60}", n):
@@ -482,7 +457,7 @@ async def board(request):
 async def health(request):
     themes = sorted(p.stem for p in Path(MAPS, "themes").glob("*.json")) if MAPS else []
     return JSONResponse({"ok": True, "cloud": bool(os.environ.get("K_SERVICE")), "mapThemes": themes,
-                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir()})
+                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir(), "gemini": bool(find.PROJECT), "price": find.PRICE})
 
 
 class Guard:
@@ -514,6 +489,6 @@ P = ["POST"]
 app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimum_size=2000)], routes=[
     Route("/api/health", health), Route("/api/vectorize", vectorize, methods=P), Route("/api/primitive", primitive, methods=P),
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
-    Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), Route("/api/met", met),
-    Route("/api/met/{id:int}", met_image), Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
-    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, Mount("/", StaticFiles(directory=WEB, html=True))])
+    Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), 
+    Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
+    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, Mount("/", StaticFiles(directory=WEB, html=True))])

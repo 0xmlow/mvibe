@@ -32,6 +32,8 @@ python3 agent/lab.py list designs party
 python3 agent/lab.py make '{"design":"Party, big object","words":["ROOF PARTY"],"social":["ig-story","yt-thumb"]}'
 ```
 
+`list` with kind `free art` searches open museum collections for CC0 pictures. Use an id it gives you, such as `met-436524`, as a picture in `make`. Making pictures with Gemini costs money, so it is only in the studio, on a person's own click.
+
 `python3 agent/lab.py guide` prints everything `make` can take: words, pictures, cutouts, looks, mock-ups, quote cards, your own layers, video and PDF.
 
 ## Letting an online assistant in

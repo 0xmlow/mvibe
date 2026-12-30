@@ -45,7 +45,9 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 **49 fonts:** your two N3W fonts plus [Velvetyne](https://github.com/velvetyne), [Collletttivo](https://github.com/collletttivo), [NaN Glyph Filters](https://github.com/NaN-xyz/Glyph-Filters), [Departure Mono](https://github.com/rektdeckard/departure-mono), [Tiny5](https://github.com/Gissio/font_Tiny5), [DotMatrix](https://github.com/Gissio/font_DotMatrix), [Undefined Medium](https://github.com/andirueckel/undefined-medium), [Gothic Gumdrop](https://github.com/mixfont/gothic-gumdrop), [Julia Metal](https://github.com/cormullion/JuliaMetal), Anton and Permanent Marker.
 N3W Redacted and N3W Skyline are drawn on Anton, which is OFL. Art made with them is yours to sell; the font files themselves would have to stay OFL.
 
-**Public domain art:** the Museum panel searches [the Met](https://www.metmuseum.org/openaccess) for CC0 pictures only.
+**Free art:** Find free art searches [The Met](https://www.metmuseum.org/openaccess), [Cleveland Museum of Art](https://www.clevelandart.org/open-access), [Wikimedia Commons](https://commons.wikimedia.org), [Wellcome Collection](https://wellcomecollection.org) and [Openverse](https://openverse.org) (ten searches a day without an account). Google closed its search service to new users and ends it on January 1, 2027, so Search Google opens a normal tab with the Creative Commons filter on. Check the license there yourself, then paste the picture in.
+
+**Gemini:** pictures are made by Google's Gemini image model in your own Google Cloud project. They are AI-made and the board says so under What is in this board.
 
 ## Worth having beside it
 | Tool | Good for | License |

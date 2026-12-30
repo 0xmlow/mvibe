@@ -4,7 +4,14 @@
 
 One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF, give it a look, add type, export it as anything.
 
+**The quick way in**
+- Start with an idea: type your words, pick a shape and a picture, and choose from twelve finished designs
+- Make it better: checks a board for words that are hard to read, too small, too near the edge or running into each other, and fixes them. Then it shows the same board in new layouts, colours, letters and looks
+- Tap anything on the board and a small bar of the useful changes follows it. New pieces find a clear place by themselves
+
 **What is inside**
+- Find free art: one search over The Met, Cleveland Museum of Art, Wikimedia Commons, Wellcome Collection and Openverse. Only pictures whose own record says CC0 (or public domain, if you ask) are shown, the record is checked again when you add one, and the credit stays with the board
+- Make with Gemini: describe the missing piece and get it with a clear background, change a layer in words, or split a picture into layers. The price is on the button, there is a daily limit, and everything made is kept. Off until you turn it on
 - 201 one-click looks and 151 effects: long shadows, 3D blocks, neon edges, dithers, print inks, glitches, paint, mosaics, printed surfaces, and a Viral shelf (pocket camera, movie still, liquid chrome, torn poster, scanner drag, photocopy zine)
 - The full MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, GLSL Studio, Clearframe and Art Sheets. Send a layer in, bring the picture back
 - A converter for HEIC, RAW, JPG, PNG, PDF, SVG, TIFF, WebP, AVIF, MP4, MOV, GIF, MP3 and more
@@ -33,7 +40,11 @@ The logo was drawn with the lab: Anton lettering, with one effect per patterned 
     docker build -t graphics-lab .
     docker run -p 8080:8080 graphics-lab
 
-Then open http://localhost:8080. The build runs `server/smoke.py`, `server/converttest.py` and `server/agenttest.py`, so it stops if a tool or a file type breaks.
+Then open http://localhost:8080.
+
+To turn on Gemini, set `LAB_GEMINI` to your own Google Cloud project, with the Vertex AI API on and an account that may use it. `LAB_GEMINI_DAY` is the most it may spend in a day, in dollars (10 if you leave it out). Prices shown are Google's list prices from December 2026, in `server/find.py`. Do not turn it on in a copy that strangers can open: they would be spending your money.
+
+The build runs `server/smoke.py`, `server/findtest.py`, `server/converttest.py` and `server/agenttest.py`, so it stops if a tool or a file type breaks.
 
 The mock-up scenes and paper textures were generated with Dreamina for this lab.
 

@@ -176,7 +176,7 @@ async def file(request):
     return Response(v[3], media_type=v[1], headers={"Content-Disposition": f'inline; filename="{safe}"', "Content-Security-Policy": "sandbox"})
 
 
-KINDS = ["designs", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments"]
+KINDS = ["designs", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments", "free art"]
 S = lambda d, **k: {"type": "string", "description": d, **k}
 L = lambda d, t="string": {"type": "array", "items": {"type": t}, "description": d}
 LAYER = {"type": "object", "required": ["t", "x", "y", "w", "h"], "properties": {
@@ -197,7 +197,7 @@ MAKE = {"type": "object", "properties": {
     "onchain": {"type": "object", "description": "Pack a folder for ABX. Nothing is sent or minted", "properties": {k: S(k) for k in ("name", "symbol", "description", "creator", "license")}}}}
 LIST = {"type": "object", "required": ["kind"], "properties": {"kind": S("What to list", enum=KINDS), "q": S("Words to look for"), "limit": {"type": "integer", "minimum": 1, "maximum": 400}}}
 TOOLS = [{"name": "guide", "title": "How to use the lab", "description": "A short guide to making good designs here. Read it once before the first make.", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"readOnlyHint": True}},
-         {"name": "list", "title": "Find designs, cutouts and more", "description": "Search the lab's designs, looks, effects, cutouts, art, mock-ups, Memories designs, fonts, formats, drawings and quote styles.", "inputSchema": LIST, "annotations": {"readOnlyHint": True}},
+         {"name": "list", "title": "Find designs, cutouts and more", "description": "Search the lab's designs, looks, effects, cutouts, art, mock-ups, Memories designs, fonts, formats, drawings and quote styles. Kind free art searches open museum collections for CC0 pictures.", "inputSchema": LIST, "annotations": {"readOnlyHint": True}},
          {"name": "make", "title": "Make a design", "description": "Make a finished design and return the files. Start from a design, a quote, a Memories design, pictures, or your own layers. Can also lay it out again for every social size.", "inputSchema": MAKE, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
 
 

@@ -23,5 +23,5 @@ RUN python -c "from rembg import new_session; new_session('u2net'); new_session(
 COPY --chown=lab server /app/server
 COPY --chown=lab web /app/web
 WORKDIR /app/server
-RUN python smoke.py && python converttest.py && python agenttest.py
+RUN python smoke.py && python converttest.py && python findtest.py && python agenttest.py
 CMD exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}
