@@ -74,7 +74,7 @@ go(["v.mp4"], "webm", media(lambda i: i["video"]["codec_name"] == "vp9"), length
 go(["v.mp4"], "mov", media(lambda i: i["audio"] and 1.8 < i["seconds"] < 2.3), start=3, length=2, side=640)
 go(["v.mp4"], "frames", lambda r: len(zipfile.ZipFile(io.BytesIO(r.content)).namelist()) == 16, fps=2)
 go(["v.mp4"], "still", pic("PNG", (1920, 1080)), start=4)
-go(["v.mp4"], "strip", lambda r: len(r.json()["frames"]) == 24)
+go(["v.mp4"], "strip", lambda r: 24 <= len(r.json()["frames"]) <= 36 and 4 < r.json()["seconds"] <= 5.1)
 for to, codec in {"mp3": "mp3", "wav": "pcm_s16le", "m4a": "aac", "flac": "flac"}.items():
     go(["v.mp4"], to, media(lambda i: i["audio"]["codec_name"] == codec))
 go(["hdr.mov"], "mp4", media(lambda i: i["video"]["codec_name"] == "h264" and not i["hdr"]))

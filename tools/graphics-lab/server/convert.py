@@ -374,12 +374,19 @@ def moving(path, name, out, d, o, tmp):
         return "This is one still from the clip. Set the start time for another moment. " if out != "still" else ""
     secs = min(o["length"] or 1e9, max(.1, info["seconds"] - o["start"]))
     if out == "strip":   # a short loop for the design board
-        secs, n = min(secs, 4), 24
-        sh([FFMPEG, "-y", "-v", "error", *SAFE, "-ss", o["start"], "-t", secs, "-i", src, "-vf", f"{tone}fps={n / secs:.4f},{box(900, False)}", "-frames:v", n, "-q:v", 4, tmp / "f%03d.jpg"])
-        fs = sorted(tmp.glob("f*.jpg"))
+        secs = min(secs, 5)
+        n = max(24, min(36, round(secs * 8)))
+        clear = src.suffix.lower() == ".gif"   # a GIF may have a clear background, so its moments keep one
+        sh([FFMPEG, "-y", "-v", "error", *SAFE, "-ss", o["start"], "-t", secs, "-i", src, "-vf", f"{tone}fps={n / secs:.4f},{box(900, False)}", "-frames:v", n, "-q:v", 4, tmp / ("f%03d.png" if clear else "f%03d.jpg")])
+        fs = sorted(tmp.glob("f*.png" if clear else "f*.jpg"))
+        if clear:
+            for f in fs:
+                with Image.open(f) as im:
+                    im.convert("RGBA").save(f.with_suffix(".webp"), quality=86)
+            fs = sorted(tmp.glob("f*.webp"))
         if not fs:
             raise Fail("I could not read any frames from that clip")
-        (d / f"{name}.json").write_text(json.dumps({"seconds": secs, "frames": ["data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode() for f in fs]}))
+        (d / f"{name}.json").write_text(json.dumps({"seconds": secs, "frames": [f"data:image/{'webp' if clear else 'jpeg'};base64," + base64.b64encode(f.read_bytes()).decode() for f in fs]}))
         return ""
     fps = min(o["fps"], FRAMES / secs)
     sh([FFMPEG, "-y", "-v", "error", *SAFE, *span(o), "-i", src, "-vf", f"{tone}fps={fps:.4f},{box(o['side'], False)}", "-frames:v", FRAMES, "-q:v", 2, d / f"{name}-%04d.jpg"])

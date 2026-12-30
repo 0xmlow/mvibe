@@ -47,6 +47,10 @@ N3W Redacted and N3W Skyline are drawn on Anton, which is OFL. Art made with the
 
 **Free art:** Find free art searches [The Met](https://www.metmuseum.org/openaccess), [Cleveland Museum of Art](https://www.clevelandart.org/open-access), [Wikimedia Commons](https://commons.wikimedia.org), [Wellcome Collection](https://wellcomecollection.org) and [Openverse](https://openverse.org) (ten searches a day without an account). Google closed its search service to new users and ends it on January 1, 2027, so Search Google opens a normal tab with the Creative Commons filter on. Check the license there yourself, then paste the picture in.
 
+**Memes:** names and popularity from the [Imgflip API](https://imgflip.com/api) and [JustMeme](https://justmeme.wtf), word positions from [memegen](https://github.com/jacebrowning/memegen) (MIT). Pictures are not in this repo; they load on demand and belong to their owners. GIF search uses [GifCities](https://gifcities.org) by the Internet Archive and Wikimedia Commons.
+
+**Emojis:** [Fluent emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), moving ones by Google, [CC BY 4.0](https://googlefonts.github.io/noto-emoji-animation/).
+
 **Gemini:** pictures are made by Google's Gemini image model in your own Google Cloud project. They are AI-made and the board says so under What is in this board.
 
 ## Worth having beside it

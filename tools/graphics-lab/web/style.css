@@ -105,3 +105,10 @@ nav{position:fixed;inset:auto 8px 8px;width:auto;max-height:none;flex-direction:
 .ideagrid.broad{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.ideagrid.broad .tile img{height:auto;max-height:290px}#quick input[type=color]{flex:none}
 @media(max-width:480px){.filebar #new{display:none}.better,.pill{padding:0 7px;min-width:34px}.menu summary{padding:0 10px}header{gap:4px}}
 @media(max-width:900px){.ideagrid.broad{grid-template-columns:1fr}}
+
+/* memes, emojis, stickers */
+.clear .tile img{aspect-ratio:1;object-fit:contain;padding:7px}.photo .tile img{aspect-ratio:1;object-fit:cover;padding:0}.photo .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.emo{grid-template-columns:repeat(6,1fr);gap:4px}.emo .tile img{aspect-ratio:1;object-fit:contain;padding:6px;background:none}.emo .tile:hover img{background:var(--cloud)}.emo .tile span{display:none}
+.tile.moving::after{content:'GIF';position:absolute;left:6px;top:6px;background:#0d0d0dcc;color:#fff;font-size:10.5px;font-weight:750;padding:2px 6px;border-radius:6px}
+.askcap{display:grid;gap:7px;margin:10px 0}.askcap input{width:100%}.capset{text-align:left;font-weight:500;line-height:1.35;padding:9px 12px;height:auto;white-space:normal}
+.says{min-height:42px;height:42px;padding:9px 12px;margin:0 0 6px;field-sizing:content}.says:focus{min-height:64px}

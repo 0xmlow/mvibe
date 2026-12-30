@@ -20,6 +20,7 @@ from starlette.staticfiles import StaticFiles
 
 import agent
 import find
+import memes
 import convert as conv
 try:
     import pillow_heif
@@ -491,4 +492,4 @@ app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimu
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
     Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), 
     Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
-    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, Mount("/", StaticFiles(directory=WEB, html=True))])
+    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, Mount("/", StaticFiles(directory=WEB, html=True))])

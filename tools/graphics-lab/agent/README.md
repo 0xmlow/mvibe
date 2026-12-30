@@ -43,3 +43,13 @@ ChatGPT, Grok and Muse on the web can only reach a public address. A lab on your
 ## What it will not do
 
 It does not open web addresses it is given, post anything, send money or mint. Pictures must come from the lab, or be sent with the job. Links to finished files last an hour.
+
+## Memes, stickers and emojis
+
+`list` with kind `memes`, `blank memes`, `emojis`, `stickers` or `teams`, then:
+
+```json
+{"meme": {"name": "Two Buttons", "words": ["Finish the poster", "Add one more flower", "Me at 3 am"], "style": "Classic"}}
+```
+
+In your own layers, `t: "s"` is a sticker (`shape`, `text`, `fill`, `ink`, `trim`) and `t: "e"` is an emoji (`name`). Popular meme pictures belong to their owners. The `blank memes` are ours and safe for anything.
