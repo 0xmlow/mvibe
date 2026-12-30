@@ -1,5 +1,19 @@
 [
  {
+  "name": "N3W Redacted",
+  "file": "n3w-redacted.otf",
+  "kind": "Mine",
+  "by": "MLow",
+  "license": "MLow's own"
+ },
+ {
+  "name": "N3W Skyline",
+  "file": "n3w-skyline.otf",
+  "kind": "Mine",
+  "by": "MLow",
+  "license": "MLow's own"
+ },
+ {
   "name": "Anton",
   "file": "anton-regular.ttf",
   "kind": "Poster",

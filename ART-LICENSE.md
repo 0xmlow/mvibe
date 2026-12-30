@@ -19,6 +19,7 @@ reuse it in your own work without written permission from MLow.
   `tools/m-texture/assets/icon.icns`)
 - `tools/graphics-lab/web/art/`, `tools/graphics-lab/web/assets/` and the marks in
   `tools/graphics-lab/web/apps/`
+- `tools/graphics-lab/web/fonts/n3w-redacted.otf` and `n3w-skyline.otf`, MLow's own typefaces
 - The WRAPPED pieces and any other MLow token, wherever they are loaded from
   (IPFS or elsewhere)
 - The names MLow, mvibe, NEW YORKERS, fLOWers and BLOSSOM, and the evil eye
