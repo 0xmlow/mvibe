@@ -17,8 +17,6 @@ def reply(r):
     asked.append(str(r.url))
     if "aiplatform" in str(r.url):
         return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps([["one", "two"], ["short"], ["a", "b", "c"]])}]}}], "usageMetadata": {"promptTokenCount": 200, "candidatesTokenCount": 200}})
-    if "gifcities" in str(r.url):
-        return httpx.Response(200, json=[{"gif": "19990101000000/http://www.geocities.com/a/fire.gif", "url_text": "fire", "width": 90, "height": 90, "page": ""}, {"gif": "19990101000000/http://evil.example/a/fire.gif", "url_text": "fire", "width": 90, "height": 90}])
     return httpx.Response(200, content=JPG, headers={"content-type": "image/jpeg"})
 
 
@@ -34,8 +32,6 @@ with TestClient(Starlette(routes=memes.routes)) as c:
     for u in ("old:http://evil.example/a.gif", "old:19990101000000/http://evil.example/a.gif", "free:https://evil.example/a.gif", "free:http://169.254.169.254/x.gif", "emoji:../../x", "emoji:", "x", ""):
         assert c.get("/api/gif", params={"u": u}).status_code == 404, u
     assert len(asked) == n, "a refused address must never be opened"
-    assert len(c.get("/api/gifs", params={"q": "fire"}).json()["items"]) == 1
-    n = len(asked); assert c.get("/api/gifs", params={"q": "nude"}).json()["items"] == [] and len(asked) == n
     for s in ("flat/pizza.svg", "line/pizza.svg", "flat/flag-us.svg"):
         assert c.get("/api/emoji/" + s).text.startswith("<svg"), s
     assert c.get("/api/emoji/flat/nothing.svg").status_code == 404 and c.get("/api/emoji/other/pizza.svg").status_code == 404

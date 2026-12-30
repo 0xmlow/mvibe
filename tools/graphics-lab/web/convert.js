@@ -20,7 +20,8 @@ export async function convert(fs,o,tell=()=>{}){
     d.append('job',`${id}:${f.name}`)}
   tell('Converting');const r=await fetch('api/convert',{method:'POST',body:d});
   if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'The converter did not answer. Try a shorter or smaller file.');
-  const b=await r.blob(),want=+r.headers.get('X-Size');if(want&&b.size!==want)throw Error('The download was cut short. Please try again.');
+  // Read into memory: a browser on a nearly full disk drops big replies when it is asked for a blob.
+  const b=new Blob([await r.arrayBuffer()],{type:r.headers.get('Content-Type')||''}),want=+r.headers.get('X-Size');if(want&&b.size!==want)throw Error('The download was cut short. Please try again.');
   return{blob:b,name:decodeURIComponent(r.headers.get('X-Name')||'file'),note:decodeURIComponent(r.headers.get('X-Note')||'')}}
 
 export function setup({el,btn,field,say,addFiles,down}){

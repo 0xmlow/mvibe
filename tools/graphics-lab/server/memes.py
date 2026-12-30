@@ -126,44 +126,6 @@ OLD = re.compile(r"\d{14}/https?://(?:[\w-]+\.)*geocities\.com/[\w~%./()+,&!'@ -
 COMMONS = re.compile(r"https://upload\.wikimedia\.org/wikipedia/commons/[0-9a-f]/[0-9a-f]{2}/[^/?#]{1,250}\.gif", re.I)
 
 
-async def old_web(q):
-    d = await get("https://gifcities.archive.org/api/v1/gifsearch", q=q)
-    return [{"u": "old:" + x["gif"], "name": x["url_text"].strip()[:60], "w": x.get("width"), "h": x.get("height"), "where": "Old web", "page": x.get("page", "")}
-            for x in d if OLD.fullmatch(x["gif"]) and not RUDE.search(x["gif"] + x["url_text"]) and 24 <= (x.get("width") or 0) <= 800][:120]
-
-
-async def free_gifs(q):
-    ask = dict(action="query", format="json", prop="imageinfo", iiprop="url|extmetadata|size|mime", iiextmetadatafilter="License|LicenseShortName|Artist",
-                  generator="search", gsrnamespace=6, gsrlimit=40, gsrsearch=f"{q} filemime:image/gif")
-    for wait in (0, 1.5, 3):   # its search is often busy for a moment
-        await asyncio.sleep(wait)
-        d = await get(find.WIKI, **ask)
-        if "error" not in d:
-            break
-    else:
-        raise Bad("Wikimedia's search is busy right now. Try again in a minute, or use Old web.")
-    out = []
-    for o in sorted((d.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 0)):
-        im = (o.get("imageinfo") or [{}])[0]
-        meta = {k: re.sub(r"<[^>]+>", "", str(v.get("value", ""))).strip() for k, v in (im.get("extmetadata") or {}).items()}
-        lic = meta.get("License", "").lower()
-        u = (im.get("url") or "").split("?")[0]
-        if (lic == "cc0" or lic == "pd" or lic.startswith("pd-")) and COMMONS.fullmatch(u) and im.get("size", 1 << 30) < 12 * 1024 * 1024 and not RUDE.search(o.get("title", "")):
-            out.append({"u": "free:" + u, "name": re.sub(r"^File:|\.\w+$", "", o["title"])[:60], "w": im.get("width"), "h": im.get("height"), "where": "Wikimedia Commons",
-                        "license": "CC0" if lic == "cc0" else "Public domain", "by": meta.get("Artist", "")[:80], "page": im.get("descriptionurl", "")})
-    return out
-
-
-@guard
-async def gifs(request):
-    q, where = request.query_params.get("q", "").strip()[:60], request.query_params.get("from", "old")
-    if not q:
-        raise Bad("Type what you are looking for")
-    if RUDE.search(q):
-        return JSONResponse({"items": []})
-    return JSONResponse({"items": await (free_gifs if where == "free" else old_web)(q)})
-
-
 @guard
 async def gif(request):
     u = request.query_params.get("u", "")
@@ -227,4 +189,4 @@ async def captions(request):
     return JSONResponse({"sets": sets, "cost": round(real, 5), "today": round(total, 4)})
 
 
-routes = [Route("/api/meme/{id}", meme), Route("/api/gifs", gifs), Route("/api/gif", gif), Route("/api/emoji/{style}/{name}", emoji), Route("/api/captions", captions, methods=["POST"])]
+routes = [Route("/api/meme/{id}", meme), Route("/api/gif", gif), Route("/api/emoji/{style}/{name}", emoji), Route("/api/captions", captions, methods=["POST"])]

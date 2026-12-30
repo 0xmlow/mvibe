@@ -479,7 +479,7 @@ class Guard:
             if m["type"] == "http.response.start":
                 m["headers"] += [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"), (b"x-frame-options", b"SAMEORIGIN")]
                 if scope["path"].startswith("/apps/"):
-                    m["headers"].append((b"content-security-policy", b"default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://n3wyorkers.com https://show.mlow.xyz; connect-src 'self' blob: data: https://fonts.gstatic.com https://n3wyorkers.com https://show.mlow.xyz; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"))
+                    m["headers"].append((b"content-security-policy", b"default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://n3wyorkers.com https://show.mlow.xyz; img-src 'self' blob: data: https://n3wyorkers.com https://show.mlow.xyz https://web.archive.org https://upload.wikimedia.org; connect-src 'self' blob: data: https://fonts.gstatic.com https://gifcities.archive.org https://commons.wikimedia.org https://upload.wikimedia.org https://n3wyorkers.com https://show.mlow.xyz; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"))
                 if not scope["path"].startswith("/api/"):
                     m["headers"].append((b"cache-control", b"private, no-cache"))
             await send(m)
