@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-import find, members as M
+import find, market, members as M
 from find import Bad
 
 E = lambda k: os.environ.get(k, "").strip()
@@ -79,7 +79,7 @@ async def raw(request):
 
 async def shop(request):
     b = await raw(request)
-    if not shop_on() or not hmac.compare_digest(base64.b64encode(hmac.new(SHOP_SECRET.encode(), b, "sha256").digest()), request.headers.get("x-shopify-hmac-sha256", "").encode()):
+    if not (shop_on() or market.on()) or not hmac.compare_digest(base64.b64encode(hmac.new(SHOP_SECRET.encode(), b, "sha256").digest()), request.headers.get("x-shopify-hmac-sha256", "").encode()):
         return JSONResponse({"error": "Not signed"}, 401)
     d, what, size = json.loads(b), request.headers.get("x-shopify-topic", ""), {v: k for k, v in VARIANTS.items()}
     if request.headers.get("x-shopify-shop-domain", SHOP) != SHOP:
@@ -88,12 +88,14 @@ async def shop(request):
     if what == "orders/paid" and d.get("financial_status") == "paid" and not d.get("test"):
         n = count((l, l["quantity"]) for l in d.get("line_items", []))
         ref = next((a.get("value") for a in d.get("note_attributes") or [] if a.get("name") == "lab"), "")
-        if n:
+        if market.on() and market.ours(ref):
+            await market.paid(ref, d)
+        elif n:
             await M.off(add, ref, f"shop-{int(d['id'])}", n)
     elif what == "refunds/create":
         n = count((r.get("line_item") or {}, r["quantity"]) for r in d.get("refund_line_items", []))
         await M.off(back, f"shop-{int(d['order_id'])}", f"refund-{int(d['id'])}", n)
-        if not n:
+        if not (market.on() and await market.back(d)) and not n:
             print("refund without a pack on it, check by hand:", d.get("order_id"), file=sys.stderr)
     return JSONResponse({"ok": True})
 

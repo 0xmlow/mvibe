@@ -455,6 +455,9 @@ async def boards(request):
     me, old = request.scope.get("member") or "", await asyncio.to_thread(store_get, i)
     if old and json.loads(old).get("who", "") != me:   # somebody else's board: keep theirs, save this as a new one
         i = uuid.uuid4().hex
+    if me and members.market.on() and i not in (rows := [r["id"] for r in await asyncio.to_thread(store_list, me)]) and len(rows) >= members.market.FREE["boards"]:
+        if not members.market.plus(await asyncio.to_thread(members.read, "p/" + me)):
+            return JSONResponse({"error": f"You have {len(rows)} saved boards, which is all a free account keeps. Plus keeps as many as you like."}, 400)
     d["id"], d["who"] = i, me
     await asyncio.to_thread(store_put, i, str(d.get("name", "Untitled"))[:80], json.dumps(d).encode(), me)
     if me and d.get("layers"):   # a first saved design is what makes a friend count
@@ -532,10 +535,10 @@ class Guard:
 
         async def out(m):
             if m["type"] == "http.response.start":
-                m["headers"] += [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"), (b"x-frame-options", b"SAMEORIGIN")]
+                m["headers"] += [(b"x-content-type-options", b"nosniff"), *([] if any(k == b"referrer-policy" for k, _ in m["headers"]) else [(b"referrer-policy", b"no-referrer")]), *([] if scope["path"].startswith("/embed/") else [(b"x-frame-options", b"SAMEORIGIN")])]
                 if scope["path"].startswith("/apps/"):
                     m["headers"].append((b"content-security-policy", b"default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://n3wyorkers.com https://show.mlow.xyz; img-src 'self' blob: data: https://n3wyorkers.com https://show.mlow.xyz https://web.archive.org https://upload.wikimedia.org; connect-src 'self' blob: data: https://fonts.gstatic.com https://gifcities.archive.org https://commons.wikimedia.org https://upload.wikimedia.org https://n3wyorkers.com https://show.mlow.xyz; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"))
-                if not scope["path"].startswith("/api/"):
+                if not scope["path"].startswith("/api/") and not any(k == b"cache-control" for k, _ in m["headers"]):
                     m["headers"].append((b"cache-control", b"private, no-cache"))
             await send(m)
         await self.app(scope, receive, out)

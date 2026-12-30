@@ -458,6 +458,7 @@ async def leave(request):
             if (read(n) or {}).get("id") == p["id"]:
                 drop(n)
         known.clear()
+        market.forget(p["id"])
         forget(p["id"])
     await off(go)
     return {"ok": True}
@@ -674,7 +675,7 @@ async def web_finish(request):
 
 
 async def web_me(request, p):
-    return {**await off(card, p), **pay.ways(), "units": UNITS, "connect": SITE + "/connect"}
+    return {**await off(card, p), **pay.ways(), "units": UNITS, "connect": SITE + "/connect", "plus": market.plus(p), "market": market.on()}
 
 
 async def web_buy(request, p):
@@ -756,7 +757,7 @@ async def tool(request):
 
 def lets_in(path):
     """Paths the password gate leaves alone. Exact shapes only, so no ../ can ride along."""
-    return bool(MODE and (OPEN.fullmatch(path) or connect.OPEN.fullmatch(path)) or path == "/api/pay/shop" and pay.shop_on() or path == "/api/pay/moon" and pay.moon_on())
+    return bool(MODE and (OPEN.fullmatch(path) or connect.OPEN.fullmatch(path)) or path == "/api/pay/shop" and (pay.shop_on() or market.on()) or market.on() and market.OPEN.fullmatch(path) or path == "/api/pay/moon" and pay.moon_on())
 
 
 async def front(request):
@@ -783,10 +784,10 @@ def sheet(title, inside):
 
 
 find.charge = lambda p, job: charge(p, job)
-import pay, connect   # down here because both of them use this file
+import market, pay, connect   # down here because both of them use this file
 
 P = ["POST"]
-routes = [Route("/join", page), Route("/join/{code}", page), Route("/i", install), Route("/i/{code}", install), Route("/graphicslab.py", tool), Route("/api/m/ways", ways), Route("/api/m/me", me), Route("/api/m/top", top), *pay.routes, *connect.routes,
+routes = [Route("/join", page), Route("/join/{code}", page), Route("/i", install), Route("/i/{code}", install), Route("/graphicslab.py", tool), Route("/api/m/ways", ways), Route("/api/m/me", me), Route("/api/m/top", top), *pay.routes, *connect.routes, *market.routes,
           Route("/door", front), Route("/api/m/web/start", near(start_, False), methods=P), Route("/api/m/web/finish", near(web_finish, False), methods=P), Route("/api/m/web/me", near(web_me)), Route("/api/m/web/buy", near(web_buy), methods=P), Route("/api/m/web/key", near(web_key), methods=P), Route("/api/m/web/out", near(web_out), methods=P),
           *[Route("/api/m/" + n, f, methods=[*P, "OPTIONS"]) for n, f in dict(start=start, finish=finish, list=listing, guide=guide, make=make, picture=picture, buy=buy, show=show, claim=claim, logout=logout, leave=leave).items()]]
 

@@ -24,5 +24,5 @@ COPY --chown=lab server /app/server
 COPY --chown=lab web /app/web
 COPY --chown=lab cli /app/cli
 WORKDIR /app/server
-RUN python smoke.py && python converttest.py && python findtest.py && python memetest.py && python gatetest.py && python membertest.py && python agenttest.py
+RUN python smoke.py && python converttest.py && python findtest.py && python memetest.py && python gatetest.py && python membertest.py && python agenttest.py && python paytest.py && python markettest.py
 CMD exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}
