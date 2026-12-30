@@ -28,6 +28,11 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 | [Lossy Memory](https://github.com/problemindustries/lossy-memory) | Broken, grainy lettering | MIT |
 | [Fiddlesticks](https://github.com/rpggio/fiddlesticks) | Words bent into any outline | MIT |
 | [flowshape](https://github.com/Jossifresben/flowshape) | 40 mathematical patterns | MIT |
+| MOSH LAB, Clearframe, Art Sheets, M.Texture, SVG Forge 3D | MLow's own tools, complete | MIT |
+| Memories | 500 fill-in designs: tickets, maps, clocks, cards | MIT |
+| Looks | 107 one-click looks, 17 new effects (engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
+| Make | 10 drawing generators | MIT |
+| Convert | HEIC, RAW, PDF, SVG, video, GIF and sound, with [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Pillow](https://github.com/python-pillow/Pillow), [pillow-heif](https://github.com/bigcat88/pillow_heif), [rawpy](https://github.com/letmaik/rawpy), [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) and [resvg](https://github.com/linebender/resvg) | Mixed, listed in Credits |
 
 **49 fonts:** your two N3W fonts plus [Velvetyne](https://github.com/velvetyne), [Collletttivo](https://github.com/collletttivo), [NaN Glyph Filters](https://github.com/NaN-xyz/Glyph-Filters), [Departure Mono](https://github.com/rektdeckard/departure-mono), [Tiny5](https://github.com/Gissio/font_Tiny5), [DotMatrix](https://github.com/Gissio/font_DotMatrix), [Undefined Medium](https://github.com/andirueckel/undefined-medium), [Gothic Gumdrop](https://github.com/mixfont/gothic-gumdrop), [Julia Metal](https://github.com/cormullion/JuliaMetal), Anton and Permanent Marker.
 N3W Redacted and N3W Skyline are drawn on Anton, which is OFL. Art made with them is yours to sell; the font files themselves would have to stay OFL.

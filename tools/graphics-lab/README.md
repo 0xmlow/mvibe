@@ -1,5 +1,7 @@
 # MLow Graphics Lab
 
+<img src="logo/graphics-lab-logo.png" alt="Graphics Lab" width="520">
+
 One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF, give it a look, add type, export it as anything.
 
 **What is inside**
@@ -10,6 +12,8 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - N3W Redacted and N3W Skyline, MLow's own typefaces, and 47 open fonts
 - Ten drawing generators, a logo maker, lettering, vector tracing, background removal, city maps, QR codes
 - Boards with layers, blends and crops. Loops export as GIF or MP4
+
+The logo was drawn with the lab: Anton lettering, with one effect per patterned letter (rings, lines, waves, dots). Source: `logo/make-logo.js`.
 
 **Run it**
 
