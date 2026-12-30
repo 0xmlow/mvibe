@@ -9,9 +9,14 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - The full MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, GLSL Studio, Clearframe and Art Sheets. Send a layer in, bring the picture back
 - A converter for HEIC, RAW, JPG, PNG, PDF, SVG, TIFF, WebP, AVIF, MP4, MOV, GIF, MP3 and more
 - 538 Memories designs (tickets, maps, clocks, cards, transit signs, jerseys) to fill in with your own words, in five shapes, with letter styles, colours and twelve variations at a tap
-- 16 layouts for posters, covers and posts, made of layers you can edit
+- 316 designs for posters, covers, posts, menus, tickets and signs, made of layers you can edit
+- 2,625 cutouts by MLow with clear backgrounds, sorted and searchable, to use in your own art (see the terms in `ART-LICENSE.md`)
+- Quote cards for guests, speakers and customers, in eight styles
+- Every size: one design laid out again for 28 places, from an Instagram story to a YouTube thumbnail, with nothing cut off
 - 14 mock-up scenes: gallery wall, subway, billboard, taxi, shirts, screens
-- Publish: every social size at once, carousels, profile grids, print sheets with bleed and crop marks, icons, screen print plates, seamless repeats, colour cards
+- Works with AI: Claude, ChatGPT, Grok, Muse or a script can find designs, make pieces and get the files back with no window open. See `agent/README.md`
+- Onchain: packs a finished piece into a folder ready for ABX. It never sends or mints
+- Publish: carousels, profile grids, print sheets with bleed and crop marks, icons, screen print plates, seamless repeats, colour cards
 - N3W Redacted and N3W Skyline, MLow's own typefaces, and 47 open fonts
 - Ten drawing generators, a logo maker, lettering, vector tracing, background removal, city maps, QR codes
 - Boards with layers, blends, crops, guides, undo and redo. Work is kept in the browser as you go. Loops export as GIF or MP4
@@ -24,10 +29,10 @@ The logo was drawn with the lab: Anton lettering, with one effect per patterned 
     docker build -t graphics-lab .
     docker run -p 8080:8080 graphics-lab
 
-Then open http://localhost:8080. The build runs `server/smoke.py` and `server/converttest.py`, so it stops if a tool or a file type breaks.
+Then open http://localhost:8080. The build runs `server/smoke.py`, `server/converttest.py` and `server/agenttest.py`, so it stops if a tool or a file type breaks.
 
 The mock-up scenes and paper textures were generated with Dreamina for this lab.
 
-**Not in this public copy**: photographs by other people, and saved boards.
+**Not in this public copy**: photographs by other people, saved boards, and The MLow Show Card Studio, which holds guests' pictures. The quote cards here are the general version.
 
 **License**: the code is MIT. Bundled tools and fonts keep their own licenses, all in `web/licenses/`. MLow's art, marks and the two N3W fonts are all rights reserved, see `ART-LICENSE.md` at the top of this repository.

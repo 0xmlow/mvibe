@@ -31,9 +31,13 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 | MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, Clearframe, Art Sheets | MLow's own tools, complete | MIT |
 | Memories | 538 fill-in designs: tickets, maps, clocks, cards | MIT |
 | [GLSL studies](https://github.com/gokayfem/glsl-studies) | 307 moving shader studies to change and film | MIT |
-| Mock-ups, layouts, Publish | 14 scenes, 16 layouts, social sets, print sheets, plates, repeats | Made for this lab |
+| Mock-ups, layouts, Publish | 14 scenes, 316 designs, 28 social sizes, print sheets, plates, repeats | Made for this lab |
 | Looks | 139 one-click looks and 131 effects (engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
 | Make | 10 drawing generators | MIT |
+| Cutouts | 2,625 pieces by MLow: the ChatGPT, Codex and Firefly sets, plus earlier 3D renders | MLow, terms in ART-LICENSE.md |
+| Quote cards, Card Studio | Eight quote card styles, and the full MLow Show studio (private copy only) | Made by MLow |
+| AI connection | Headless Chrome behind a web call, OpenAPI and MCP. Guide in `agent/README.md` | Made for this lab |
+| Onchain | Folder for [ABX](https://github.com/ArtBlocks/abx). Never sends | Made for this lab |
 | Convert | HEIC, RAW, PDF, SVG, video, GIF and sound, with [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Pillow](https://github.com/python-pillow/Pillow), [pillow-heif](https://github.com/bigcat88/pillow_heif), [rawpy](https://github.com/letmaik/rawpy), [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) and [resvg](https://github.com/linebender/resvg) | Mixed, listed in Credits |
 
 **49 fonts:** your two N3W fonts plus [Velvetyne](https://github.com/velvetyne), [Collletttivo](https://github.com/collletttivo), [NaN Glyph Filters](https://github.com/NaN-xyz/Glyph-Filters), [Departure Mono](https://github.com/rektdeckard/departure-mono), [Tiny5](https://github.com/Gissio/font_Tiny5), [DotMatrix](https://github.com/Gissio/font_DotMatrix), [Undefined Medium](https://github.com/andirueckel/undefined-medium), [Gothic Gumdrop](https://github.com/mixfont/gothic-gumdrop), [Julia Metal](https://github.com/cormullion/JuliaMetal), Anton and Permanent Marker.

@@ -19,6 +19,8 @@ reuse it in your own work without written permission from MLow.
   `tools/m-texture/assets/icon.icns`)
 - `tools/graphics-lab/web/art/`, `tools/graphics-lab/web/covers/`, `tools/graphics-lab/web/assets/` and the marks in
   `tools/graphics-lab/web/apps/`
+- `tools/graphics-lab/web/designs/`, pictures of the lab's own designs
+- `tools/graphics-lab/web/cutouts/`, which has its own permission below
 - `tools/graphics-lab/web/fonts/n3w-redacted.otf` and `n3w-skyline.otf`, MLow's own typefaces
 - The WRAPPED pieces and any other MLow token, wherever they are loaded from
   (IPFS or elsewhere)
@@ -26,6 +28,20 @@ reuse it in your own work without written permission from MLow.
   logo, as marks. A fork must not use them in a way that suggests it is MLow's
 
 If you fork this repo, delete or replace these files with your own.
+
+## The Graphics Lab cutouts
+
+The cutouts in `tools/graphics-lab/web/cutouts/` are © 2026 MLow. As an
+exception to the rule above, you may use them as part of your own art and
+posts, changed or not, as long as your piece adds something of your own.
+Credit "cutouts by MLow" where there is room.
+
+Ask first before you:
+
+- sell or mint something made with them, or use them in advertising
+- share or sell the cutouts themselves, alone or as a pack
+- train a model on them
+- use one as a logo or mark, or say MLow made or approved your piece
 
 ## What belongs to other people
 

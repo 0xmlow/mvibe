@@ -4,19 +4,19 @@
 <script src="vendor/glfx.js"></script><script src="vendor/pixel.js"></script><script src="vendor/qr.js"></script>
 <script type="module" src="app.js"></script></head>
 <body>
-<header><h1><img src="logo.png" alt="Graphics Lab" width="147" height="24"></h1>
-<input id="name" value="Untitled board" aria-label="Board name">
+<header><h1><button id="homebtn" aria-label="Home"><img src="logo.png" alt="Graphics Lab" width="147" height="24"></button></h1>
+<div class="card boardbar"><input id="name" value="Untitled board" aria-label="Board name">
 <select id="size" aria-label="Board size"></select>
-<label class="swatch">Ground <input type="color" id="ground" value="#f8f6f0"></label>
-<button id="undo" class="ib" data-ico="arrow-counter-clockwise" aria-label="Undo" title="Undo"></button><button id="redo" class="ib" data-ico="arrow-clockwise" aria-label="Redo" title="Redo"></button>
+<label class="swatch" title="Ground colour"><input type="color" id="ground" value="#f8f6f0" aria-label="Ground colour"></label>
+<button id="undo" class="ib" data-ico="arrow-counter-clockwise" aria-label="Undo" title="Undo"></button><button id="redo" class="ib" data-ico="arrow-clockwise" aria-label="Redo" title="Redo"></button></div>
 <span class="grow"></span>
-<button id="findbtn" data-ico="magnifying-glass"><span>Find</span></button>
-<button id="new">New</button><button id="open">Open</button><button id="save">Save</button><button id="play">Play</button>
-<select id="scale" aria-label="Export size"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select>
-<select id="fmt" aria-label="Export as"><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF</option><option value="tiff">TIFF</option><option value="webp">WebP</option><option value="gif">GIF loop</option><option value="gifx">GIF for X</option><option value="mp4">MP4 loop</option></select>
-<button id="export" class="main">Export</button></header>
+<button id="findbtn" class="pill" data-ico="magnifying-glass"><span>Find anything</span><kbd>Cmd K</kbd></button>
+<div class="card filebar"><button id="new" class="ib" data-ico="file-plus" aria-label="New board" title="New board"></button><button id="open" class="ib" data-ico="folder-open" aria-label="Open a saved board" title="Open a saved board"></button><button id="save" class="ib" data-ico="floppy-disk" aria-label="Save" title="Save"></button><button id="play">Play</button></div>
+<details class="menu" id="exmenu"><summary class="main">Export</summary><div class="pop"><label>File <span><select id="fmt" aria-label="Export as"><option value="png">PNG</option><option value="jpg">JPG</option><option value="pdf">PDF</option><option value="tiff">TIFF</option><option value="webp">WebP</option><option value="gif">GIF loop</option><option value="gifx">GIF for X</option><option value="mp4">MP4 loop</option></select></span></label>
+<label>Size <span><select id="scale" aria-label="Export size"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></span></label>
+<button id="export" class="main">Download</button><button id="tosizes">Every social size</button><button id="toprint">Print, icons and more</button></div></details></header>
 <nav id="rail" aria-label="Tools"></nav>
-<section id="panel" aria-label="Tool settings"></section>
+<div id="left"><div id="tabs" role="group" aria-label="Pages in this group"></div><section id="panel" aria-label="Tool settings"></section></div>
 <main id="mid"><div id="stage"><canvas id="board" tabindex="0" aria-label="Board"></canvas></div><p id="hint">Drop anything here: photo, HEIC, RAW, PDF, video or GIF</p>
 <div id="zoom"><button id="zoomout" class="ib" data-ico="minus" aria-label="Zoom out"></button><button id="zoomto" title="Fit the board">100%</button><button id="zoomin" class="ib" data-ico="plus" aria-label="Zoom in"></button><button id="helpbtn" class="ib" data-ico="keyboard" aria-label="Keyboard shortcuts"></button></div>
 <div id="home" hidden></div></main>

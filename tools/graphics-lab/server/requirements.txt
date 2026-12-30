@@ -14,3 +14,4 @@ pillow-heif
 rawpy
 pypdfium2
 resvg-py
+websockets

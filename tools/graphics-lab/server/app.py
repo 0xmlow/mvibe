@@ -17,6 +17,7 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+import agent
 import convert as conv
 try:
     import pillow_heif
@@ -473,7 +474,8 @@ async def board(request):
 
 async def health(request):
     themes = sorted(p.stem for p in Path(MAPS, "themes").glob("*.json")) if MAPS else []
-    return JSONResponse({"ok": True, "cloud": bool(os.environ.get("K_SERVICE")), "mapThemes": themes})
+    return JSONResponse({"ok": True, "cloud": bool(os.environ.get("K_SERVICE")), "mapThemes": themes,
+                         "pics": (WEB / "designs").is_dir(), "cards": (WEB / "apps/cards").is_dir()})
 
 
 class Guard:
@@ -494,7 +496,7 @@ class Guard:
             if m["type"] == "http.response.start":
                 m["headers"] += [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"), (b"x-frame-options", b"SAMEORIGIN")]
                 if scope["path"].startswith("/apps/"):
-                    m["headers"].append((b"content-security-policy", b"default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://n3wyorkers.com; connect-src 'self' blob: data: https://fonts.gstatic.com https://n3wyorkers.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"))
+                    m["headers"].append((b"content-security-policy", b"default-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://n3wyorkers.com https://show.mlow.xyz; connect-src 'self' blob: data: https://fonts.gstatic.com https://n3wyorkers.com https://show.mlow.xyz; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"))
                 if not scope["path"].startswith("/api/"):
                     m["headers"].append((b"cache-control", b"private, no-cache"))
             await send(m)
@@ -507,4 +509,4 @@ app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimu
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
     Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), Route("/api/met", met),
     Route("/api/met/{id:int}", met_image), Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
-    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), Mount("/", StaticFiles(directory=WEB, html=True))])
+    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, Mount("/", StaticFiles(directory=WEB, html=True))])
