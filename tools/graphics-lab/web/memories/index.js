@@ -19,9 +19,6 @@ export const ALL = [
   ...DIRECTIONS_PACK5, ...DIRECTIONS_PACK6,
   ...DIRECTIONS_PACK7, ...DIRECTIONS_PACK8,
   ...DIRECTIONS_PACK9, ...DIRECTIONS_PACK10,
-  ...DIRECTIONS_PACK11,
-  ...DIRECTIONS_PACK12,
-  ...DIRECTIONS_PACK13,
 ];
 export const byId = Object.fromEntries(ALL.map((d) => [d.id, d]));
 export const FAMILIES = [...new Set(ALL.map((d) => d.fam))];
