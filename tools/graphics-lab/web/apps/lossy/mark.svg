@@ -1,0 +1,42 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_102_181)">
+<rect width="400" height="400" fill="#121212"/>
+<path d="M0 25H25L25 50H0L0 25Z" fill="white"/>
+<path d="M25 0L50 0V25L25 25V0Z" fill="white"/>
+<path d="M0 100H25V125H0L0 100Z" fill="white"/>
+<path d="M25 75H50V100H25L25 75Z" fill="white"/>
+<path d="M50 50L75 50V75H50L50 50Z" fill="white"/>
+<path d="M75 25L100 25V50H75V25Z" fill="white"/>
+<path d="M100 0L125 0V25H100V0Z" fill="white"/>
+<path d="M0 175H25V200H0L0 175Z" fill="white"/>
+<path d="M25 150H50V175H25L25 150Z" fill="white"/>
+<path d="M50 125H75L75 150H50V125Z" fill="white"/>
+<path d="M75 100H100V125H75V100Z" fill="white"/>
+<path d="M100 75H125V100H100V75Z" fill="white"/>
+<path d="M125 50H150V75L125 75V50Z" fill="white"/>
+<path d="M150 25L175 25V50H150V25Z" fill="white"/>
+<path d="M175 0L200 0V25H175V0Z" fill="white"/>
+<path d="M150 100H175V125H150V100Z" fill="white"/>
+<path d="M175 75H200V100H175V75Z" fill="white"/>
+<path d="M150 175H175V200H150V175Z" fill="white"/>
+<path d="M175 150H200V175H175V150Z" fill="white"/>
+<path d="M100 150H125V175H100V150Z" fill="white"/>
+<path d="M75 175H100V200H75V175Z" fill="white"/>
+<path d="M125 125L150 125V150H125L125 125Z" fill="white"/>
+<path d="M75 225L75 200H25L25 225H0L0 275H25L25 300H75V275H100V225H75Z" fill="white"/>
+<path d="M200 325H175V300H125V325H100V375H125L125 400H175V375H200V350H225V325H250V300H200V325Z" fill="white"/>
+<path d="M275 275H300V250L250 250L250 275V300H275V275Z" fill="white"/>
+<path d="M225 225H250V200H200V225V250H225V225Z" fill="white"/>
+<path d="M275 375H300V350H250V375V400H275V375Z" fill="white"/>
+<path d="M375 375H400V350H350V375V400H375V375Z" fill="white"/>
+<path d="M325 325H350V300H300V325V350H325V325Z" fill="white"/>
+<path d="M375 275H400V250H350V275V300H375V275Z" fill="white"/>
+<path d="M375 100H325V125H300V175H325V200H300V225V250H325V225H350V200H375V175H400V125L375 125V100Z" fill="white"/>
+<path d="M225 25V0L275 0V25L300 25V75H275V100H225V75H200V25L225 25Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_102_181">
+<rect width="400" height="400" fill="white"/>
+</clipPath>
+</defs>
+</svg>

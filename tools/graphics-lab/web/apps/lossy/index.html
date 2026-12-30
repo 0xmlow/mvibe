@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Draw letters with eight generative models. Choose a texture and colors, then export a PNG, SVG or animated GIF.">
+  <link rel="canonical" href="https://lossy.problem-industries.com/">
+  <title>Lossy Memory | Problem Industries</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="mark.svg">
+  <script defer src="model.js"></script>
+  <script defer src="sans.js"></script>
+  <script defer src="datasets.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="formats.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-4v.4"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3m5-6C16 6.5 17 6 19 6h2m-3-3 3 3-3 3"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="type" viewBox="0 0 24 24"><path d="M4 8V4h16v4m-8-4v16m-4 0h8"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="2.7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <img src="mark.svg" width="34" height="34" alt="">
+    <h1>Lossy Memory</h1>
+  </div>
+  <div class="intro">
+    <p>A free generative typography tool by <a href="https://problem-industries.com/" target="_blank" rel="noopener">Problem Industries</a>. <a class="article" href="https://problem-industries.com/projects/lossy-memory/" target="_blank" rel="noopener">Read the blog.</a></p>
+    <p>Vibe coded and <button id="showLicense" aria-haspopup="dialog" aria-controls="license">open source (MIT)</button>. Runs locally in your browser. Free for commercial use.</p>
+  </div>
+  <nav>
+    <button id="about" aria-label="How it works"><svg><use href="#info"/></svg><span>How it works</span></button>
+    <button id="export" class="dark"><svg><use href="#download"/></svg>Export</button>
+  </nav>
+</header>
+<main>
+  <section class="paper" aria-label="Generated type">
+    <div class="paperTop">
+      <div class="tabs" role="group" aria-label="Preview mode">
+        <button id="textMode" aria-pressed="true"><svg><use href="#type"/></svg>Text</button>
+        <button id="setMode" aria-pressed="false"><svg><use href="#grid"/></svg>Character set</button>
+      </div>
+      <button id="inspect" aria-label="Inspect a character" title="Inspect a character"><svg><use href="#scan"/></svg>Inspect</button>
+      <button id="zoom" class="icon" aria-label="Expand preview" title="Expand preview"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div class="frame">
+      <div class="marks" aria-hidden="true"></div>
+      <canvas id="art" aria-description="Hover for the reconstruction history or click to inspect a character."></canvas>
+      <p id="blank" hidden>Type something to begin</p>
+    </div>
+    <div class="transport">
+      <button id="run"><svg><use href="#play"/></svg><span>Replay</span></button>
+      <input type="range" min="0" max="24" value="24" aria-label="Generation step" id="step">
+      <output for="step">Step <b>24</b> / 24</output>
+    </div>
+  </section>
+  <aside>
+    <div class="row"><label for="copy">Your text</label><button id="resetAll"><svg><use href="#reset"/></svg>Reset</button></div>
+    <div class="writing">
+      <textarea id="copy" spellcheck="false" maxlength="160" placeholder="Type here…" aria-describedby="warn">LOSSY
+MEMORY</textarea>
+      <div class="row textOptions">
+        <label><input type="checkbox" id="keepWords" checked>Keep words together</label>
+        <span id="count"></span>
+      </div>
+    </div>
+    <small id="warn" role="status" hidden></small>
+    <button id="modelPicker" aria-haspopup="dialog" aria-controls="models">
+      <span class="label">Model</span><strong id="activeModel">Original</strong>
+      <svg><use href="#next"/></svg>
+    </button>
+    <small id="coverage" hidden></small>
+    <label for="seed">Seed</label>
+    <div class="seedRow">
+      <input id="seed" inputmode="numeric" maxlength="9" value="1842" autocomplete="off">
+      <button class="shuffle" id="shuffleSeed"><svg><use href="#shuffle"/></svg>Shuffle</button>
+      <button class="shuffle" id="autoShuffle" aria-label="Play shuffle" title="Play shuffle every 0.2 seconds"><svg><use href="#play"/></svg></button>
+    </div>
+    <hr>
+    <div class="label" id="textures">Texture</div>
+    <div id="styles" role="group" aria-labelledby="textures"></div>
+    <div class="colors">
+      <div>
+        <label for="fontColor">Font color</label>
+        <div class="colorField">
+          <input type="color" id="fontColor" value="#eb412c">
+          <input id="fontHex" aria-label="Font hex color" maxlength="7" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+      <button id="swapColors" class="icon" title="Swap colors" aria-label="Swap colors"><svg><use href="#swap"/></svg></button>
+      <div>
+        <label for="backgroundColor">Background</label>
+        <div class="colorField">
+          <input type="color" id="backgroundColor" value="#f4f2ed">
+          <input id="backgroundHex" aria-label="Background hex color" maxlength="7" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <hr>
+    <div class="controls">
+      <div class="compressionControl" title="Move right to discard detail from each letter.">
+        <div class="row"><label for="compression">Model compression</label>
+          <output for="compression" title="Packed model bytes per character"></output></div>
+        <input id="compression" type="range" min="0" max="100" value="0" aria-describedby="compressionHint">
+        <small hidden id="compressionHint"></small>
+      </div>
+      <div><div class="row"><label title="Each character can stop this many steps early." for="early">Random early stop</label><output for="early"></output></div>
+        <input id="early" type="range" min="0" max="24" value="0" aria-describedby="earlyHint">
+        <small hidden id="earlyHint">Each character can stop this many steps early.</small></div>
+      <div><div class="row"><label for="variation">Variation</label><output for="variation"></output></div>
+        <input id="variation" type="range" min="0" max="100" value="50"></div>
+      <div><div class="row"><label for="weight">Weight</label><output for="weight"></output></div>
+        <input id="weight" type="range" min="0" max="100" value="50"></div>
+      <div><div class="row"><label for="spacing">Spacing</label><output for="spacing"></output></div>
+        <input id="spacing" type="range" min="-20" max="40" value="0"></div>
+    </div>
+  </aside>
+</main>
+<div id="peek" role="tooltip" hidden>
+  <div class="row"><strong id="peekTarget"></strong><span id="peekStep"></span></div>
+  <div id="history"></div>
+  <div class="row"><span>Model’s guess</span><strong id="peekGuess"></strong></div>
+  <div class="row"><span>Training data</span><span id="peekTraining"></span></div>
+  <div class="peekHint">Click to inspect steps and training samples</div>
+</div>
+<dialog id="models" aria-labelledby="modelHeading">
+  <div class="row"><h2 id="modelHeading">Choose a model</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p class="note" id="compareHint"></p>
+  <div id="options"></div>
+  <p class="note">Click a character in your artwork to see training examples. For dataset credits and coverage, open How it works.</p>
+</dialog>
+<dialog id="license" aria-labelledby="licenseTitle">
+  <div class="row"><h2 id="licenseTitle">MIT License</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>I vibe coded Lossy Memory to run on your computer. Your text and artwork stay in your browser.</p>
+  <p>Use your exports for free, including in commercial projects. You don’t owe me credit or a copy. I’m just curious to see what you make, so feel free to <a href="https://problem-industries.com/contact/" target="_blank" rel="noopener">send me a link</a>.</p>
+  <p>The MIT License covers the original software. Keep the notice below with copies of the code. The fonts and training datasets retain their own licenses.</p>
+  <hr>
+  <p>Copyright (c) 2026 Problem Industries</p>
+  <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+  <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+  <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+</dialog>
+<dialog id="explain">
+  <div class="row"><h2>How it works</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <p>Type a word, then shuffle the seed to redraw it. Try a row of identical letters to see how each one changes. Click a letter to inspect it.</p>
+  <div id="example"></div>
+  <p>Each character starts as noise. Over 24 steps, the sampler turns it into a drawing. The classifier compares possible readings and nudges the drawing toward the letter you typed.</p>
+  <p><b>Replay</b> shows the letters taking shape. Drag the timeline to freeze a frame. Use the play button beside <b>Shuffle</b> to cycle through seeds, then export a four-second GIF.</p>
+  <p><b>Model compression</b> removes fine details and learned variations as you move right. The counter measures the packed data for one character. The full models stay in the app so you can restore every detail.</p>
+  <p class="note" id="compressionMath"></p>
+  <p><b>Random early stop</b> freezes each character independently. At 12, for example, letters stop anywhere from step 12 to 24. Shuffle picks new stopping points and new shapes.</p>
+  <h3 id="trainingTitle">Training data</h3>
+  <p id="method"></p>
+  <p class="note" id="familyNames"></p>
+  <img id="aboutTraining" class="examples" alt="Six A samples used for training">
+  <p class="note">Six training examples for A. Click any character to see its examples and the model’s guesses.</p>
+  <h3>Sources and credits</h3>
+  <div id="credits" class="note">
+    <p>Problem Industries created the stroke drawings for Original. The other models use the following sources.</p>
+    <p>Ibrahim Adeyanju, Elijah Omidiora, Olusayo Fenwa, Omodolapo Babalola and Opeyemi Durodola (2019). <a href="https://doi.org/10.17632/n7kmd7t7yx.1" target="_blank" rel="noopener">ISGL Online and Offline Character Recognition Dataset</a>, Mendeley Data, V1. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Tablet images cropped, aligned and thickened for training.</p>
+    <p>Richard Lyman (2016). <a href="https://doi.org/10.24432/C5X61Q" target="_blank" rel="noopener">Character Font Images</a>, UCI Machine Learning Repository. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Sampled, rescaled and aligned for training.</p>
+    <p>Sachin Patel. <a href="https://www.kaggle.com/datasets/sachinpatel21/az-handwritten-alphabets-in-csv-format" target="_blank" rel="noopener">A–Z Handwritten Alphabets</a>, Kaggle. Listed as <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>. Patel credits <a href="https://www.nist.gov/srd/nist-special-database-19" target="_blank" rel="noopener">NIST Special Database 19</a>, a dataset listed as “NMIST” and other unnamed sources. Images were sampled, cropped and aligned.</p>
+    <p>Mixed Sans uses Inter, Oswald, Nunito, Montserrat, Open Sans, Roboto, Work Sans, Source Sans 3, Space Grotesk, DM Sans, Manrope and Archivo from <a href="https://github.com/google/fonts/tree/main/ofl" target="_blank" rel="noopener">Google Fonts</a>. Inter, Oswald and Nunito also have individual models. We varied weight and proportions before rasterizing each letter.</p>
+    <p>The interface uses Redaction by MCKL and Inter by the Inter Project Authors. All 12 training families and both interface fonts are available under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+    <p><a href="https://github.com/problemindustries/lossy-memory" target="_blank" rel="noopener">Source code and full credits on GitHub</a></p>
+  </div>
+  <p class="note">Lossy Memory by <a href="https://problem-industries.com/" target="_blank" rel="noopener">Problem Industries</a>. Inspired by <a href="https://x.com/MilesCranmer/status/2137236204248764563" target="_blank" rel="noopener">Miles Cranmer’s tiny digit classifier</a>. Lossy Memory runs locally in your browser.</p>
+</dialog>
+<dialog id="lens">
+  <div class="row"><h2>Inside the classifier</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div class="row isolate">
+    <button id="prevGlyph" class="icon" aria-label="Previous character"><svg><use href="#next"/></svg></button>
+    <canvas id="isolated" width="360" height="480"></canvas>
+    <button id="nextGlyph" class="icon" aria-label="Next character"><svg><use href="#next"/></svg></button>
+  </div>
+  <div class="row"><strong id="target"></strong><output for="phase" id="phaseCount"></output></div>
+  <input id="phase" type="range" min="0" max="24" value="6" aria-label="Inspect generation step">
+  <div class="row phaseInfo"><span id="stopInfo"></span><button id="toCurrent">Back to artwork</button></div>
+  <section id="guesses" aria-label="Top model guesses"></section>
+  <p class="note">Scrub to see the top guesses for this model before ink and texture are applied.</p>
+  <div class="row trainingTitle"><strong>Training examples</strong><span id="trainingCount"></span></div>
+  <img id="training" class="examples" alt="">
+  <p class="note" id="sampleSources"></p>
+</dialog>
+<dialog id="save">
+  <div class="row"><h2>Export artwork</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <div class="tabs" id="formats" role="group" aria-label="File type">
+    <button aria-pressed="true" data-format="png">PNG</button>
+    <button aria-pressed="false" data-format="svg">SVG</button>
+    <button aria-pressed="false" data-format="gif">GIF</button>
+  </div>
+  <div class="proof"><canvas id="preview"></canvas><img id="loopPreview" hidden alt="Animated shuffle preview"></div>
+  <p class="note" id="details"></p>
+  <div class="row"><label for="clearPaper">Transparent background</label><input id="clearPaper" type="checkbox"></div>
+  <button class="dark" id="downloadFile"><svg><use href="#download"/></svg><span aria-live="polite">Download</span></button>
+</dialog>
+</body>
+</html>

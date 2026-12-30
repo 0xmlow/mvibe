@@ -1,0 +1,13 @@
+projects
+test-sheet
+run-local.sh
+**/.DS_Store
+**/__pycache__
+web/sheet.js
+cloudbuild.yaml
+web/art/cloud-*.png
+TOOLS.md
+README.md
+DEPLOY-PRIVATE.md
+push.sh
+.publicignore

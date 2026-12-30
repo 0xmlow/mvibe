@@ -1,0 +1,16 @@
+starlette
+uvicorn[standard]
+python-multipart
+httpx
+pillow
+numpy
+vtracer>=1.1
+vpype
+uharfbuzz
+fonttools
+google-cloud-storage
+rembg[cpu]
+pillow-heif
+rawpy
+pypdfium2
+resvg-py

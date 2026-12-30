@@ -1,0 +1,26 @@
+// One-click looks: MLow's MOSH LAB presets, his dither recipes, printing, painting and paper. Each is a short stack of effects.
+import {FX,defaults} from './effects.js';
+import {MOSH,MOSH_LOOKS} from './mosh.js';
+import {ALGOS,LAB_RECIPES,SURFACES} from './algos.js';
+for(const[k,v]of Object.entries(FX))v.group??=({pixel:'Dither',ascii:'Dither',riso:'Print',cmyk:'Print',stamp:'Print',ink:'Print',poly:'Mosaic',hex:'Mosaic'})[k]||'Classic';
+Object.assign(FX,ALGOS,MOSH);
+const L=(name,group,...fx)=>({name,group,fx:fx.map(([id,p])=>({id,p:p||{}}))});
+export const LOOKS=[
+  ...Object.keys(LAB_RECIPES).map(r=>L(r,'Dither',['lab',{recipe:r}])),
+  L('Classic Macintosh','Dither',['clear',{algo:'Atkinson',pal:'Ink / paper',size:2}]),
+  L('Cobalt print','Dither',['clear',{algo:'Stucki',pal:'MLow · Cobalt',size:2}]),
+  L('Newsprint dots','Dither',['clear',{algo:'Halftone 8×8',pal:'Ink / paper',size:2}]),
+  L('Retro colour','Dither',['clear',{algo:'Bayer 4×4',pal:'RGB · 27',size:3}]),
+  L('Handheld','Dither',['clear',{algo:'Bayer 4×4',pal:'Game Boy · 4',size:4}]),
+  L('Four inks','Dither',['inks']),
+  L('Night inks','Dither',['inks',{a:'#080d16',b:'#6f23a8',c:'#00e5ff',d:'#f0ece4',grid:'noise',size:2}]),
+  L('Oil sketch','Paint',['flow',{n:18000,width:9}]),L('Fine brush','Paint',['flow',{n:32000,width:4,length:12}]),L('Gouache','Paint',['kuwa',{r:7}],['surf',{kind:'Paper',amt:.7}]),L('Canvas','Paint',['kuwa',{r:5}],['surf',{kind:'Linen',amt:.9}]),L('Coral growth','Paint',['react']),
+  L('Stipple','Print',['stip']),L('Colour stipple','Print',['stip',{colour:'from picture',dot:2.6,n:30000}]),L('Banknote','Print',['engr',{kind:'waves',gap:6,ink:'#0b3a2a',paper:'#f4f1ea'}]),L('One line spiral','Print',['engr',{kind:'spiral',gap:9}]),L('Steel engraving','Print',['engr',{kind:'straight',gap:5,angle:45}]),L('Radio waves','Print',['ridge']),L('Contour map','Print',['cont']),L('String art','Print',['thread']),
+  L('Stained glass','Mosaic',['glassc']),L('Quadtree','Mosaic',['quadt']),L('Dot tree','Mosaic',['quadt',{shape:'circles',split:.1}]),L('Packed circles','Mosaic',['packc']),L('Cross stitch','Mosaic',['stitch',{kind:'cross stitch',n:110}]),L('Toy bricks','Mosaic',['stitch',{kind:'bricks',n:64}]),L('Beadwork','Mosaic',['stitch',{kind:'beads',n:90,cloth:'#0d0d0d'}]),L('Knitted','Mosaic',['stitch',{kind:'knit',n:84}]),L('Truchet','Mosaic',['truch',{colour:'from picture',paper:'#0d0d0d',n:70}]),
+  ...Object.keys(SURFACES).map(k=>L(k==='Phosphor'?'Picture tube':k,'Printed on',['surf',{kind:k,amt:.9}])),
+  ...MOSH_LOOKS];
+export const LOOK_GROUPS=['MOSH LAB','Dither','Print','Paint','Mosaic','Printed on'];
+export const look=l=>structuredClone(l.fx);
+export const surprise=()=>{const p=a=>a[Math.random()*a.length|0],ids=Object.keys(FX).filter(k=>!['cut','m_invert','m_strobe'].includes(k)),n=1+(Math.random()*2|0),out=[];
+  while(out.length<n){const id=p(ids),d=defaults(id);for(const q of FX[id].params){if(q.color||Math.random()<.45)continue;d[q.k]=q.opts?p(q.opts):+(q.min+(q.max-q.min)*(.2+Math.random()*.6)).toFixed(2);if(q.step>=1)d[q.k]=Math.round(d[q.k])}out.push({id,p:d})}return out};
+export {FX,defaults};

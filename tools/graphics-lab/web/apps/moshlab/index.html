@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOSH LAB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    /* MLow brand palette, canonical from mlow-brand-assets */
+    --ink:#0D0D0D; --card:#141820; --divider:#2A3040;
+    --cloud:#F0F4F8; --slate:#8899AA; --lightblue:#7EB8FF;
+    --blue:#2962FF; --cyan:#00E5FF; --pink:#FF2E63; --acid:#D7FF1F;
+    --mint:#3DFFC0;
+    --bg:var(--ink); --panel:#101319; --txt:var(--cloud); --dim:var(--slate);
+  }
+  body.garden{
+    --bg:var(--cloud); --panel:#FFFFFF; --card:#F0F4F8; --divider:#E2E6EA;
+    --txt:#0D0D0D; --dim:#5A6B7C; --lightblue:#2962FF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:Consolas, "SF Mono", ui-monospace, Menlo, monospace;
+    font-size:12px; overflow:hidden;
+    transition:background .4s;
+  }
+  #app{display:grid; grid-template-columns:302px 1fr 292px; grid-template-rows:58px 1fr; height:100%;}
+  header{
+    /* header stays ink in every theme: the embedded wordmark is the white mark */
+    grid-column:1/4; display:flex; align-items:center; gap:12px; padding:0 16px;
+    border-bottom:1px solid #2A3040; background:#0D0D0D; color:#F0F4F8;
+  }
+  header h1{color:#F0F4F8;}
+  header button{background:#141820; border-color:#2A3040; color:#F0F4F8;}
+  header button.primary{background:#2962FF; border-color:#2962FF;}
+  header button.hot{background:#FF2E63; border-color:#FF2E63;}
+  header input[type=text]{background:#000; color:#00E5FF; border-color:#2A3040;}
+  #logo{height:30px; cursor:pointer; transition:transform .6s;}
+  #logo.spin{transform:rotate(360deg) scale(1.15);}
+  header h1{
+    font-family:Georgia, "Playfair Display", serif; font-weight:700;
+    font-size:17px; letter-spacing:4px; color:var(--txt);
+  }
+  html.n3w header h1{font-family:"N3W Redacted", Georgia, serif; font-weight:400; font-size:19px; letter-spacing:1px; line-height:1; white-space:nowrap;}
+  html.n3w .cz-title{font-family:"N3W Redacted", Georgia, serif; font-weight:400; font-size:16px; letter-spacing:1px;}
+  header .sub{color:var(--dim); letter-spacing:2px; font-size:10px;}
+  header .spacer{flex:1;}
+  button{
+    background:var(--card); color:var(--txt); border:1px solid var(--divider);
+    padding:6px 11px; font-family:inherit; font-size:11px; letter-spacing:1px;
+    cursor:pointer; border-radius:4px;
+  }
+  button:hover{border-color:var(--blue); color:var(--lightblue);}
+  button.primary{background:var(--blue); color:#fff; border-color:var(--blue); font-weight:700;}
+  button.primary:hover{background:#3D74FF; color:#fff;}
+  button.hot{background:var(--pink); color:#fff; border-color:var(--pink); font-weight:700;}
+  button.hot:hover{background:#FF5580; color:#fff;}
+  button.ghost-on{background:var(--blue); color:#fff; border-color:var(--blue);}
+  input[type=text]{
+    background:var(--ink); border:1px solid var(--divider); color:var(--cyan);
+    font-family:inherit; font-size:11px; padding:6px 8px; border-radius:4px; width:104px;
+  }
+  body.garden input[type=text]{background:#fff; color:var(--blue);}
+  select{
+    background:var(--ink); border:1px solid var(--divider); color:var(--txt);
+    font-family:inherit; font-size:11px; padding:4px; border-radius:4px; max-width:100%;
+  }
+  body.garden select{background:#fff;}
+  input[type=color]{width:34px; height:20px; border:1px solid var(--divider); background:none; padding:0;}
+  #fxcol{border-right:1px solid var(--divider); background:var(--panel); overflow-y:auto; padding:10px; position:relative;}
+  #sidecol{border-left:1px solid var(--divider); background:var(--panel); overflow-y:auto; padding:12px; position:relative;}
+  .gardenbg{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .6s; background-repeat:repeat; background-size:130px;}
+  body.garden .gardenbg{opacity:.07;}
+  .colhead{
+    color:var(--dim); font-size:10px; letter-spacing:2px; margin:10px 0 8px;
+    font-family:Georgia, serif;
+  }
+  .fx{
+    background:var(--card); border:1px solid var(--divider); border-radius:5px;
+    margin-bottom:6px; overflow:hidden; position:relative;
+  }
+  .fx.on{border-color:var(--blue);}
+  .fx-head{display:flex; align-items:center; gap:7px; padding:7px 8px;}
+  .fx-head .name{flex:1; letter-spacing:1px; font-size:11px; color:var(--dim); cursor:pointer; white-space:nowrap; overflow:hidden;}
+  .fx.on .fx-head .name{color:var(--lightblue); font-weight:700;}
+  .fx-head .mini{background:none; border:none; color:var(--dim); padding:1px 3px; font-size:11px; cursor:pointer;}
+  .fx-head .mini:hover{color:var(--txt);}
+  .fx-head .mini.locked{color:var(--pink);}
+  .fx-head .mini.zoned{color:var(--acid);}
+  #zstatus{color:var(--lightblue);}
+  .fx-body{padding:2px 10px 10px; border-top:1px solid var(--divider); display:none;}
+  .fx.on .fx-body{display:block;}
+  .prow{display:flex; align-items:center; gap:8px; margin-top:7px;}
+  .prow label{width:66px; color:var(--dim); font-size:10px; flex-shrink:0;}
+  .prow input[type=range]{flex:1; accent-color:var(--blue); height:14px;}
+  .prow .val{width:38px; text-align:right; color:var(--txt); font-size:10px;}
+  .toggle{appearance:none; width:14px; height:14px; border:1px solid var(--divider); border-radius:3px; cursor:pointer; flex-shrink:0; background:var(--ink);}
+  .toggle:checked{background:var(--blue); border-color:var(--blue);}
+  #stage{display:flex; flex-direction:column; overflow:hidden;}
+  #canvaswrap{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center, #14182022 0%, transparent 70%), var(--bg);
+    position:relative; overflow:hidden; container-type:size;
+  }
+  #gl{max-width:96%; max-height:94%; box-shadow:0 10px 60px rgba(0,0,0,.55); background:#000; border-radius:2px;}
+  #drophint{
+    position:absolute; inset:14px; display:none; align-items:center; justify-content:center;
+    background:rgba(41,98,255,.10); border:2px dashed var(--blue); border-radius:8px;
+    color:var(--lightblue); font-size:16px; letter-spacing:3px; pointer-events:none;
+  }
+  #toast{
+    position:absolute; top:16px; left:50%; transform:translateX(-50%) translateY(-8px);
+    background:var(--card); border:1px solid var(--blue); color:var(--txt);
+    padding:9px 18px; border-radius:6px; letter-spacing:1px; opacity:0; transition:all .3s;
+    pointer-events:none; z-index:50; box-shadow:0 6px 30px rgba(0,0,0,.4);
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #transport{
+    display:flex; align-items:center; gap:10px; padding:10px 16px;
+    border-top:1px solid var(--divider); background:var(--panel);
+  }
+  #scrub{flex:1; accent-color:var(--pink);}
+  #status{color:var(--dim); font-size:10px; letter-spacing:1px; min-width:190px; text-align:right;}
+  .row{display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;}
+  .row button{flex:1; white-space:nowrap;}
+  .sideblock{margin-bottom:15px; position:relative;}
+  .presetbtn{display:block; width:100%; text-align:left; margin-bottom:4px;}
+  #filelist{width:100%; margin-top:6px;}
+  .hint{color:var(--dim); font-size:10px; line-height:1.5; margin-top:6px;}
+  #progress{display:none; margin-top:8px; height:6px; background:var(--ink); border:1px solid var(--divider); border-radius:3px; overflow:hidden;}
+  #progressbar{height:100%; width:0%; background:linear-gradient(90deg, var(--blue), var(--cyan));}
+  .badge{
+    display:inline-block; background:var(--acid); color:#0D0D0D; font-size:9px;
+    padding:1px 5px; border-radius:3px; font-weight:700; letter-spacing:1px; margin-left:6px;
+  }
+  #eggline{
+    grid-column:1/4; display:none;
+  }
+  footer-hint{display:block;}
+  .footnote{color:var(--dim); font-size:9px; letter-spacing:1px; margin-top:14px; text-align:center; opacity:.7;}
+  /* ---------- the mosh machine ---------- */
+  header button.casino{background:linear-gradient(90deg,#FF2E63,#2962FF); border-color:#FF2E63; font-weight:700;}
+  header button.casino.ghost-on{box-shadow:0 0 0 2px #00E5FF inset;}
+  #casino{display:none; border-bottom:1px solid var(--divider); background:linear-gradient(180deg,#0B0E14,#12081a); padding:10px 14px 8px; color:#F0F4F8;}
+  #casino.open{display:block;}
+  .cz-top{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+  .cz-top .spacer{flex:1;}
+  .cz-title{font-family:Georgia,serif; font-weight:700; letter-spacing:3px; font-size:13px;}
+  .cz-chips{background:#000; border:1px solid #2A3040; border-radius:999px; padding:3px 10px; color:#00E5FF; font-weight:700; letter-spacing:1px;}
+  .cz-chips.bump{animation:bump .5s;}
+  @keyframes bump{40%{transform:scale(1.25); color:#FF2E63;}}
+  .cz-streak{color:#FF2E63; font-weight:700; letter-spacing:1px;}
+  .cz-top button{padding:4px 9px;}
+  #czdegen.ghost-on{background:#FF2E63; border-color:#FF2E63; color:#fff; animation:pulse 1s infinite;}
+  @keyframes pulse{50%{box-shadow:0 0 18px #FF2E63;}}
+  .cz-reels{display:grid; grid-template-columns:1.4fr 1fr 1fr 86px; gap:8px;}
+  .reel{background:#000; border:1px solid #2A3040; border-radius:8px; padding:6px 8px; overflow:hidden; position:relative;}
+  .reel .rl{display:flex; justify-content:space-between; align-items:center; color:#8899AA; font-size:9px; letter-spacing:2px;}
+  .reel .rlock{background:none; border:none; padding:0 2px; font-size:11px;}
+  .reel.locked{border-color:#FF2E63;}
+  .reel .rv{height:44px; display:flex; align-items:center; gap:8px; font-weight:700; font-size:12px; letter-spacing:1px; color:#F0F4F8; overflow:hidden; white-space:nowrap;}
+  .reel .rv span{overflow:hidden; text-overflow:ellipsis;}
+  .reel .rv img{height:40px; width:40px; object-fit:cover; border-radius:4px; display:none;}
+  .reel.spinning .rv{filter:blur(1.2px); color:#00E5FF;}
+  .reel.landed{animation:land .35s;}
+  @keyframes land{30%{transform:translateY(3px); border-color:#00E5FF;}}
+  #czpull{background:linear-gradient(180deg,#FF2E63,#9a0f36); border:1px solid #FF2E63; color:#fff; font-weight:700; font-size:13px; letter-spacing:2px; border-radius:10px; line-height:1.3;}
+  #czpull span{font-size:22px;}
+  #czpull:active{transform:translateY(3px);}
+  #czpull:disabled{opacity:.5; cursor:wait;}
+  .cz-bottom{display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:11px; letter-spacing:1px;}
+  #czmsg{color:#F0F4F8;}
+  #czstats{color:#8899AA;}
+  #czhist{display:flex; gap:5px; margin-top:7px; overflow-x:auto; min-height:0;}
+  #czhist .h{flex:0 0 auto; width:46px; height:46px; border-radius:5px; border:2px solid #2A3040; background-size:cover; background-position:center; cursor:pointer; position:relative;}
+  #czhist .h b{position:absolute; left:0; right:0; bottom:0; font-size:8px; text-align:center; background:rgba(0,0,0,.7); letter-spacing:1px;}
+  .cz-odds{color:#56657a; font-size:9px; letter-spacing:1px; margin-top:6px;}
+  .r-COMMON{color:#AAB6C4 !important; border-color:#AAB6C4 !important;}
+  .r-RARE{color:#00E5FF !important; border-color:#00E5FF !important;}
+  .r-EPIC{color:#B26BFF !important; border-color:#B26BFF !important;}
+  .r-LEGENDARY{color:#FFB020 !important; border-color:#FFB020 !important;}
+  .r-MYTHIC{color:#FF2E63 !important; border-color:#FF2E63 !important;}
+  #rarity{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:40;
+    font-family:Georgia,serif; font-weight:700; font-size:clamp(20px,10cqw,84px); letter-spacing:.12em; opacity:0; text-shadow:0 0 30px currentColor, 0 4px 0 #000;}
+  #rarity.show{animation:rar 1.9s ease-out;}
+  @keyframes rar{0%{opacity:0; transform:scale(.6);} 12%{opacity:1; transform:scale(1.08);} 70%{opacity:1; transform:scale(1);} 100%{opacity:0; transform:scale(1.15);}}
+  #confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:41;}
+  #confetti i{position:absolute; top:-40px; font-style:normal; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(120vh) rotate(720deg);}}
+  #nyhits .hit{display:block; width:100%; text-align:left; margin-bottom:3px; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #nynow a{color:var(--lightblue);}
+  #nyfave.on{color:#FF2E63; border-color:#FF2E63;}
+
+
+  /* ================= the 2026-12 skin: calmer surfaces, one type system, tabs on every screen ================= */
+  :root{
+    --bg:#08090C; --panel:#0E1016; --card:#151922; --card2:#1C212D; --divider:#242A38; --line2:#39435A;
+    --txt:#EEF2F7; --dim:#8D99AB;
+    --ui:-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono:"SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --r:9px;
+  }
+  body{font-family:var(--ui); font-size:12.5px; -webkit-font-smoothing:antialiased;}
+  #app{grid-template-columns:318px 1fr 326px; grid-template-rows:60px 1fr;}
+  header{gap:10px; padding:0 14px; background:linear-gradient(180deg,#101218,#0A0B0F); border-bottom:1px solid #1E2330;}
+  header .sub{font-size:9.5px; letter-spacing:.18em; font-weight:600; white-space:nowrap;}
+  #subline{padding:3px 7px; border:1px solid #2A3040; border-radius:999px; color:#AAB4C4;}
+  button{
+    font-family:var(--ui); font-size:11px; font-weight:600; letter-spacing:.05em; min-height:30px; padding:0 11px;
+    border-radius:8px; background:var(--card); border:1px solid var(--divider); color:var(--txt);
+    transition:background .12s, border-color .12s, transform .06s, box-shadow .12s;
+  }
+  button:hover{background:var(--card2); border-color:var(--line2); color:var(--txt);}
+  button:active{transform:translateY(1px);}
+  button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--blue); outline-offset:1px;}
+  button.primary{background:linear-gradient(180deg,#3F74FF,#2458F2); border-color:#2962FF; box-shadow:0 4px 18px rgba(41,98,255,.28);}
+  button.primary:hover{background:linear-gradient(180deg,#5586FF,#2E62FA);}
+  button.hot{background:linear-gradient(180deg,#FF4775,#F0245A); border-color:#FF2E63;}
+  button.hot:hover{background:linear-gradient(180deg,#FF6189,#F53A6B);}
+  button.ghost-on{background:var(--blue); border-color:var(--blue); color:#fff;}
+  header button{min-height:34px; background:#151922; border-color:#262C3B;}
+  header #moshbtn{min-width:86px; font-size:12px;}
+  header #hyperbtn{box-shadow:0 4px 18px rgba(255,46,99,.22);}
+  input[type=text]{font-family:var(--mono); font-size:11.5px; min-height:30px; border-radius:8px; background:#0A0C11; padding:0 9px;}
+  input[type=text]::placeholder{color:#5D6879;}
+  select{font-family:var(--ui); font-size:11.5px; min-height:30px; border-radius:8px; background:#0A0C11; padding:0 6px;}
+  input[type=color]{width:38px; height:24px; border-radius:6px;}
+  #fxcol, #sidecol{padding:0 12px 14px; scrollbar-width:thin; scrollbar-color:#2A3040 transparent;}
+  .colhead{
+    font-family:var(--ui); font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+    color:#B6C0CF; margin:16px 0 9px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+  }
+  .colhead small{font-size:10.5px; font-weight:500; letter-spacing:.02em; text-transform:none; color:var(--dim);}
+  .hint{font-size:11px; line-height:1.55; margin-top:8px;}
+  .hint b{color:var(--txt); font-weight:600;}
+  .row{gap:6px; margin-bottom:6px;}
+  .sideblock{margin-bottom:6px; padding-bottom:10px; border-bottom:1px solid #1A1F2B;}
+  .sideblock:last-of-type{border-bottom:0;}
+  .presetbtn{min-height:32px; margin-bottom:5px;}
+  /* range sliders: a thin track and a round thumb */
+  input[type=range]{-webkit-appearance:none; appearance:none; background:transparent; height:18px; cursor:pointer;}
+  input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:2px; background:#2A3142;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#EEF2F7; border:3px solid var(--blue); margin-top:-5px; box-shadow:0 1px 4px rgba(0,0,0,.5);}
+  input[type=range]::-moz-range-track{height:4px; border-radius:2px; background:#2A3142;}
+  input[type=range]::-moz-range-thumb{width:9px; height:9px; border-radius:50%; background:#EEF2F7; border:3px solid var(--blue);}
+  #scrub::-webkit-slider-thumb{border-color:var(--pink);}
+  #scrub::-moz-range-thumb{border-color:var(--pink);}
+  .prow{gap:9px; margin-top:8px;}
+  .prow label{width:72px; font-size:11px;}
+  .prow .val{font-family:var(--mono); font-size:10.5px; width:36px;}
+  /* switches */
+  .toggle{--k:5px; --o:8px; width:28px; height:16px; border-radius:999px; border:0;
+    background:radial-gradient(circle at var(--o) 50%, #8D99AB var(--k), transparent calc(var(--k) + .6px)), #262D3C; transition:background-color .15s;}
+  .toggle:checked{background:radial-gradient(circle at calc(100% - var(--o)) 50%, #fff var(--k), transparent calc(var(--k) + .6px)), var(--blue);}
+  /* the rack */
+  .rackhead{position:sticky; top:0; z-index:5; background:var(--panel); padding:0 0 8px; margin-bottom:2px;}
+  #fxbar{margin-bottom:7px;}
+  #fxcats{display:flex; flex-wrap:wrap; gap:4px;}
+  #fxcats button{min-height:24px; padding:0 9px; border-radius:999px; font-size:10px; letter-spacing:.08em; color:var(--dim); background:transparent;}
+  #fxcats button:hover{color:var(--txt);}
+  #fxcats button.on, #fxcats button.ghost-on{background:var(--blue); border-color:var(--blue); color:#fff;}
+  #fxcats #fxon.ghost-on{background:var(--acid); border-color:var(--acid); color:#0D0D0D;}
+  .fx{border-radius:var(--r); margin-bottom:5px; background:var(--card); transition:border-color .12s;}
+  .fx:hover{border-color:var(--line2);}
+  .fx.on{border-color:#2F5BE0; background:linear-gradient(180deg, rgba(41,98,255,.13), rgba(41,98,255,.03) 46px), var(--card); box-shadow:inset 3px 0 0 var(--blue);}
+  .fx-head{padding:7px 7px 7px 10px; gap:8px;}
+  .fx-head .name{font-size:11.5px; font-weight:600; letter-spacing:.04em; text-overflow:ellipsis;}
+  .fx.on .fx-head .name{color:var(--txt);}
+  .fx-head .mini{min-height:22px; min-width:20px; padding:0 2px; opacity:.55; transition:none;}
+  .fx:hover .fx-head .mini, .fx.on .fx-head .mini, .fx-head .mini.locked, .fx-head .mini.zoned{opacity:1;}
+  .fx-head .mini:hover{background:none;}
+  .fx-body{padding:2px 12px 12px; border-top:1px solid #222A3A;}
+  .fx-body input[type=text]{color:var(--cyan);}
+  /* the stage */
+  #canvaswrap{background:radial-gradient(#1A1F2C 1px, transparent 1.2px) 0 0/22px 22px, radial-gradient(ellipse at center, #10131B 0%, var(--bg) 75%);}
+  #gl{border-radius:6px; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 24px 80px rgba(0,0,0,.65);}
+  #transport{gap:8px; padding:9px 14px; background:var(--panel); border-top:1px solid #1E2330;}
+  #status{font-family:var(--mono);}
+  #toast{border-radius:999px; border-color:#2F5BE0; background:rgba(21,25,34,.94); backdrop-filter:blur(8px); font-weight:600; font-size:11.5px;}
+  #startbar{display:none; position:absolute; left:50%; bottom:22px; transform:translateX(-50%); z-index:30; width:max-content; max-width:94%;
+    background:rgba(14,16,22,.92); backdrop-filter:blur(10px); border:1px solid #2F5BE0; border-radius:14px; padding:12px 14px; box-shadow:0 18px 60px rgba(0,0,0,.6); text-align:center;}
+  body.nosrc #startbar{display:block;}
+  #startbar .steps{color:#B6C0CF; font-size:11px; letter-spacing:.04em; margin-bottom:10px;}
+  #startbar .steps b{color:var(--acid); font-weight:700; margin:0 3px 0 8px;}
+  #startbar .steps b:first-child{margin-left:0;}
+  #startbar .row{margin:0; justify-content:center; flex-wrap:wrap;}
+  #startbar .row button{flex:0 0 auto; min-height:36px; padding:0 14px;}
+  /* tabs over the right column */
+  #stabs{position:sticky; top:0; z-index:6; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; background:var(--panel); padding:10px 0 9px; margin-bottom:-6px; border-bottom:1px solid #1A1F2B;}
+  #stabs button{min-height:46px; padding:4px 0 3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:15px; line-height:1; background:transparent; border-color:transparent; color:var(--dim);}
+  #stabs button b{font-size:9px; letter-spacing:.12em; font-weight:700;}
+  #stabs button:hover{background:var(--card); color:var(--txt);}
+  #stabs button.on{background:var(--card2); border-color:#2F5BE0; color:var(--txt); box-shadow:0 2px 0 var(--blue) inset;}
+  body[data-side="source"] #sidecol .sideblock:not([data-tab="source"]),
+  body[data-side="zones"] #sidecol .sideblock:not([data-tab="zones"]),
+  body[data-side="noise"] #sidecol .sideblock:not([data-tab="noise"]),
+  body[data-side="presets"] #sidecol .sideblock:not([data-tab="presets"]),
+  body[data-side="export"] #sidecol .sideblock:not([data-tab="export"]){display:none;}
+  /* the Noise Project picker */
+  #noisegrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(56px, 1fr)); gap:5px; margin:4px 0 8px;}
+  #noisegrid button{position:relative; aspect-ratio:1; min-height:0; padding:0; border-radius:7px; overflow:hidden; background-color:#000; background-repeat:no-repeat; border-color:#262C3B;}
+  #noisegrid button span{position:absolute; left:0; right:0; bottom:0; padding:7px 2px 2px; font-size:7.5px; letter-spacing:.06em; font-weight:700; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.85)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #noisegrid button:hover{border-color:#fff; transform:scale(1.06); z-index:2;}
+  #noisegrid button.on{outline:2px solid var(--acid); outline-offset:1px; border-color:var(--acid);}
+  #noisegrid button.busy{opacity:.5;}
+  .credit{font-size:10.5px; color:var(--dim); margin-bottom:6px;}
+  .credit b{color:var(--txt);}
+  .stepn{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:var(--acid); color:#0D0D0D; font-size:9.5px; font-weight:800; letter-spacing:0;}
+  .footnote{margin-top:12px;}
+  .cz-top button, .reel .rlock{min-height:0;}
+  .cz-top button{min-height:28px;}
+  #czpull{min-height:0;}
+
+  .acts{display:contents;}
+  #mtabs{display:none;}
+  #fxbar{margin-bottom:8px; flex-wrap:nowrap;}
+  #fxbar input{flex:1; width:auto; min-width:0;}
+  #fxbar button{flex:0 0 auto;}
+  #zerase.ghost-on{background:var(--pink); border-color:var(--pink);}
+  /* ---------- phone and narrow tablet: picture on top, one panel at a time, tabs at the bottom ---------- */
+  @media (max-width:820px){
+    html,body{height:100dvh;}
+    body{font-size:13px; -webkit-text-size-adjust:100%;}
+    #app{display:flex; flex-direction:column; height:100dvh;}
+    header{order:0; flex:0 0 auto; flex-wrap:wrap; gap:6px; padding:6px 8px; height:auto;}
+    #logo{height:24px;}
+    header h1{font-size:14px; letter-spacing:2px;}
+    html.n3w header h1{font-size:15px; letter-spacing:.5px;}
+    header .sub, header .spacer{display:none;}
+    header input[type=text]{flex:1; width:auto; min-width:0;}
+    .acts{display:flex; gap:4px; width:100%;}
+    .acts button{flex:1 1 0; min-width:0; padding:0 2px; letter-spacing:0; font-size:11px; white-space:nowrap; overflow:hidden;}
+    .acts #backbtn{flex:.6 1 0;}
+    button{min-height:40px; font-size:12px; padding:8px 10px; touch-action:manipulation;}
+    input[type=text], select{font-size:16px; min-height:40px; padding:6px 8px;}
+    #stage{order:1; flex:0 0 auto; overflow:visible;}
+    #canvaswrap{flex:0 0 auto; height:min(40dvh, calc(100vw * var(--car, 1)));}
+    #gl{max-width:100%; max-height:100%;}
+    #transport{padding:6px 8px; gap:6px;}
+    #transport button{flex:0 0 auto;}
+    #scrub{min-width:0; height:28px;}
+    #status{display:none;}
+    #fxcol, #sidecol{order:2; flex:1 1 0; min-height:0; border:0; border-top:1px solid var(--divider); padding:10px 10px 18px; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+    body[data-tab="fx"] #sidecol{display:none;}
+    body:not([data-tab="fx"]) #fxcol{display:none;}
+    body[data-side] #sidecol .sideblock[data-tab]{display:block;}
+    body[data-tab="source"] #sidecol .sideblock:not([data-tab="source"]),
+    body[data-tab="zones"] #sidecol .sideblock:not([data-tab="zones"]),
+    body[data-tab="presets"] #sidecol .sideblock:not([data-tab="presets"]),
+    body[data-tab="noise"] #sidecol .sideblock:not([data-tab="noise"]),
+    body[data-tab="export"] #sidecol .sideblock:not([data-tab="export"]){display:none !important;}
+    #stabs{display:none;}
+    .rackhead{top:-10px; padding-top:8px;}
+    #fxcats button{min-height:32px; font-size:11px;}
+    #startbar{bottom:8px; padding:8px 10px;} #startbar .steps{display:none;}
+    #noisegrid{grid-template-columns:repeat(auto-fill, minmax(64px, 1fr));}
+    #noisegrid button{min-height:0;} #noisegrid button span{font-size:9px;}
+    .sideblock{border-bottom:0;}
+    #mtabs{order:3; flex:0 0 auto; display:flex; background:#0D0D0D; border-top:1px solid #2A3040; padding-bottom:env(safe-area-inset-bottom);}
+    #mtabs button{flex:1 1 0; min-width:0; min-height:50px; border:0; border-radius:0; background:none; color:#8899AA; font-size:17px; line-height:1.15; padding:5px 0 4px; letter-spacing:0;}
+    #mtabs button b{display:block; font-size:9px; letter-spacing:1px; font-weight:700;}
+    #mtabs button.on{color:#F0F4F8; box-shadow:0 2px 0 #2962FF inset; background:#141820;}
+    .colhead{font-size:11px; margin:6px 0 10px;}
+    .hint, .footnote{font-size:12px;}
+    .fx{margin-bottom:8px;}
+    .fx-head{padding:6px 6px 6px 10px; gap:4px;}
+    .fx-head .name{font-size:13px; padding:8px 4px; text-overflow:ellipsis;}
+    .fx-head .mini{min-height:38px; min-width:34px; font-size:16px; padding:0;}
+    .toggle{--k:8px; --o:12px; width:42px; height:24px;}
+    .fx-body{padding:4px 12px 14px;}
+    .prow{margin-top:10px; gap:10px;}
+    #fxcol, #sidecol{overflow-x:hidden;}
+    .prow select, .row select{min-width:0;}
+    .prow label{width:84px; font-size:12px;}
+    .prow input[type=range]{height:30px;}
+    .prow .val{width:42px; font-size:12px;}
+    input[type=color]{width:56px; height:36px;}
+    .row{gap:8px; margin-bottom:8px;}
+    #nyhits .hit{font-size:12px;}
+    .presetbtn{margin-bottom:6px;}
+    #toast{top:8px; max-width:92%; width:max-content; white-space:normal; text-align:center; font-size:12px; padding:8px 12px;}
+    /* the mosh machine takes the lower half while it is open */
+    #app:has(#casino.open) #fxcol, #app:has(#casino.open) #sidecol{display:none;}
+    #app:has(#casino.open) #stage{flex:1 1 0; min-height:0; overflow-y:auto; display:flex; flex-direction:column-reverse; justify-content:flex-end;}
+    #app:has(#casino.open) #casino{order:-1; border-top:1px solid var(--divider);}
+    #app:has(#casino.open) #transport{order:0;}
+    #app:has(#casino.open) #canvaswrap{order:1;}
+    .cz-top{flex-wrap:wrap; gap:6px;}
+    .cz-top .spacer{display:none;}
+    .cz-top button{min-height:36px;}
+    .cz-reels{grid-template-columns:1fr 1fr;}
+    #czpull{min-height:64px;}
+    .cz-bottom{flex-direction:column; gap:4px;}
+    .cz-odds{font-size:10px; line-height:1.5;}
+  }
+  @media (max-width:820px) and (hover:none){ button:hover{border-color:var(--divider); color:var(--txt);} button.primary:hover, button.hot:hover, button.ghost-on:hover{color:#fff;} }
+  /* ---------- fullscreen stage, for browsers with no fullscreen API on a canvas (iPhone) ---------- */
+  body.stagefull #stage{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column;}
+  body.stagefull #casino{display:none !important;}
+  body.stagefull #canvaswrap{height:auto; flex:1 1 0; min-height:0; order:0;}
+  body.stagefull #transport{order:1; padding-bottom:calc(6px + env(safe-area-inset-bottom));}
+  #comparebtn{touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--divider); border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <img id="logo" alt="MLOW" title="MLOW">
+    <h1>MOSH LAB</h1><span class="sub" id="subline">GLITCH INSTRUMENT · V3.1</span>
+    <span class="spacer"></span>
+    <span class="sub">SEED</span>
+    <input type="text" id="seed" spellcheck="false">
+    <button id="reroll" title="new random seed">🎲</button>
+    <div class="acts">
+    <button id="moshbtn" class="primary" title="randomize the chain (M)">MOSH 🎛️</button>
+    <button id="hyperbtn" class="hot" title="wilder, deeper randomize (H)">HYPER 🌀</button>
+    <button id="autobtn" title="re-roll automatically every few loops (A)">AUTO ♻️</button>
+    <button id="backbtn" title="undo the last mosh">↩️</button>
+    <button id="clearbtn" title="turn every effect off">CLEAN 🧼</button>
+    <button id="spinbtn" class="casino" title="the mosh machine (S)">🎰 SPIN</button>
+    </div>
+  </header>
+
+  <div id="fxcol">
+    <div class="gardenbg"></div>
+    <div class="rackhead">
+      <div class="colhead">EFFECTS <small>top runs first · 🔒 survives MOSH · ▣ ◉ ◎ where it lands</small></div>
+      <div class="row" id="fxbar"><input id="fxq" type="text" placeholder="find an effect" spellcheck="false" autocomplete="off"></div>
+      <div id="fxcats">
+        <button data-cat="0" class="on">ALL</button>
+        <button id="fxon" title="show only the effects that are switched on">ON</button>
+        <button data-cat="1" title="bend the geometry">WARP</button>
+        <button data-cat="2" title="break the signal">BREAK</button>
+        <button data-cat="3" title="grain, noise, feedback">TEXTURE</button>
+        <button data-cat="4">COLOR</button>
+        <button data-cat="5" title="finishing passes, type and overlays">FINISH</button>
+        <button data-cat="9" title="LOOP LAB: the eight newest effects">NEW</button>
+        <button id="freshmosh" title="let MOSH and HYPER pick the new effects too. off keeps every old seed looking the way it did">NEW IN MOSH</button>
+      </div>
+    </div>
+    <div id="fxlist"></div>
+    <div class="hint" id="fxnone" style="display:none">no effect matches. clear the search or turn ON ONLY off.</div>
+    <div class="hint" id="fxnone2" style="display:none"></div>
+    <div class="footnote">the eye is watching 👁️</div>
+  </div>
+
+  <div id="stage">
+    <div id="casino">
+      <div class="cz-top">
+        <span class="cz-title">🎰 THE MOSH MACHINE</span>
+        <span class="cz-chips" id="czchips">🪙 317</span>
+        <span class="cz-streak" id="czstreak"></span>
+        <span class="spacer"></span>
+        <button id="czsound" title="sound">🔊</button>
+        <button id="czdegen" title="auto pull every few seconds">🤑 DEGEN MODE</button>
+        <button id="czclose" title="hide the machine">✕</button>
+      </div>
+      <div class="cz-reels">
+        <div class="reel" id="r0"><div class="rl">WHO <button class="rlock" data-r="0" title="lock this reel">🔓</button></div><div class="rv"><img id="r0img" alt=""><span id="r0v">a New Yorker</span></div></div>
+        <div class="reel" id="r1"><div class="rl">WHAT <button class="rlock" data-r="1" title="lock this reel">🔓</button></div><div class="rv"><span id="r1v">a preset</span></div></div>
+        <div class="reel" id="r2"><div class="rl">SEED <button class="rlock" data-r="2" title="lock this reel">🔓</button></div><div class="rv"><span id="r2v">a seed</span></div></div>
+        <button id="czpull" title="pull (S)">PULL<br><span>🎰</span></button>
+      </div>
+      <div class="cz-bottom"><span id="czmsg">10 chips a pull. the rarer the roll, the harder it moshes.</span><span id="czstats"></span></div>
+      <div id="czhist"></div>
+      <div class="cz-odds">COMMON 55 · RARE 25 · EPIC 13 · LEGENDARY 6 · MYTHIC 1 &nbsp;|&nbsp; play chips only: free, worthless, never for sale. the art is the prize.</div>
+    </div>
+    <div id="canvaswrap">
+      <canvas id="gl"></canvas>
+      <div id="drophint">DROP IMAGES, GIFS OR VIDEO 🎞️</div>
+      <div id="startbar">
+        <div class="steps"><b>1</b>load a picture <b>2</b>hit MOSH or switch effects on <b>3</b>export the loop</div>
+        <div class="row">
+          <button id="startopen" class="primary">🖼️ OPEN IMAGE OR GIF</button>
+          <button id="startny" class="hot">🎲 RANDOM NEW YORKER</button>
+          <button id="startvid">🎬 VIDEO</button>
+        </div>
+      </div>
+      <div id="toast"></div>
+      <div id="rarity"></div>
+      <div id="confetti"></div>
+    </div>
+    <div id="transport">
+      <button id="playbtn" title="space">⏸</button>
+      <button id="comparebtn" title="hold to see the original">👁 ORIG</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <button id="fsbtn" title="fullscreen canvas (F)">⛶</button>
+      <span id="status">ready</span>
+    </div>
+  </div>
+
+
+  <div id="sidecol">
+    <div class="gardenbg"></div>
+    <nav id="stabs">
+      <button data-tab="source" title="load a picture, GIF, video or a New Yorker">🖼️<b>SOURCE</b></button>
+      <button data-tab="zones" title="select the subject or an object and glitch only that">🎯<b>SELECT</b></button>
+      <button data-tab="noise" title="The Noise Project by Patrick Amadon">📡<b>NOISE</b></button>
+      <button data-tab="presets" title="presets, loop length, settings">✨<b>PRESETS</b></button>
+      <button data-tab="export" title="save a GIF, MP4, WebM or PNG">💾<b>EXPORT</b></button>
+    </nav>
+    <div class="sideblock" data-tab="source">
+      <div class="colhead">YOUR FILES</div>
+      <div class="row">
+        <button id="loadbtn" class="primary">🖼️ IMAGE / GIF</button>
+        <button id="vidbtn">🎬 VIDEO</button>
+        <button id="cambtn">📷 CAM</button>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple style="display:none">
+      <input type="file" id="vfile" accept="video/*" style="display:none">
+      <select id="filelist"></select>
+      <div class="hint">or drag files onto the picture. GIFs keep moving while you mosh them 🎞️ load a whole set and one chain runs across all of them.</div>
+    </div>
+    <div class="sideblock" id="nyblock" data-tab="source">
+      <div class="colhead">NEW YORKERS 👁️ <small>mosh the census</small></div>
+      <div class="row"><input id="nyq" type="text" placeholder="number or name" spellcheck="false" style="flex:1;width:auto"><button id="nygo">LOAD</button></div>
+      <div id="nyhits"></div>
+      <div class="row"><button id="nyrand" class="hot">🎲 RANDOM</button><button id="nyfave" title="favorite this one">♡</button><button id="nyfaves">❤️ FAVES</button></div>
+      <div class="row"><input id="nywallet" type="text" placeholder="0x address or name.eth" spellcheck="false" style="flex:1;width:auto"><button id="nymine">MY NYs</button></div>
+      <div id="nynow" class="hint">pull a New Yorker from the census, or the ones in your wallet, and break it.</div>
+    </div>
+
+    <div class="sideblock" id="zoneblock" data-tab="zones">
+      <div class="colhead"><span class="stepn">1</span> SELECT A PART <small>of the picture</small></div>
+      <div class="row">
+        <button id="zsubject" class="hot" title="find the subject and select it">🎯 SUBJECT</button>
+        <button id="zwand" title="click an object to select it (W)">🪄 WAND</button>
+        <button id="ztone" title="click a colour to select it everywhere">🌗 TONE</button>
+      </div>
+      <div class="row">
+        <button id="zbrush" title="paint the zone (B)">🖌 BRUSH</button>
+        <button id="zbox" title="drag a box">▭ BOX</button>
+        <button id="zoval" title="drag an oval">◯ OVAL</button>
+      </div>
+      <div class="row">
+        <button id="zinvert" title="swap inside and outside">INVERT</button>
+        <button id="zclear">CLEAR</button>
+        <button id="zshow" title="show the zone over the picture">👁 SHOW</button>
+        <button id="zerase" title="the tools remove from the zone instead of adding (same as holding alt)">➖ ERASE</button>
+      </div>
+      <div class="prow"><label>tolerance</label><input type="range" id="ztol" min="4" max="120" step="1" value="30"><span class="val" id="ztolv">30</span></div>
+      <div class="prow"><label>brush</label><input type="range" id="zbrush_px" min="4" max="200" step="1" value="36"><span class="val" id="zbrush_pxv">36</span></div>
+      <div class="prow"><label>feather</label><input type="range" id="zfeather" min="0" max="40" step="1" value="4"><span class="val" id="zfeatherv">4</span></div>
+      <div class="colhead"><span class="stepn">2</span> CHOOSE WHERE THE GLITCH LANDS</div>
+      <select id="zall" style="width:100%">
+        <option value="0">effect by effect: click ▣ ◉ ◎ on each effect</option>
+        <option value="1">every effect, only inside the selection</option>
+        <option value="2">every effect, only outside the selection</option>
+      </select>
+      <div class="hint" id="zstatus">no selection yet: effects land on the whole frame</div>
+      <div class="hint">🎯 SUBJECT finds the main subject for you. 🪄 WAND selects the object you click. Clicking adds to the selection; ➖ ERASE (or alt click) removes. On each effect, ▣ is the whole frame, ◉ inside the selection, ◎ outside it. Each image keeps its own selection.</div>
+      <div class="row" style="margin-top:8px">
+        <button id="zon" title="switch the selection off without losing it">ZONES ON</button>
+        <button id="zload" title="load a black and white mask or a cut out PNG">⬇ MASK</button>
+        <button id="zsave" title="save this zone as a PNG">⬆ MASK</button>
+      </div>
+      <input type="file" id="zfile" accept="image/*" style="display:none">
+    </div>
+
+    <div class="sideblock" data-tab="noise">
+      <div class="colhead">THE NOISE PROJECT 📡</div>
+      <div class="credit" id="noisecredit">loops by <b>Patrick Amadon</b>, released CC0. Click one: it plays through the NOISE PLATE effect, over or into your picture.</div>
+      <div id="noisegrid"></div>
+      <div class="hint" id="noisenow">nothing picked yet: the plate is built in static.</div>
+      <div class="colhead">YOUR OWN PLATES</div>
+      <div class="row"><button id="zplatebtn">📡 LOAD IMAGE, GIF OR VIDEO</button></div>
+      <input type="file" id="zplatefile" accept="image/*,video/*" multiple style="display:none">
+      <select id="zplates" style="width:100%"><option value="-1">built in static</option></select>
+      <div class="colhead">LET THE NOISE CUT THE GLITCH</div>
+      <div class="prow"><label>gate</label>
+        <select id="zgate" style="flex:1">
+          <option value="0">off</option>
+          <option value="1">zoned effects show where the plate is bright</option>
+          <option value="2">inside the selection and where the plate is bright</option>
+        </select>
+      </div>
+      <div class="prow"><label>gate level</label><input type="range" id="zthr" min="0" max="1" step="0.01" value="0.5"><span class="val" id="zthrv">0.50</span></div>
+      <div class="prow"><label>gate soft</label><input type="range" id="zsoft" min="0" max="0.5" step="0.01" value="0.15"><span class="val" id="zsoftv">0.15</span></div>
+      <div class="prow"><label>plate loops</label><input type="range" id="zrate" min="1" max="4" step="1" value="1"><span class="val" id="zratev">1</span></div>
+      <div class="hint">with a gate on, a glitch shows only where the plate is bright. Dark plates need a low gate level (0.1 to 0.2).</div>
+    </div>
+
+    <div class="sideblock" data-tab="presets">
+      <div class="colhead">LOOP</div>
+      <div class="prow"><label>seconds</label><input type="range" id="loopsec" min="0.5" max="8" step="0.1" value="2.5"><span class="val" id="loopsecv">2.5</span></div>
+      <div class="prow"><label>preview px</label><input type="range" id="prevres" min="360" max="2048" step="4" value="1024"><span class="val" id="prevresv">1024</span></div>
+      <div class="prow"><label>auto mosh</label><input type="range" id="autoloops" min="1" max="8" step="1" value="2"><span class="val" id="autoloopsv">2</span></div>
+      <div class="hint" style="margin-top:2px">auto mosh re-rolls every N loops when ♻️ is on.</div>
+    </div>
+
+    <div class="sideblock" data-tab="presets">
+      <div class="colhead">PRESETS</div>
+      <div id="presets"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="savepreset">💾 SAVE</button>
+        <button id="exportpreset">⬆ JSON</button>
+        <button id="importpreset">⬇ JSON</button>
+      </div>
+      <input type="file" id="presetfile" accept=".json" style="display:none">
+      <div id="userpresets"></div>
+    </div>
+
+    <div class="sideblock" data-tab="presets">
+      <div class="colhead">SETTINGS</div>
+      <div class="row">
+        <button id="settingsout">📤 SAVE ALL</button>
+        <button id="settingsin">📥 LOAD</button>
+        <button id="settingsreset">🧨 RESET</button>
+      </div>
+      <input type="file" id="settingsfile" accept=".json" style="display:none">
+      <div class="hint">everything autosaves as you work: chain, order, params, seed, loop, export prefs. SAVE ALL writes a portable settings file.</div>
+    </div>
+
+    <div class="sideblock" data-tab="export">
+      <div class="colhead">EXPORT</div>
+      <div class="prow"><label>max px</label>
+        <select id="exsize" style="flex:1">
+          <option value="480">480</option>
+          <option value="600" selected>600</option>
+          <option value="720">720</option>
+          <option value="1080">1080</option>
+          <option value="0">source size</option>
+        </select>
+      </div>
+      <div class="prow"><label>gif fps</label><input type="range" id="exfps" min="8" max="30" step="1" value="18"><span class="val" id="exfpsv">18</span></div>
+      <div class="prow"><label>vid loops</label><input type="range" id="exloops" min="1" max="10" step="1" value="3"><span class="val" id="exloopsv">3</span></div>
+      <div class="row" style="margin-top:8px">
+        <button id="expng">PNG</button>
+        <button id="exgif" class="hot">GIF 🔁</button>
+      </div>
+      <div class="row">
+        <button id="exmp4" class="hot">MP4 🎥</button>
+        <button id="exwebm">WEBM</button>
+      </div>
+      <div class="row">
+        <button id="exbatch">📦 BATCH GIF ALL IMAGES</button>
+      </div>
+      <div id="progress"><div id="progressbar"></div></div>
+      <div class="hint">gif renders one perfect loop, last frame hands off to the first. mp4 and webm record N loops of live playback.</div>
+    </div>
+  </div>
+  <nav id="mtabs">
+    <button data-tab="source">🖼️<b>SOURCE</b></button>
+    <button data-tab="fx">🎛️<b>EFFECTS</b></button>
+    <button data-tab="zones">🎯<b>SELECT</b></button>
+    <button data-tab="noise">📡<b>NOISE</b></button>
+    <button data-tab="presets">✨<b>PRESETS</b></button>
+    <button data-tab="export">💾<b>EXPORT</b></button>
+  </nav>
+</div>
+
+<script src="fonts.js"></script>
+<script src="brand-assets.js"></script>
+<script src="noise.js"></script>
+<script src="effects.js"></script>
+<script src="overlays.js"></script>
+<script src="app.js"></script>
+<script src="zones.js"></script>
+<script src="casino.js"></script>
+</body>
+</html>

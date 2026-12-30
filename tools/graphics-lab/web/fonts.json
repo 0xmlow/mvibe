@@ -1,0 +1,376 @@
+[
+ {
+  "name": "Anton",
+  "file": "anton-regular.ttf",
+  "kind": "Poster",
+  "by": "Google Fonts",
+  "license": "OFL-1.1"
+ },
+ {
+  "name": "Permanent Marker",
+  "file": "permanentmarker.ttf",
+  "kind": "Effects",
+  "by": "Google Fonts",
+  "license": "Apache-2.0"
+ },
+ {
+  "name": "Trickster",
+  "file": "trickster.otf",
+  "kind": "Strange",
+  "by": "velvetyne/Trickster",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Trickster.txt"
+ },
+ {
+  "name": "Daubenton",
+  "file": "daubenton.otf",
+  "kind": "Serif",
+  "by": "velvetyne/Daubenton",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Daubenton.txt"
+ },
+ {
+  "name": "Bluu Next Titling",
+  "file": "bluu-next-titling.otf",
+  "kind": "Serif",
+  "by": "velvetyne/BluuNext",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__BluuNext.txt"
+ },
+ {
+  "name": "Bluu Next Bold",
+  "file": "bluu-next-bold.otf",
+  "kind": "Serif",
+  "by": "velvetyne/BluuNext",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__BluuNext.txt"
+ },
+ {
+  "name": "Typefesse",
+  "file": "typefesse.otf",
+  "kind": "Strange",
+  "by": "velvetyne/Typefesse",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Typefesse.txt"
+ },
+ {
+  "name": "Sporting Grotesque Bold",
+  "file": "sporting-grotesque-bold.otf",
+  "kind": "Sans",
+  "by": "velvetyne/Sporting-Grotesque",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Sporting-Grotesque.txt"
+ },
+ {
+  "name": "Commune Pochoir",
+  "file": "commune-pochoir.otf",
+  "kind": "Poster",
+  "by": "velvetyne/Commune-Nuit-Debout",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Commune-Nuit-Debout.txt"
+ },
+ {
+  "name": "Commune",
+  "file": "commune.otf",
+  "kind": "Poster",
+  "by": "velvetyne/Commune-Nuit-Debout",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Commune-Nuit-Debout.txt"
+ },
+ {
+  "name": "Victorianna Thin",
+  "file": "victorianna-thin.otf",
+  "kind": "Serif",
+  "by": "velvetyne/Victorianna",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Victorianna.txt"
+ },
+ {
+  "name": "Boeticher",
+  "file": "boeticher.otf",
+  "kind": "Poster",
+  "by": "velvetyne/Boeticher",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Boeticher.txt"
+ },
+ {
+  "name": "HNGL",
+  "file": "hngl.otf",
+  "kind": "Strange",
+  "by": "velvetyne/Hangul",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Hangul.txt"
+ },
+ {
+  "name": "Format 1452",
+  "file": "format-1452.otf",
+  "kind": "Sans",
+  "by": "velvetyne/Format_1452",
+  "license": "OFL-1.1",
+  "licenseFile": "velvetyne__Format_1452.txt"
+ },
+ {
+  "name": "Departure Mono",
+  "file": "departure-mono.otf",
+  "kind": "Pixel",
+  "by": "rektdeckard/departure-mono",
+  "license": "MIT",
+  "licenseFile": "rektdeckard__departure-mono.txt"
+ },
+ {
+  "name": "Dot Matrix",
+  "file": "dot-matrix.otf",
+  "kind": "Pixel",
+  "by": "Gissio/font_DotMatrix",
+  "license": "OFL-1.1",
+  "licenseFile": "Gissio__font_DotMatrix.txt"
+ },
+ {
+  "name": "Tiny5 Bold",
+  "file": "tiny5-bold.otf",
+  "kind": "Pixel",
+  "by": "Gissio/font_Tiny5",
+  "license": "OFL-1.1",
+  "licenseFile": "Gissio__font_Tiny5.txt"
+ },
+ {
+  "name": "Tiny5 CRT",
+  "file": "tiny5-crt.otf",
+  "kind": "Pixel",
+  "by": "Gissio/font_Tiny5",
+  "license": "OFL-1.1",
+  "licenseFile": "Gissio__font_Tiny5.txt"
+ },
+ {
+  "name": "Undefined Medium",
+  "file": "undefined-medium.otf",
+  "kind": "Pixel",
+  "by": "andirueckel/undefined-medium",
+  "license": "OFL-1.1",
+  "licenseFile": "andirueckel__undefined-medium.txt"
+ },
+ {
+  "name": "Gothic Gumdrop",
+  "file": "gothic-gumdrop.otf",
+  "kind": "Blackletter",
+  "by": "mixfont/gothic-gumdrop",
+  "license": "OFL-1.1",
+  "licenseFile": "mixfont__gothic-gumdrop.txt"
+ },
+ {
+  "name": "Julia Metal",
+  "file": "julia-metal.ttf",
+  "kind": "Blackletter",
+  "by": "cormullion/JuliaMetal",
+  "license": "OFL-1.1",
+  "licenseFile": "cormullion__JuliaMetal.txt"
+ },
+ {
+  "name": "Ribes Black",
+  "file": "ribes-black.otf",
+  "kind": "Poster",
+  "by": "collletttivo/ribes",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__ribes.txt"
+ },
+ {
+  "name": "Mazius Extra Italic",
+  "file": "mazius-extra-italic.otf",
+  "kind": "Serif",
+  "by": "collletttivo/mazius-display",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__mazius-display.txt"
+ },
+ {
+  "name": "Sinistre Bold",
+  "file": "sinistre-bold.otf",
+  "kind": "Blackletter",
+  "by": "collletttivo/sinistre",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__sinistre.txt"
+ },
+ {
+  "name": "Halibut Condensed",
+  "file": "halibut-condensed.otf",
+  "kind": "Serif",
+  "by": "collletttivo/halibut",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__halibut.txt"
+ },
+ {
+  "name": "Apfel Grotezk Brukt",
+  "file": "apfel-grotezk-brukt.otf",
+  "kind": "Sans",
+  "by": "collletttivo/apfel-grotezk",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__apfel-grotezk.txt"
+ },
+ {
+  "name": "Ortica Angular",
+  "file": "ortica-angular.otf",
+  "kind": "Serif",
+  "by": "collletttivo/ortica",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__ortica.txt"
+ },
+ {
+  "name": "Messapia Bold",
+  "file": "messapia-bold.otf",
+  "kind": "Sans",
+  "by": "collletttivo/messapia",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__messapia.txt"
+ },
+ {
+  "name": "Sprat Condensed Black",
+  "file": "sprat-condensed-black.otf",
+  "kind": "Serif",
+  "by": "collletttivo/sprat",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__sprat.txt"
+ },
+ {
+  "name": "Mattone Black",
+  "file": "mattone-black.otf",
+  "kind": "Poster",
+  "by": "collletttivo/mattone",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__mattone.txt"
+ },
+ {
+  "name": "Aujournuit Condensed",
+  "file": "aujournuit-condensed.otf",
+  "kind": "Sans",
+  "by": "collletttivo/aujournuit",
+  "license": "OFL-1.1",
+  "licenseFile": "collletttivo__aujournuit.txt"
+ },
+ {
+  "name": "Rubik Marker Hatch",
+  "file": "rubik-markerhatch.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Spray Paint",
+  "file": "rubik-spraypaint.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Gemstones",
+  "file": "rubik-gemstones.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Dirt",
+  "file": "rubik-dirt.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Wet Paint",
+  "file": "rubik-wetpaint.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Bubbles",
+  "file": "rubik-bubbles.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Scribble",
+  "file": "rubik-scribble.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Iso",
+  "file": "rubik-iso.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Distressed",
+  "file": "rubik-distressed.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Burned",
+  "file": "rubik-burned.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Moon Rocks",
+  "file": "rubik-moonrocks.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Beastly",
+  "file": "rubik-beastly.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Maze",
+  "file": "rubik-maze.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Puddles",
+  "file": "rubik-puddles.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Vinyl",
+  "file": "rubik-vinyl.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ },
+ {
+  "name": "Rubik Doodle Shadow",
+  "file": "rubik-doodleshadow.ttf",
+  "kind": "Effects",
+  "by": "NaN-xyz/Glyph-Filters",
+  "license": "OFL-1.1",
+  "licenseFile": "NaN-xyz__Glyph-Filters.txt"
+ }
+]

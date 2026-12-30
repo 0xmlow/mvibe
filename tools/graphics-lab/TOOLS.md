@@ -1,0 +1,55 @@
+# Free design tools for MLow's art
+
+Checked on GitHub, December 29, 2026. MIT, Apache 2.0, ISC and OFL all allow use in work you sell.
+OFL fonts cannot be sold by themselves as font files, and changed versions must stay OFL.
+
+**Correction:** the first list recommended Logomaker. Its published site includes commercial Adobe fonts, so do not use it for work you sell. The Logo panel in the Graphics Lab replaces it.
+
+## Inside the Graphics Lab
+| Tool | Good for | License |
+|---|---|---|
+| [VTracer](https://github.com/visioncortex/vtracer) | Art to clean vectors | MIT |
+| [Primitive](https://github.com/fogleman/primitive) | Rebuilds a picture from triangles, circles, curves | MIT |
+| [SVG Halftone](https://github.com/evestera/svg-halftone) | Vector dots for cutting and screen printing | MIT |
+| [linedraw](https://github.com/LingDong-/linedraw) and [vpype](https://github.com/abey79/vpype) | Pen drawings and plotter files | MIT |
+| [rembg](https://github.com/danielgatis/rembg) | Cuts the subject out | MIT |
+| [MapToPoster](https://github.com/originalankur/maptoposter) | City maps, 17 styles. Credit OpenStreetMap | MIT |
+| [Paper Shaders](https://github.com/paper-design/shaders) | CMYK, fluted glass, water, gradients | Apache 2.0 |
+| [riso-colors](https://github.com/mattdesl/riso-colors) | Real risograph ink colours | MIT |
+| [Image-to-Pixel](https://github.com/Tezumie/Image-to-Pixel) | Pixel art, plus its full editor | MIT |
+| [glfx.js](https://github.com/evanw/glfx.js) | Ink edges, hex tiles, swirl, zoom blur | MIT |
+| [Delaunator](https://github.com/mapbox/delaunator) | Low poly | ISC |
+| [Rough.js](https://github.com/rough-stuff/rough) | Hand-drawn shapes | MIT |
+| [GeoPattern](https://github.com/btmills/geopattern) | A pattern from any word | MIT |
+| [Poline](https://github.com/meodai/poline) | Unusual palettes | MIT |
+| [QR Code Styling](https://github.com/kozakdenys/qr-code-styling) | QR codes with your eye in them | MIT |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | Icons in six weights | MIT |
+| [Ditherer](https://github.com/gyng/ditherer) | 391 photo and video filters | MIT |
+| [Lossy Memory](https://github.com/problemindustries/lossy-memory) | Broken, grainy lettering | MIT |
+| [Fiddlesticks](https://github.com/rpggio/fiddlesticks) | Words bent into any outline | MIT |
+| [flowshape](https://github.com/Jossifresben/flowshape) | 40 mathematical patterns | MIT |
+
+**49 fonts:** your two N3W fonts plus [Velvetyne](https://github.com/velvetyne), [Collletttivo](https://github.com/collletttivo), [NaN Glyph Filters](https://github.com/NaN-xyz/Glyph-Filters), [Departure Mono](https://github.com/rektdeckard/departure-mono), [Tiny5](https://github.com/Gissio/font_Tiny5), [DotMatrix](https://github.com/Gissio/font_DotMatrix), [Undefined Medium](https://github.com/andirueckel/undefined-medium), [Gothic Gumdrop](https://github.com/mixfont/gothic-gumdrop), [Julia Metal](https://github.com/cormullion/JuliaMetal), Anton and Permanent Marker.
+N3W Redacted and N3W Skyline are drawn on Anton, which is OFL. Art made with them is yours to sell; the font files themselves would have to stay OFL.
+
+**Public domain art:** the Museum panel searches [the Met](https://www.metmuseum.org/openaccess) for CC0 pictures only.
+
+## Worth having beside it
+| Tool | Good for | License |
+|---|---|---|
+| [Graphite](https://github.com/GraphiteEditor/Graphite) | Full vector and motion design app | Apache 2.0 |
+| [Pixel Composer](https://github.com/Ttanasart-pt/Pixel-Composer) | Node-based pixel effects and animation | MIT |
+| [city-roads](https://github.com/anvaka/city-roads) | Every road in a city as one drawing | MIT |
+| [RAWGraphs](https://github.com/rawgraphs/rawgraphs-app) | Data into vector charts | Apache 2.0 |
+| [play.core](https://github.com/ertdfgcvb/play.core) | Animated text art | Apache 2.0 |
+| [Logoloom](https://github.com/mcpware/logoloom) | A logo into a full brand kit | MIT |
+| [Galmuri](https://github.com/quiple/galmuri) | Pixel font family | OFL |
+| [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) | Emoji as 3D, flat and line art | MIT |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) | Large line icon set | MIT |
+| [Smithsonian Open Access](https://www.si.edu/openaccess) | CC0 pictures and 3D models | CC0 |
+
+## Avoid, or read first
+- **LYGIA shaders:** noncommercial.
+- **OpenMoji:** share-alike, so changed versions must carry the same license.
+- **Game-icons:** credit required.
+- **Nutlope LogoCreator, p5.variableFont:** no license file found.

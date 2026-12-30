@@ -1,0 +1,18 @@
+# Build, test every engine in the finished container (including a real street map), then publish the image.
+substitutions: {_TAG: "2"}
+options: {machineType: E2_HIGHCPU_8}
+timeout: 1800s
+steps:
+- id: build
+  name: gcr.io/cloud-builders/docker
+  entrypoint: sh
+  args: ["-c", "I=us-central1-docker.pkg.dev/$PROJECT_ID/graphics-lab/lab; docker pull $$I:latest || docker pull $$I:1 && docker tag $$I:1 $$I:latest || true; docker build --cache-from $$I:latest -t $$I:$_TAG -t $$I:latest . && chmod 777 /workspace"]
+- id: test
+  name: gcr.io/cloud-builders/docker
+  entrypoint: sh
+  args: ["-c", "docker run --rm -v /workspace:/out us-central1-docker.pkg.dev/$PROJECT_ID/graphics-lab/lab:$_TAG python cloudtest.py /out"]
+- id: push
+  name: gcr.io/cloud-builders/docker
+  args: ["push", "--all-tags", "us-central1-docker.pkg.dev/$PROJECT_ID/graphics-lab/lab"]
+artifacts:
+  objects: {location: "gs://${PROJECT_ID}_cloudbuild/lab-test/", paths: ["cloud-*.png"]}
