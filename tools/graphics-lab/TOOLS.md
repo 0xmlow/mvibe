@@ -30,7 +30,7 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 | [flowshape](https://github.com/Jossifresben/flowshape) | 40 mathematical patterns | MIT |
 | MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, Clearframe, Art Sheets | MLow's own tools, complete | MIT |
 | Memories | 538 fill-in designs: tickets, maps, clocks, cards | MIT |
-| [GLSL studies](https://github.com/gokayfem/glsl-studies) | 307 moving shader studies to change and film | See `web/licenses` |
+| [GLSL studies](https://github.com/gokayfem/glsl-studies) | 307 moving shader studies to change and film | MIT |
 | Mock-ups, layouts, Publish | 14 scenes, 16 layouts, social sets, print sheets, plates, repeats | Made for this lab |
 | Looks | 139 one-click looks and 131 effects (engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
 | Make | 10 drawing generators | MIT |
