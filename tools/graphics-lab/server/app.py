@@ -6,6 +6,7 @@ from urllib.parse import quote
 import httpx
 import uharfbuzz as hb
 import vtracer
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -245,7 +246,13 @@ def shape_svg(text, name, size, tracking, fill, leading):
     if "COLR" in tt and tt["COLR"].version == 0:
         colr, pal = tt["COLR"].ColorLayers, tt["CPAL"].palettes[0]
     k, asc, desc = size / upm, tt["hhea"].ascent, tt["hhea"].descent
-    lead, paths, width = (asc - desc) * k * leading, [], 0
+    lead, paths, width = (asc - desc) * k * (leading or 1), [], 0
+    if not leading and "Skyline" not in name and text == text.upper():
+        # Capitals have no tails, so stacked lines can sit close: one capital plus a fifth
+        box = BoundsPen(glyphs)
+        glyphs[tt.getBestCmap().get(72, order[0])].draw(box)
+        if box.bounds:
+            lead = min(lead, box.bounds[3] * k * 1.2)
     for row, line in enumerate(text.split("\n")):
         buf = hb.Buffer()
         buf.add_str(line)
@@ -276,7 +283,7 @@ async def lettering(request):
     if not text.strip():
         raise Bad("Type something first")
     fill = form.get("fill") if re.fullmatch(r"#[0-9a-fA-F]{6}", form.get("fill") or "") else "#0d0d0d"
-    return svg(shape_svg(text, form.get("font"), num(form, "size", 300, 20, 1200), num(form, "tracking", 0, -200, 400, float), fill, num(form, "leading", 1, 0.5, 3, float)))
+    return svg(shape_svg(text, form.get("font"), num(form, "size", 300, 20, 1200), num(form, "tracking", 0, -200, 400, float), fill, None if form.get("leading") == "auto" else num(form, "leading", 1, 0.5, 3, float)))
 
 
 # ---- free pictures and icons, fetched only from these hosts

@@ -176,17 +176,19 @@ async def file(request):
     return Response(v[3], media_type=v[1], headers={"Content-Disposition": f'inline; filename="{safe}"', "Content-Security-Policy": "sandbox"})
 
 
-KINDS = ["designs", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes"]
+KINDS = ["designs", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments"]
 S = lambda d, **k: {"type": "string", "description": d, **k}
 L = lambda d, t="string": {"type": "array", "items": {"type": t}, "description": d}
 LAYER = {"type": "object", "required": ["t", "x", "y", "w", "h"], "properties": {
-    "t": S("t words, i picture, b block, c cutout, g drawing", enum=list("tibcg")), **{k: {"type": "number", "description": "Part of the board, 0 to 1"} for k in "xywh"},
-    "text": S("Words, for t"), "f": S("Font name, for t"), "ink": S("Letter colour, #rrggbb"), "al": S("l for left, r for right. Leave out for centre"), "src": S("Picture name from the lab or a data URI, for i"),
-    "name": S("Cutout name, for c"), "fill": S("Block colour, #rrggbb"), "round": {"type": "number", "description": "Round corners, 0 to 100"}, "type": S("Drawing name, for g"), "colors": L("Drawing colours"), "rot": {"type": "number"}}}
+    "t": S("t words, i picture, b block, c cutout, g drawing, p pattern, o letters made of objects", enum=list("tibcgpo")), **{k: {"type": "number", "description": "Part of the board, 0 to 1"} for k in "xywh"},
+    "text": S("Words, for t and o"), "f": S("Font name for t, object font for o"), "ink": S("Letter colour, #rrggbb"), "al": S("l for left, r for right. Leave out for centre"), "src": S("Picture name from the lab or a data URI, for i"),
+    "name": S("Cutout name, for c"), "fill": S("Block colour, #rrggbb"), "round": {"type": "number", "description": "Round corners, 0 to 100"}, "type": S("Drawing name, for g"), "colors": L("Drawing colours"), "rot": {"type": "number"}, "id": S("Pattern name, for p"), "c": L("Pattern colours, #rrggbb"), "set": {"type": "object", "description": "Extra settings. For o: curve, bend, tilt, bounce, mix, spacing, shadow. For p: zoom, turn, k, rough, repeat"}}}
 MAKE = {"type": "object", "properties": {
     "design": S("Name or id of a design from list"), "words": {"description": "New words for the design: a list in order, null to keep one, or an object of old words to new words", "anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": "object", "additionalProperties": {"type": "string"}}]},
     "layers": {"type": "array", "items": LAYER, "description": "Draw from nothing instead of using a design"},
     "quote": {"type": "object", "description": "A quote card", "properties": {k: S(d) for k, d in {"words": "What they said, exactly", "name": "Their name", "role": "What they do", "show": "Show or place", "style": "Card style from list quotes", "colour": "Colour from list quotes", "portrait": "Picture name or data URI"}.items()}},
+    "collage": {"type": "object", "description": "Lay out cutouts by their real outlines, keeping clear of the words", "properties": {"from": S("Set of pieces, from list collage or a cutout group"), "how": S("Arrangement, from list collage"), "room": S("Space for words: top, bottom, left or right"), "count": {"type": "integer"}, "air": {"type": "number", "description": "0 to 1"}, "tilt": {"type": "number", "description": "Degrees"}, "contrast": {"type": "number", "description": "Big against small, 0 to 1"}, "pick": {"type": "integer", "description": "Different pieces"}, "seed": {"type": "integer", "description": "Different places"}, "match": {"type": "boolean", "description": "Pieces close in colour"}}},
+    "treatment": S("Bend a Memories design: a name from list treatments"), "tune": {"type": "object", "description": "Finer Memories controls: weight, zoom, turn, echo, cells, thin, jig, spin, hue"},
     "memory": S("A Memories design from list"), "settings": {"type": "object", "description": "For a Memories design: name, place, date, bg, ink, accent, seed"},
     "board": {"type": "object", "description": "An editable board from an earlier answer"}, "board_back": {"type": "boolean", "description": "Also return the editable board"},
     "pictures": L("Pictures to use: names from the lab, or data URIs. Web addresses are not opened"), "cutouts": L("Cutout names to use"), "look": S("A look for the main picture"), "mockup": S("Also show it on this mock-up"),

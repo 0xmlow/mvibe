@@ -5,12 +5,16 @@
 One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF, give it a look, add type, export it as anything.
 
 **What is inside**
-- 139 one-click looks and 131 effects: dithers, print inks, glitches, paint, mosaics, printed surfaces, and a Viral shelf (pocket camera, movie still, liquid chrome, torn poster, scanner drag, photocopy zine)
+- 201 one-click looks and 151 effects: long shadows, 3D blocks, neon edges, dithers, print inks, glitches, paint, mosaics, printed surfaces, and a Viral shelf (pocket camera, movie still, liquid chrome, torn poster, scanner drag, photocopy zine)
 - The full MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, GLSL Studio, Clearframe and Art Sheets. Send a layer in, bring the picture back
 - A converter for HEIC, RAW, JPG, PNG, PDF, SVG, TIFF, WebP, AVIF, MP4, MOV, GIF, MP3 and more
-- 538 Memories designs (tickets, maps, clocks, cards, transit signs, jerseys) to fill in with your own words, in five shapes, with letter styles, colours and twelve variations at a tap
-- 316 designs for posters, covers, posts, menus, tickets and signs, made of layers you can edit
-- 2,625 cutouts by MLow with clear backgrounds, sorted and searchable, to use in your own art (see the terms in `ART-LICENSE.md`)
+- 538 Memories designs (tickets, maps, clocks, cards, transit signs, jerseys) to fill in with your own words, with 16 treatments (kaleidoscope, echo, melt, outlines and more), locks, a second design to mix in, and Surprise me
+- 400 object fonts, full A to Z with numbers: ketchup, chains, alphabet blocks, bacon, worms, neon, and 200 after great artists from Leonardo to Kara Walker. Type a word, then bend it, bounce it, or mix two fonts
+- Painted by hand: put any picture or lettering into one of those 200 manners, or into gold, stained glass, zebra or oil slick
+- 348 repeat patterns you can recolour, turn, scatter or fill with your own art
+- Smart collages: 13 arrangements that measure the real outline of every piece, keep clear of your words and leave room to breathe
+- 376 designs for posters, covers, posts, menus, tickets and signs, made of layers you can edit
+- 3,929 cutouts by MLow with clear backgrounds, sorted and searchable, to use in your own art (see the terms in `ART-LICENSE.md`)
 - Quote cards for guests, speakers and customers, in eight styles
 - Every size: one design laid out again for 28 places, from an Instagram story to a YouTube thumbnail, with nothing cut off
 - 14 mock-up scenes: gallery wall, subway, billboard, taxi, shirts, screens
@@ -19,7 +23,7 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - Publish: carousels, profile grids, print sheets with bleed and crop marks, icons, screen print plates, seamless repeats, colour cards
 - N3W Redacted and N3W Skyline, MLow's own typefaces, and 47 open fonts
 - Ten drawing generators, a logo maker, lettering, vector tracing, background removal, city maps, QR codes
-- Boards with layers, blends, crops, guides, undo and redo. Work is kept in the browser as you go. Loops export as GIF or MP4
+- Boards with layers, pick several at once to line up and space, blends, crops, guides, undo and redo. Work is kept in the browser as you go. Loops export as GIF or MP4
 - Press Cmd K to find any tool, look, effect or design
 
 The logo was drawn with the lab: Anton lettering, with one effect per patterned letter (rings, lines, waves, dots). Source: `logo/make-logo.js`.
@@ -32,6 +36,8 @@ The logo was drawn with the lab: Anton lettering, with one effect per patterned 
 Then open http://localhost:8080. The build runs `server/smoke.py`, `server/converttest.py` and `server/agenttest.py`, so it stops if a tool or a file type breaks.
 
 The mock-up scenes and paper textures were generated with Dreamina for this lab.
+
+The artist fonts are tributes to a way of handling paint, ink or stone, drawn by code in `web/painters.js` from the recipes in `web/artists.js`. They copy no artwork, and no artist or estate is connected with them. The hundred masters and hundred moderns are one selection, not a ranking.
 
 **Not in this public copy**: photographs by other people, saved boards, and The MLow Show Card Studio, which holds guests' pictures. The quote cards here are the general version.
 

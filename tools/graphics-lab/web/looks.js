@@ -3,11 +3,19 @@ import {FX,defaults} from './effects.js';
 import {MOSH,MOSH_LOOKS} from './mosh.js';
 import {ALGOS,LAB_RECIPES,SURFACES} from './algos.js';
 import {VIRAL,VIRAL_LOOKS} from './viral.js';
+import {GRAPHIC,GRAPHIC_LOOKS} from './graphic.js';
+import {byHand} from './painters.js';
+import {ARTISTS} from './artists.js';
 for(const[k,v]of Object.entries(FX))v.group??=({pixel:'Dither',ascii:'Dither',riso:'Print',cmyk:'Print',stamp:'Print',ink:'Print',poly:'Mosaic',hex:'Mosaic'})[k]||'Classic';
-Object.assign(FX,VIRAL,ALGOS,MOSH);
+// The two hundred artist hands and the material recipes, on any picture. Ways of handling paint only; no artist is connected with this.
+const HANDS=[...ARTISTS].sort((a,b)=>a.name<b.name?-1:1).map(a=>a.name);
+FX.byhand={label:'Painted by hand',group:'By hand',by:'Graphics Lab',params:[{k:'hand',label:'In the manner of',opts:HANDS,def:'Vincent van Gogh'},{k:'keep',label:'Keep the picture',min:0,max:1,def:.55,step:.05},{k:'size',label:'Mark size',min:.4,max:2.5,def:1,step:.1},{k:'shape',label:'Bend the shape',opts:['No','Yes'],def:'No'},{k:'seed',label:'Redraw',min:1,max:99,def:1,step:1}],run:(c,p)=>byHand(c,p.hand,{keep:p.keep,size:p.size,seed:p.seed,shape:p.shape==='Yes'})};
+Object.assign(FX,VIRAL,GRAPHIC,ALGOS,MOSH);
 const L=(name,group,...fx)=>({name,group,fx:fx.map(([id,p])=>({id,p:p||{}}))});
 export const LOOKS=[
   ...VIRAL_LOOKS,
+  ...GRAPHIC_LOOKS,
+  ...'Vincent van Gogh|Gustav Klimt|Katsushika Hokusai|Georges Seurat|Albrecht Durer|Henri Matisse|Piet Mondrian|Sonia Delaunay|Pablo Picasso|Bridget Riley|Roy Lichtenstein|Yves Klein|Antoni Gaudi|Meret Oppenheim|Constantin Brancusi|Anish Kapoor|Jeff Koons|Claude Monet|Paul Cezanne|Edvard Munch|Jean Dubuffet|Niki de Saint Phalle|Yayoi Kusama|Frank Stella|Alma Thomas|Jackson Pollock|Wassily Kandinsky|Barbara Hepworth|Stained glass|Liquid gold|Mercury|Oil slick|Zebra|Leopard|Disco ball|Broken signal'.split('|').map(n=>L(HANDS.length&&ARTISTS.find(a=>a.name===n).set==='weird'?n:'After '+n,'By hand',['byhand',{hand:n}])),
   ...Object.keys(LAB_RECIPES).map(r=>L(r,'Dither',['lab',{recipe:r}])),
   L('Classic Macintosh','Dither',['clear',{algo:'Atkinson',pal:'Ink / paper',size:2}]),
   L('Cobalt print','Dither',['clear',{algo:'Stucki',pal:'MLow · Cobalt',size:2}]),
@@ -21,8 +29,8 @@ export const LOOKS=[
   L('Stained glass','Mosaic',['glassc']),L('Quadtree','Mosaic',['quadt']),L('Dot tree','Mosaic',['quadt',{shape:'circles',split:.1}]),L('Packed circles','Mosaic',['packc']),L('Cross stitch','Mosaic',['stitch',{kind:'cross stitch',n:110}]),L('Toy bricks','Mosaic',['stitch',{kind:'bricks',n:64}]),L('Beadwork','Mosaic',['stitch',{kind:'beads',n:90,cloth:'#0d0d0d'}]),L('Knitted','Mosaic',['stitch',{kind:'knit',n:84}]),L('Truchet','Mosaic',['truch',{colour:'from picture',paper:'#0d0d0d',n:70}]),
   ...Object.keys(SURFACES).map(k=>L(k==='Phosphor'?'Picture tube':k,'Printed on',['surf',{kind:k,amt:.9}])),
   ...MOSH_LOOKS];
-export const LOOK_GROUPS=['Viral','MOSH LAB','Dither','Print','Paint','Mosaic','Printed on'];
+export const LOOK_GROUPS=['Viral','Graphic','By hand','MOSH LAB','Dither','Print','Paint','Mosaic','Printed on'];
 export const look=l=>structuredClone(l.fx);
-export const surprise=()=>{const p=a=>a[Math.random()*a.length|0],ids=Object.keys(FX).filter(k=>!['cut','m_invert','m_strobe','dewhite','drop','round','adjust','stampdate','arch','tilt'].includes(k)),n=1+(Math.random()*2|0),out=[];
+export const surprise=()=>{const p=a=>a[Math.random()*a.length|0],ids=Object.keys(FX).filter(k=>!['cut','m_invert','m_strobe','dewhite','drop','round','adjust','stampdate','arch','tilt','stripes','fade3','ticket','longsh'].includes(k)),n=1+(Math.random()*2|0),out=[];
   while(out.length<n){const id=p(ids),d=defaults(id);for(const q of FX[id].params){if(q.color||q.text||Math.random()<.45)continue;d[q.k]=q.opts?p(q.opts):+(q.min+(q.max-q.min)*(.2+Math.random()*.6)).toFixed(2);if(q.step>=1)d[q.k]=Math.round(d[q.k])}out.push({id,p:d})}return out};
 export {FX,defaults};
