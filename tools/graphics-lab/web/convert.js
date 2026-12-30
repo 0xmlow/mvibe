@@ -31,17 +31,17 @@ export function setup({el,btn,field,say,addFiles,down}){
   const opts=()=>{const k=new Set(F.map(kind));if(k.size===1){const t=TO[[...k][0]];return k.has('moving')?[...t,...TO.sound]:k.has('picture')&&F.length>1?[...t,['gifx','GIF for X'],['gif','GIF'],['mp4','MP4']]:t}return k.has('sound')?TO.sound:[...TO.picture,...TO.moving]};
   const joins=()=>F.length>1&&(to==='pdf'||(['gif','gifx','gif50','mp4','webm','mov'].includes(to)&&F.every(f=>kind(f)==='picture')));
   async function go(){if(!F.length||busy)return;busy=true;made=[];const side={'Original':0,'4096 px':4096,'2048 px':2048,'1080 px':1080,'600 px':600}[o.side],data={to,side,quality:o.quality,keep:o.keep,start:o.start||0,length:o.length||0,fps:o.fps,each:o.each,page:{'Same as picture':'picture','US Letter':'letter','A4':'a4'}[o.page],join:joins()&&(o.join||to!=='pdf')};
-    const jobs=data.join?[F]:F.map(f=>[f]);made=jobs.map(j=>({from:j.length>1?`${j.length} files`:j[0].name,size:j.reduce((a,f)=>a+f.size,0),state:'Waiting'}));draw();let i=0;
-    const one=async()=>{while(i<jobs.length){const n=i++,m=made[n];try{Object.assign(m,await convert(jobs[n],data,t=>{m.state=t;rows()}));m.state='Done'}catch(e){m.state=e.message;m.bad=true}rows()}};
-    await Promise.all([one(),one()]);busy=false;draw();const ok=made.filter(m=>m.blob).length;say(ok===made.length?'All done':`${ok} of ${made.length} converted`)}
+    const jobs=data.join?[F]:F.map(f=>[f]);const mine=made=jobs.map(j=>({from:j.length>1?`${j.length} files`:j[0].name,size:j.reduce((a,f)=>a+f.size,0),state:'Waiting'}));draw();let i=0;
+    const one=async()=>{while(i<jobs.length){const n=i++,m=mine[n];try{Object.assign(m,await convert(jobs[n],data,t=>{m.state=t;rows()}));m.state='Done'}catch(e){m.state=e.message;m.bad=true}rows()}};
+    await Promise.all([one(),one()]);busy=false;draw();const ok=mine.filter(m=>m.blob).length;say(ok===mine.length?'All done':`${ok} of ${mine.length} converted`)}
   const list=el('div',{id:'convlist'});
   function rows(){const R=made.length?made:F.map(f=>({from:f.name,size:f.size,f}));list.replaceChildren(...R.map(m=>el('div',{className:'crow'+(m.bad?' bad':'')},el('div',{},el('b',{textContent:m.blob?m.name:m.from}),el('small',{textContent:m.blob?`${mb(m.size)} to ${mb(m.blob.size)}. ${m.note||''}`:m.f?mb(m.size):m.state})),
       m.f?btn('Remove',()=>{F=F.filter(x=>x!==m.f);draw()}):null,m.blob?btn('Download',()=>save(m.blob,m.name),{className:'main'}):null,m.blob&&/^(image|video)\//.test(m.blob.type)?btn('Put on board',async()=>{D.close();await addFiles([new File([m.blob],m.name,{type:m.blob.type})])}):null)))}
   function draw(){const O=opts(),V=F.some(f=>kind(f)!=='picture')&&!TO.picture.some(x=>x[0]===to&&to!=='pdf'),box=$('#convbody');
     const drop=el('button',{type:'button',id:'convdrop',onclick:()=>pick.click()},el('b',{textContent:F.length?'Add more files':'Drop files here, or tap to choose'}),el('span',{textContent:'iPhone HEIC, camera RAW, JPG, PNG, PDF, SVG, TIFF, MP4, MOV, GIF, MP3 and more. Up to 400 MB each.'}));
     if(!F.length){box.replaceChildren(pick,drop);return}
-    const chips=el('div',{className:'chips'},...O.map(([k,n])=>{const b=btn(n,()=>{to=k;made=[];draw()});b.ariaPressed=k===to;return b}));
-    const set=k=>v=>{o[k]=v;made=[];if(k==='join')draw()},num=(k,l)=>{const i=el('input',{type:'number',min:0,step:.5,value:o[k],ariaLabel:l});i.onchange=()=>set(k)(+i.value);return el('label',{className:'mini'},l,i)},ops=[];
+    const chips=el('div',{className:'chips'},...O.map(([k,n])=>{const b=btn(n,()=>{if(busy)return say('Wait for this batch to finish');to=k;made=[];draw()});b.ariaPressed=k===to;return b}));
+    const set=k=>v=>{o[k]=v;if(busy)return;made=[];if(k==='join')draw()},num=(k,l)=>{const i=el('input',{type:'number',min:0,step:.5,value:o[k],ariaLabel:l});i.onchange=()=>set(k)(+i.value);return el('label',{className:'mini'},l,i)},ops=[];
     if(!TO.sound.some(x=>x[0]===to)&&to!=='gifx'&&to!=='ico')ops.push(field({label:'Longest side',opts:['Original','4096 px','2048 px','1080 px','600 px']},o.side,set('side')));
     if(['jpg','webp','avif','heic','pdf','mp4','mov','webm'].includes(to))ops.push(field({label:'Quality',min:40,max:100,step:1},o.quality,set('quality')));
     if(to==='pdf')ops.push(field({label:'Page',opts:['Same as picture','US Letter','A4']},o.page,set('page')));

@@ -28,9 +28,11 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 | [Lossy Memory](https://github.com/problemindustries/lossy-memory) | Broken, grainy lettering | MIT |
 | [Fiddlesticks](https://github.com/rpggio/fiddlesticks) | Words bent into any outline | MIT |
 | [flowshape](https://github.com/Jossifresben/flowshape) | 40 mathematical patterns | MIT |
-| MOSH LAB, Clearframe, Art Sheets, M.Texture, SVG Forge 3D | MLow's own tools, complete | MIT |
-| Memories | 500 fill-in designs: tickets, maps, clocks, cards | MIT |
-| Looks | 107 one-click looks, 17 new effects (engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
+| MOSH LAB, Spinlab, SVG Forge 3D, M.Texture, Clearframe, Art Sheets | MLow's own tools, complete | MIT |
+| Memories | 538 fill-in designs: tickets, maps, clocks, cards | MIT |
+| [GLSL studies](https://github.com/gokayfem/glsl-studies) | 307 moving shader studies to change and film | See `web/licenses` |
+| Mock-ups, layouts, Publish | 14 scenes, 16 layouts, social sets, print sheets, plates, repeats | Made for this lab |
+| Looks | 139 one-click looks and 131 effects (engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
 | Make | 10 drawing generators | MIT |
 | Convert | HEIC, RAW, PDF, SVG, video, GIF and sound, with [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Pillow](https://github.com/python-pillow/Pillow), [pillow-heif](https://github.com/bigcat88/pillow_heif), [rawpy](https://github.com/letmaik/rawpy), [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) and [resvg](https://github.com/linebender/resvg) | Mixed, listed in Credits |
 

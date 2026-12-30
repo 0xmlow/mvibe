@@ -6,7 +6,7 @@ export function RNG(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0
 export const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 export const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-export const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+export const esc=s=>String(s||'').toWellFormed().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const FAM={m:"ui-monospace,Menlo,Consolas,monospace",s:"Georgia,serif",a:"Arial,Helvetica,sans-serif"};
 export function txt(x,y,str,o={}){const f=o.f||'#000',s=o.s||14,fam=FAM[o.fam||'m'],w=o.w||400,ls=o.ls!=null?` letter-spacing="${o.ls}"`:'',an=o.an?` text-anchor="${o.an}"`:'',op=o.op!=null?` opacity="${o.op}"`:'',tr=o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:'';
 return `<text x="${x}" y="${y}" font-family="${fam}" font-size="${s}" font-weight="${w}" fill="${f}"${ls}${an}${op}${tr}>${esc(str)}</text>`;}
@@ -55,7 +55,7 @@ export const GLYPHS={
  bolt:(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s/24})"><path d="M13.5 1 4 14h6l-1.5 9L18 10h-6Z" fill="${f}"/></g>`,
  smile:(x,y,s,f,f2)=>`<g transform="translate(${x} ${y}) scale(${s/24})"><circle cx="12" cy="12" r="11" fill="${f}"/><circle cx="8" cy="9.5" r="1.7" fill="${f2||'#fff'}"/><circle cx="16" cy="9.5" r="1.7" fill="${f2||'#fff'}"/><path d="M6.5 14.5c1.4 2.6 3.2 3.9 5.5 3.9s4.1-1.3 5.5-3.9" fill="none" stroke="${f2||'#fff'}" stroke-width="1.8" stroke-linecap="round"/></g>`};
 export const GLYPHKEYS=['eye','heart','star','flower','bolt','smile'];
-export const dataBand=(c,y,f,op)=>txt(256,y,[c.date,c.place].filter(Boolean).join('  ·  ').toUpperCase()||'',{f,s:11,ls:3,an:'middle',op:op!=null?op:0.85});
+export const dataBand=(c,y,f,op)=>{const t=[c.date,c.place].filter(Boolean).join('  ·  ').toUpperCase(),k=Math.min(1,480/(t.length*9.6||1));return txt(256,y,t,{f,s:11*k,ls:3*k,an:'middle',op:op??.85});};
 export const pad3=n=>String(n).padStart(3,'0');
 export function photoImage(c,x,y,w,h,extra){return `<image href="${c.photo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"${extra||''}/>`;}
 export function grain(id,op){return `<filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${op} 0"/></filter>`;}

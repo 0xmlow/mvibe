@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLSL Studio</title>
+<style>
+  :root { --bg:#0d0d0f; --panel:#16161a; --line:#2a2a31; --ink:#ecebe6; --dim:#8d8b86; --acc:#6f9bff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:rgba(13,13,15,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:12px 18px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  h1 { font-size:15px; letter-spacing:.08em; margin:0 12px 0 0; font-weight:600; }
+  input[type=search] { background:var(--panel); border:1px solid var(--line); color:var(--ink); padding:7px 10px; border-radius:6px; width:220px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { background:none; border:1px solid var(--line); color:var(--dim); padding:4px 9px; border-radius:99px; cursor:pointer; font-size:12px; }
+  .chip.on { color:#111; background:var(--acc); border-color:var(--acc); }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; padding:16px 18px 60px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; cursor:pointer; transition:border-color .15s; }
+  .card:hover { border-color:var(--acc); }
+  .card img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#000; }
+  .card .t { padding:7px 9px 9px; font-size:12px; }
+  .card .t b { display:block; font-weight:500; text-transform:capitalize; }
+  .card .t span { color:var(--dim); font-size:11px; }
+  .tag { color:var(--acc); }
+  #stage { position:fixed; inset:0; background:#000; display:none; z-index:10; }
+  #stage.open { display:block; }
+  #stage canvas { width:100%; height:100%; display:block; }
+  #bar { position:absolute; left:0; right:0; bottom:0; padding:10px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:linear-gradient(transparent,rgba(0,0,0,.85)); font-size:12px; }
+  #bar button, #bar select { background:rgba(22,22,26,.9); color:var(--ink); border:1px solid var(--line); padding:5px 10px; border-radius:5px; cursor:pointer; font-size:12px; }
+  #bar .name { margin-right:auto; text-transform:capitalize; }
+  #bar .name small { display:block; color:var(--dim); text-transform:none; max-width:640px; }
+  #err { position:absolute; top:14px; left:14px; right:14px; color:#ff8a80; white-space:pre-wrap; font:11px ui-monospace,monospace; max-height:50vh; overflow:auto; }
+  #fps { color:var(--dim); font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GLSL STUDIO</h1>
+  <input type="search" id="q" placeholder="Search 307 studies">
+  <div class="chips" id="chips"></div>
+</header>
+<div id="grid"></div>
+
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="err"></div>
+  <div id="bar">
+    <div class="name" id="nm"></div>
+    <span id="fps"></span>
+    <button id="play">Pause</button>
+    <button id="openBtn" hidden>uOpen 0</button>
+    <select id="scale"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+    <button id="png">Save PNG</button>
+    <button id="rec">Record 8s</button>
+    <button id="close">Close (Esc)</button>
+  </div>
+</div>
+
+<script>
+const REPO = 'repo/';
+let DB, header, cur = null, gl, prog, raf, t0 = 0, tPaused = 0, playing = true, openV = 0, uniformsSet = {};
+const $ = s => document.querySelector(s);
+
+async function boot() {
+  DB = await (await fetch('index.json')).json();
+  header = DB.header;
+  const colls = [...new Set(DB.studies.map(s => s.collection))];
+  const chips = $('#chips');
+  ['all', ...colls].forEach(c => {
+    const b = document.createElement('button'); b.className = 'chip' + (c === 'all' ? ' on' : ''); b.textContent = c;
+    b.onclick = () => { chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); render(); };
+    chips.appendChild(b);
+  });
+  $('#q').oninput = render;
+  render();
+  const p = new URLSearchParams(location.search);
+  if (p.get('id')) openStudy(DB.studies.find(s => s.id === p.get('id')));
+  if (p.get('file')) openStudy({ id: p.get('file'), title: p.get('file').split('/').pop(), desc: 'custom shader', kind: 'standalone', parts: [p.get('file')], raw: true, defaults: {}, uniforms: [] });
+}
+
+function render() {
+  const coll = $('#chips .on').textContent, q = $('#q').value.toLowerCase();
+  const list = DB.studies.filter(s => s.kind !== 'module' || q || coll === 'sculpt' || coll === 'materials')
+    .filter(s => (coll === 'all' || s.collection === coll) && (!q || (s.id + ' ' + s.desc).toLowerCase().includes(q)));
+  $('#grid').innerHTML = list.map(s => `<div class="card" data-id="${s.id}">
+    <img loading="lazy" src="${s.preview ? REPO + s.preview : ''}" alt="">
+    <div class="t"><b>${s.title}</b><span>${s.collection}${s.animated ? ' · <span class=tag>anim</span>' : ''}${s.kind === 'module' ? ' · module' : ''}</span></div></div>`).join('');
+  $('#grid').querySelectorAll('.card').forEach(el => el.onclick = () => openStudy(DB.studies.find(s => s.id === el.dataset.id)));
+}
+
+async function assemble(s) {
+  const srcs = await Promise.all(s.parts.map(p => fetch((s.raw ? '' : REPO) + p).then(r => { if (!r.ok) throw new Error('missing ' + p); return r.text(); })));
+  let src = srcs.join('\n');
+  if (s.header) src = header + src;
+  return src;
+}
+
+const VS = `#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.-1., 0., 1.); }`;
+
+function compile(src) {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, src)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+function setU(name, v) {
+  const loc = gl.getUniformLocation(prog, name); if (!loc) return;
+  const info = uniformsSet[name] ??= (() => { const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(prog, i); if (a.name === name) return a.type; } })();
+  const T = gl;
+  if (info === T.INT || info === T.BOOL) gl.uniform1i(loc, v | 0);
+  else if (info === T.FLOAT) gl.uniform1f(loc, v);
+  else if (info === T.FLOAT_VEC2) gl.uniform2fv(loc, v);
+  else if (info === T.FLOAT_VEC3) gl.uniform3fv(loc, v);
+  else if (info === T.FLOAT_VEC4) gl.uniform4fv(loc, v);
+}
+
+async function openStudy(s) {
+  if (!s) return;
+  cur = s; $('#stage').classList.add('open'); $('#err').textContent = '';
+  $('#nm').innerHTML = `${s.title}<small>${s.id} — ${s.desc || ''}</small>`;
+  $('#openBtn').hidden = !s.hasOpen; openV = 0; $('#openBtn').textContent = 'uOpen 0';
+  history.replaceState(null, '', s.raw ? `?file=${encodeURIComponent(s.id)}` : `?id=${encodeURIComponent(s.id)}`);
+  if (s.kind === 'module') { $('#err').textContent = 'Function module: it needs your own main(). See SKILL.md "Modules".'; return; }
+  const c = $('#c'); gl = gl || c.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+  try { prog = compile(await assemble(s)); uniformsSet = {}; }
+  catch (e) { $('#err').textContent = String(e.message || e); return; }
+  t0 = performance.now(); tPaused = 0; playing = true; $('#play').textContent = 'Pause';
+  cancelAnimationFrame(raf); loop();
+}
+
+let frames = 0, lastF = performance.now(), mouse = null;
+$('#c').addEventListener('pointermove', e => { const r = e.target.getBoundingClientRect(); mouse = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; });
+$('#c').addEventListener('pointerleave', () => { mouse = null; });
+function loop() {
+  const c = $('#c'), sc = +$('#scale').value, dpr = Math.min(devicePixelRatio, 2);
+  const w = Math.round(c.clientWidth * dpr * sc * 0.5), h = Math.round(c.clientHeight * dpr * sc * 0.5);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  gl.viewport(0, 0, w, h); gl.useProgram(prog);
+  const t = playing ? (performance.now() - t0) / 1000 + tPaused : tPaused;
+  const d = cur.defaults || {};
+  for (const k in d) setU(k, d[k]);
+  setU('uResolution', [w, h]); setU('iResolution', [w, h, 1]);
+  setU('uTime', (d.uTime || 0) + t); setU('iTime', t);
+  setU('uOpen', openV);
+  setU('uMouse', mouse ? [mouse[0] * w, (1 - mouse[1]) * h] : [0, 0]); setU('iMouse', mouse ? [mouse[0] * w, (1 - mouse[1]) * h, 0, 0] : [0, 0, 0, 0]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  frames++; const now = performance.now();
+  if (now - lastF > 1000) { $('#fps').textContent = `${frames} fps · ${w}×${h}`; frames = 0; lastF = now; }
+  raf = requestAnimationFrame(loop);
+}
+
+$('#play').onclick = () => { if (playing) { tPaused += (performance.now() - t0) / 1000; } else t0 = performance.now(); playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; };
+$('#openBtn').onclick = () => { openV = 1 - openV; $('#openBtn').textContent = 'uOpen ' + openV; };
+$('#close').onclick = closeStage;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStage(); if (e.key === ' ' && cur) { e.preventDefault(); $('#play').click(); } });
+function closeStage() { cancelAnimationFrame(raf); $('#stage').classList.remove('open'); cur = null; history.replaceState(null, '', location.pathname); }
+$('#png').onclick = () => { const a = document.createElement('a'); a.download = (cur.id.split('/').pop()) + '.png'; a.href = $('#c').toDataURL('image/png'); a.click(); };
+$('#rec').onclick = () => {
+  const rec = new MediaRecorder($('#c').captureStream(60), { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 16e6 }), chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => { const a = document.createElement('a'); a.download = cur.id.split('/').pop() + '.webm'; a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.click(); $('#rec').textContent = 'Record 8s'; };
+  rec.start(); $('#rec').textContent = 'Recording…'; setTimeout(() => rec.stop(), 8000);
+};
+boot();
+</script>
+</body>
+</html>

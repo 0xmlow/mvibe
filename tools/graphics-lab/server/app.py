@@ -1,5 +1,5 @@
 """MLow Graphics Lab server. Serves the studio and runs the engines that cannot run in a browser."""
-import asyncio, io, json, os, re, shutil, subprocess, sys, tempfile, time, uuid
+import asyncio, functools, io, json, os, re, shutil, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
 from urllib.parse import quote
 
@@ -37,6 +37,7 @@ BIG = 400 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 130_000_000
 FONTS = {f["name"]: f for f in json.loads((WEB / "fonts.json").read_text())}
 heavy = asyncio.Semaphore(2)
+maps = asyncio.Lock()
 http = httpx.AsyncClient(follow_redirects=True, timeout=25, headers={"User-Agent": "graphics-lab/1.0"})
 
 
@@ -81,7 +82,10 @@ async def read_image(request, side=1600, flat=True):
 
 
 def run(cmd, timeout=110, **kw):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
+    except FileNotFoundError:
+        raise Bad("This tool runs on the cloud version only")
     if p.returncode:
         print("engine failed:", cmd[0], p.stderr[-800:], file=sys.stderr)
         raise Bad("The engine stopped: " + (p.stderr.strip().splitlines() or ["no message"])[-1][:200])
@@ -102,10 +106,10 @@ def fit_svg(text, w, h):
     return head.replace(tag, new) + rest
 
 
-def tool(fn):
+def tool(fn, gate=heavy):
     async def wrap(request):
         try:
-            async with heavy:
+            async with gate:
                 return await fn(request)
         except Bad as e:
             return JSONResponse({"error": str(e)}, 400)
@@ -113,6 +117,9 @@ def tool(fn):
             return JSONResponse({"error": "That took too long. Try fewer shapes or a smaller area."}, 504)
     wrap.__name__ = fn.__name__
     return wrap
+
+
+quick = functools.partial(tool, gate=asyncio.Semaphore(8))   # lettering never waits behind a long video
 
 
 @tool
@@ -208,14 +215,15 @@ async def citymap(request):
     themes = sorted(p.stem for p in Path(MAPS, "themes").glob("*.json"))
     theme = pick(form, "theme", themes, "noir")
     cmd = [os.environ.get("MAP_PYTHON", sys.executable), "create_map_poster.py", f"--city={city}", f"--country={country}", "-t", theme, "-d", str(num(form, "distance", 6000, 1500, 12000)), "-W", "7", "-H", "9"]
-    start = time.time() - 1
-    await asyncio.to_thread(run, cmd, 280, cwd=MAPS)
-    new = [p for p in Path(MAPS, "posters").glob("*.png") if p.stat().st_mtime >= start]
-    if not new:
-        raise Bad("No map came back for that place")
-    f = max(new, key=lambda p: p.stat().st_mtime)
-    data = f.read_bytes()
-    f.unlink()
+    async with maps:   # one at a time: the engine writes every poster into the same folder
+        start = time.time() - 1
+        await asyncio.to_thread(run, cmd, 280, cwd=MAPS)
+        new = [p for p in Path(MAPS, "posters").glob("*.png") if p.stat().st_mtime >= start]
+        if not new:
+            raise Bad("No map came back for that place")
+        f = max(new, key=lambda p: p.stat().st_mtime)
+        data = f.read_bytes()
+        f.unlink()
     return Response(data, media_type="image/png")
 
 
@@ -260,7 +268,7 @@ def shape_svg(text, name, size, tracking, fill, leading):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width + 2 * pad:.0f}" height="{h:.0f}" viewBox="{-pad:.1f} 0 {width + 2 * pad:.1f} {h:.1f}">' + "".join(paths) + "</svg>"
 
 
-@tool
+@quick
 async def lettering(request):
     form = await request.form()
     text = str(form.get("text", "")).replace("\r\n", "\n")[:200].strip("\n")
@@ -305,6 +313,19 @@ async def icon(request):
     return svg(r.text) if r.status_code == 200 else JSONResponse({"error": "No such icon"}, 404)
 
 
+class Tidy(StreamingResponse):
+    """Streams a file and always clears its folder, even when the browser has already gone."""
+    def __init__(self, body, folder, **kw):
+        super().__init__(body, **kw)
+        self.folder = folder
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            shutil.rmtree(self.folder, ignore_errors=True)
+
+
 # ---- converter: small files come straight in, big ones arrive in parts because one request may only carry 32 MB
 def part_put(job, n, data):
     if BUCKET:
@@ -334,7 +355,7 @@ def part_join(job, dest):
 async def part(request):
     job, n = request.path_params["job"], request.path_params["n"]
     data = await request.body()
-    if not re.fullmatch(r"[0-9a-f]{32}", job) or n * 16 * 1024 * 1024 >= BIG or not data or len(data) > 16 * 1024 * 1024:
+    if not re.fullmatch(r"[0-9a-f]{32}", job) or n * 14 * 1024 * 1024 >= BIG or not data or len(data) > 16 * 1024 * 1024:
         return JSONResponse({"error": "Files can be up to 400 MB"}, 400)
     await asyncio.to_thread(part_put, job, n, data)
     return JSONResponse({"ok": True})
@@ -364,6 +385,8 @@ async def converter(request):
                     raise Bad("That upload could not be found")
                 await asyncio.to_thread(part_join, j, dest)
                 files.append([dest, n or "file"])
+            if sum(f[0].stat().st_size for f in files) > BIG:
+                raise Bad("Files can be up to 400 MB in total")
         if not files:
             raise Bad("Add a file first")
         for f in files:   # ffmpeg reads the ending for a few formats
@@ -378,13 +401,10 @@ async def converter(request):
         raise
 
     def send():
-        try:
-            with path.open("rb") as f:
-                while b := f.read(1 << 20):
-                    yield b
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-    return StreamingResponse(send(), media_type=mime, headers={"X-Name": quote(name), "X-Note": quote(note), "X-Size": str(path.stat().st_size), "Content-Encoding": "identity",
+        with path.open("rb") as f:
+            while b := f.read(1 << 20):
+                yield b
+    return Tidy(send(), tmp, media_type=mime, headers={"X-Name": quote(name), "X-Note": quote(note), "X-Size": str(path.stat().st_size), "Content-Encoding": "identity",
                                                                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
@@ -398,7 +418,12 @@ def store_list():
     if BUCKET:
         rows = [{"id": b.name[7:-5], "name": (b.metadata or {}).get("title", "Untitled"), "saved": b.updated.isoformat()} for b in bucket().list_blobs(prefix="boards/")]
     else:
-        rows = [{"id": p.stem, "name": json.loads(p.read_text()).get("name", "Untitled"), "saved": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(p.stat().st_mtime))} for p in STORE.glob("*.json")]
+        rows = []
+        for p in STORE.glob("*.json"):
+            try:   # one damaged file must not hide the others
+                rows.append({"id": p.stem, "name": json.loads(p.read_text()).get("name", "Untitled"), "saved": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))})
+            except (OSError, ValueError, AttributeError):
+                print("skipped a damaged board:", p.name, file=sys.stderr)
     return sorted(rows, key=lambda r: r["saved"], reverse=True)
 
 
@@ -409,7 +434,9 @@ def store_put(i, name, body):
         b.upload_from_string(body, "application/json")
     else:
         STORE.mkdir(parents=True, exist_ok=True)
-        (STORE / f"{i}.json").write_bytes(body)
+        part = STORE / f"{i}.tmp"
+        part.write_bytes(body)
+        os.replace(part, STORE / f"{i}.json")
 
 
 def store_get(i):
@@ -460,6 +487,8 @@ class Guard:
         heads = dict(scope["headers"])
         if scope["method"] == "POST" and heads.get(b"sec-fetch-site", b"same-origin") not in (b"same-origin", b"none"):
             return await JSONResponse({"error": "Not allowed"}, 403)(scope, receive, send)
+        if int(heads.get(b"content-length") or 0) > 40 * 1024 * 1024:
+            return await JSONResponse({"error": "That is too large to send in one go"}, 413)(scope, receive, send)
 
         async def out(m):
             if m["type"] == "http.response.start":

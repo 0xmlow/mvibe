@@ -775,7 +775,7 @@ export const DIRECTIONS_PACK6 = [
 
 {id:'standing_wave',name:'Standing Wave',fam:'KINETIC',tier:3,
  note:'a string driven at a fixed mode; the still frame is the string at full extension with the nodes marked',
- params:[{k:'mode',l:'Mode',t:'range',min:1,max:8,d:0},{k:'nodes',l:'Mark nodes',t:'toggle',d:true}],
+ params:[{k:'mode',l:'Mode, 0 is automatic',t:'range',min:0,max:8,d:0},{k:'nodes',l:'Mark nodes',t:'toggle',d:true}],
  // varies: the mode number and the amplitude follow the token when Mode is left at zero
  render(p,c){const out=[];
   const M=(Math.round(p.mode)||0)>0?clamp(Math.round(p.mode),1,8):(1+(c.token%7));

@@ -1,0 +1,6457 @@
+{
+ "header": "#version 300 es\nprecision highp float;\nprecision highp int;\n",
+ "studies": [
+  {
+   "id": "animal/01_human_iris_fibres_responding_to_pupil_dilation",
+   "collection": "animal",
+   "title": "human iris fibres responding to pupil dilation",
+   "desc": "Optional uDilation (0..1) dilates the pupil and compresses the stroma inside a fixed limbus.",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/01_human_iris_fibres_responding_to_pupil_dilation.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uDilation",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/01_human_iris_fibres_responding_to_pupil_dilation.jpg"
+  },
+  {
+   "id": "animal/02_compound_eye_facets",
+   "collection": "animal",
+   "title": "compound eye facets",
+   "desc": "Lateral fly-head study with individually curved facet lenses. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/02_compound_eye_facets.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/02_compound_eye_facets.jpg"
+  },
+  {
+   "id": "animal/03_gecko_toe_pad_lamellae",
+   "collection": "animal",
+   "title": "gecko toe pad lamellae",
+   "desc": "Gecko toe-pad lamellae",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/03_gecko_toe_pad_lamellae.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/03_gecko_toe_pad_lamellae.jpg"
+  },
+  {
+   "id": "animal/04_ridged_butterfly_wing_scales",
+   "collection": "animal",
+   "title": "ridged butterfly wing scales",
+   "desc": "Ridged butterfly wing scales",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/04_ridged_butterfly_wing_scales.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/04_ridged_butterfly_wing_scales.jpg"
+  },
+  {
+   "id": "animal/05_radial_limpet_shell_ribs",
+   "collection": "animal",
+   "title": "radial limpet shell ribs",
+   "desc": "Radial limpet-shell ribs",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/05_radial_limpet_shell_ribs.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/05_radial_limpet_shell_ribs.jpg"
+  },
+  {
+   "id": "animal/06_chambered_nautilus_spiral",
+   "collection": "animal",
+   "title": "chambered nautilus spiral",
+   "desc": "Chambered nautilus spiral",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/06_chambered_nautilus_spiral.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/06_chambered_nautilus_spiral.jpg"
+  },
+  {
+   "id": "animal/07_hinged_bivalve_shell_with_growth_lines",
+   "collection": "animal",
+   "title": "hinged bivalve shell with growth lines",
+   "desc": "Hinged bivalve shell with growth lines",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/07_hinged_bivalve_shell_with_growth_lines.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/animal/07_hinged_bivalve_shell_with_growth_lines.jpg"
+  },
+  {
+   "id": "animal/08_sea_urchin_spine_sockets",
+   "collection": "animal",
+   "title": "sea urchin spine sockets",
+   "desc": "Sea-urchin spine sockets",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/08_sea_urchin_spine_sockets.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/08_sea_urchin_spine_sockets.jpg"
+  },
+  {
+   "id": "animal/09_beetle_wing_cases_opening_along_a_seam",
+   "collection": "animal",
+   "title": "beetle wing cases opening along a seam",
+   "desc": "Beetle wing cases opening along a seam",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/09_beetle_wing_cases_opening_along_a_seam.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/animal/09_beetle_wing_cases_opening_along_a_seam.jpg"
+  },
+  {
+   "id": "animal/10_suction_cup_with_a_deformable_sealing_rim",
+   "collection": "animal",
+   "title": "suction cup with a deformable sealing rim",
+   "desc": "Suction cup with a deformable sealing rim",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/10_suction_cup_with_a_deformable_sealing_rim.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/animal/10_suction_cup_with_a_deformable_sealing_rim.jpg"
+  },
+  {
+   "id": "animal/11_jointed_insect_antenna",
+   "collection": "animal",
+   "title": "jointed insect antenna",
+   "desc": "Jointed insect antenna",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/11_jointed_insect_antenna.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/11_jointed_insect_antenna.jpg"
+  },
+  {
+   "id": "animal/12_snake_scales",
+   "collection": "animal",
+   "title": "snake scales",
+   "desc": "Snake scales",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/12_snake_scales.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/12_snake_scales.jpg"
+  },
+  {
+   "id": "animal/13_fish_scales",
+   "collection": "animal",
+   "title": "fish scales",
+   "desc": "Fish scales",
+   "kind": "standalone",
+   "parts": [
+    "animal/lib/13_fish_scales.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/animal/13_fish_scales.jpg"
+  },
+  {
+   "id": "construction/01_dovetail_joint",
+   "collection": "construction",
+   "title": "dovetail joint",
+   "desc": "Through dovetails | maple drawer side and walnut pin board. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/01_dovetail_joint.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/01_dovetail_joint.jpg"
+  },
+  {
+   "id": "construction/02_mortise_and_tenon",
+   "collection": "construction",
+   "title": "mortise and tenon",
+   "desc": "Drawbored mortise and tenon | square shoulders and riven peg. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/02_mortise_and_tenon.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/02_mortise_and_tenon.jpg"
+  },
+  {
+   "id": "construction/03_scarf_joint",
+   "collection": "construction",
+   "title": "scarf joint",
+   "desc": "Stop-splayed tabled scarf | opposing folding wedges. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/03_scarf_joint.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/03_scarf_joint.jpg"
+  },
+  {
+   "id": "construction/04_tongue_and_groove_boards",
+   "collection": "construction",
+   "title": "tongue and groove boards",
+   "desc": "Tongue and groove | oiled oak floorboard profiles. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/04_tongue_and_groove_boards.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/04_tongue_and_groove_boards.jpg"
+  },
+  {
+   "id": "construction/05_exposed_plywood_plies",
+   "collection": "construction",
+   "title": "exposed plywood plies",
+   "desc": "Bent birch plywood | thirteen continuous cross-banded veneers. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/05_exposed_plywood_plies.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/05_exposed_plywood_plies.jpg"
+  },
+  {
+   "id": "construction/06_lapped_corrugated_sheet",
+   "collection": "construction",
+   "title": "lapped corrugated sheet",
+   "desc": "Corrugated lap | hot-dip galvanized steel, bonded crest fixings and battens. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/06_lapped_corrugated_sheet.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/06_lapped_corrugated_sheet.jpg"
+  },
+  {
+   "id": "construction/07_standing_seam_metal_fold",
+   "collection": "construction",
+   "title": "standing seam metal fold",
+   "desc": "Double-lock standing seam | folded zinc, concealed cleat and eave cutaway. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/07_standing_seam_metal_fold.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/07_standing_seam_metal_fold.jpg"
+  },
+  {
+   "id": "construction/08_flemish_brick_bond",
+   "collection": "construction",
+   "title": "flemish brick bond",
+   "desc": "Flemish bond | stepped solid wall with raked lime mortar. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/08_flemish_brick_bond.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/08_flemish_brick_bond.jpg"
+  },
+  {
+   "id": "construction/09_wedge_shaped_arch_stones",
+   "collection": "construction",
+   "title": "wedge shaped arch stones",
+   "desc": "Voussoir arch | deep limestone ring, keystone and bearing courses. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/09_wedge_shaped_arch_stones.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/09_wedge_shaped_arch_stones.jpg"
+  },
+  {
+   "id": "construction/10_overlapping_slate_shingles",
+   "collection": "construction",
+   "title": "overlapping slate shingles",
+   "desc": "Blue slate | double-lapped courses and a clipped-corner ornamental band. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/10_overlapping_slate_shingles.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/10_overlapping_slate_shingles.jpg"
+  },
+  {
+   "id": "construction/11_lead_strips_joining_stained_glass",
+   "collection": "construction",
+   "title": "lead strips joining stained glass",
+   "desc": "Iris window | cut opalescent glass held by raised lead flanges and soldered nodes. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/11_lead_strips_joining_stained_glass.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/11_lead_strips_joining_stained_glass.jpg"
+  },
+  {
+   "id": "construction/12_dry_stone_wall",
+   "collection": "construction",
+   "title": "dry stone wall",
+   "desc": "Field wall | irregular limestone flags, tight bearing beds and tilted coping stones. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/12_dry_stone_wall.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/12_dry_stone_wall.jpg"
+  },
+  {
+   "id": "construction/13_clay_roof_tiles",
+   "collection": "construction",
+   "title": "clay roof tiles",
+   "desc": "Mission clay roof | tapered cover shells over concave pans, seen at the open eave. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/13_clay_roof_tiles.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/13_clay_roof_tiles.jpg"
+  },
+  {
+   "id": "construction/14_cobblestones",
+   "collection": "construction",
+   "title": "cobblestones",
+   "desc": "Rain on porphyry | radiating setts, soldier courses and water pooled in the joints. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/14_cobblestones.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/14_cobblestones.jpg"
+  },
+  {
+   "id": "construction/15_glass_curtain_wall",
+   "collection": "construction",
+   "title": "glass curtain wall",
+   "desc": "Blue hour | two captured curtain-wall elevations meet at a glazed corner. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "construction/lib/15_glass_curtain_wall.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/construction/15_glass_curtain_wall.jpg"
+  },
+  {
+   "id": "deformation/01_hose_kink_with_a_collapsing_bore",
+   "collection": "deformation",
+   "title": "hose kink with a collapsing bore",
+   "desc": "Hose kink with a collapsing bore",
+   "kind": "standalone",
+   "parts": [
+    "deformation/lib/01_hose_kink_with_a_collapsing_bore.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/deformation/01_hose_kink_with_a_collapsing_bore.jpg"
+  },
+  {
+   "id": "deformation/02_folding_bellows",
+   "collection": "deformation",
+   "title": "folding bellows",
+   "desc": "Folding bellows",
+   "kind": "standalone",
+   "parts": [
+    "deformation/lib/02_folding_bellows.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/deformation/02_folding_bellows.jpg"
+  },
+  {
+   "id": "deformation/03_soft_contact_flattening",
+   "collection": "deformation",
+   "title": "soft contact flattening",
+   "desc": "Soft contact flattening",
+   "kind": "standalone",
+   "parts": [
+    "deformation/lib/03_soft_contact_flattening.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/deformation/03_soft_contact_flattening.jpg"
+  },
+  {
+   "id": "fibres/01_milkweed_seed",
+   "collection": "fibres",
+   "title": "milkweed seed",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/01_milkweed_seed.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0,
+     0.18,
+     2.55
+    ],
+    "uCamTarget": [
+     0,
+     0.12,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 0.65,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/01_milkweed_seed.jpg"
+  },
+  {
+   "id": "fibres/02_spider_web_dew",
+   "collection": "fibres",
+   "title": "spider web dew",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/02_spider_web_dew.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.15,
+     0.1,
+     2.35
+    ],
+    "uCamTarget": [
+     0,
+     0,
+     0
+    ],
+    "uCamFov": 36,
+    "uInternalLight": 0.4,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/02_spider_web_dew.jpg"
+  },
+  {
+   "id": "fibres/03_silk_membrane",
+   "collection": "fibres",
+   "title": "silk membrane",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/03_silk_membrane.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.25,
+     0.32,
+     2.45
+    ],
+    "uCamTarget": [
+     0,
+     0,
+     0
+    ],
+    "uCamFov": 36,
+    "uInternalLight": 0.85,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/03_silk_membrane.jpg"
+  },
+  {
+   "id": "fibres/04_torn_paper_edge",
+   "collection": "fibres",
+   "title": "torn paper edge",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/04_torn_paper_edge.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.1,
+     0.42,
+     2.25
+    ],
+    "uCamTarget": [
+     0,
+     0,
+     0
+    ],
+    "uCamFov": 34,
+    "uInternalLight": 0.5,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/04_torn_paper_edge.jpg"
+  },
+  {
+   "id": "fibres/05_glass_fibre_bundle",
+   "collection": "fibres",
+   "title": "glass fibre bundle",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/05_glass_fibre_bundle.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.2,
+     0.22,
+     2.45
+    ],
+    "uCamTarget": [
+     0.05,
+     0,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 1.15,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/05_glass_fibre_bundle.jpg"
+  },
+  {
+   "id": "fibres/06_copper_wire_wool",
+   "collection": "fibres",
+   "title": "copper wire wool",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/06_copper_wire_wool.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.15,
+     0.25,
+     2.3
+    ],
+    "uCamTarget": [
+     0,
+     0,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 0.35,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/06_copper_wire_wool.jpg"
+  },
+  {
+   "id": "fibres/07_carbon_fibre_tow",
+   "collection": "fibres",
+   "title": "carbon fibre tow",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/07_carbon_fibre_tow.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.3,
+     1.05,
+     3.45
+    ],
+    "uCamTarget": [
+     0.08,
+     0,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 0.3,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/07_carbon_fibre_tow.jpg"
+  },
+  {
+   "id": "fibres/08_dry_grass_awns",
+   "collection": "fibres",
+   "title": "dry grass awns",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/08_dry_grass_awns.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.15,
+     0.25,
+     2.55
+    ],
+    "uCamTarget": [
+     0,
+     0.1,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 0.45,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/08_dry_grass_awns.jpg"
+  },
+  {
+   "id": "fibres/09_hemp_rope_end",
+   "collection": "fibres",
+   "title": "hemp rope end",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/09_hemp_rope_end.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime",
+    "uWindAnchorWorld",
+    "uWindDirection",
+    "uWindStrength",
+    "uint"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0.22,
+     0.28,
+     2.4
+    ],
+    "uCamTarget": [
+     0.05,
+     0,
+     0
+    ],
+    "uCamFov": 35,
+    "uInternalLight": 0.35,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/09_hemp_rope_end.jpg"
+  },
+  {
+   "id": "fibres/10_hyphal_mat",
+   "collection": "fibres",
+   "title": "hyphal mat",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fibres/lib/10_hyphal_mat.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uInternalLight",
+    "uLightDir",
+    "uLightMask",
+    "uLightPreset",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uLightMask": 7,
+    "uCamPos": [
+     0,
+     1.05,
+     2.45
+    ],
+    "uCamTarget": [
+     0,
+     -0.08,
+     0
+    ],
+    "uCamFov": 36,
+    "uInternalLight": 0.9,
+    "uExposure": 1.0
+   },
+   "preview": "previews/fibres/10_hyphal_mat.jpg"
+  },
+  {
+   "id": "fur/01_zebra_flank",
+   "collection": "fur",
+   "title": "zebra flank",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/01_zebra_flank.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/01_zebra_flank.jpg"
+  },
+  {
+   "id": "fur/02_rex_rabbit_flank",
+   "collection": "fur",
+   "title": "rex rabbit flank",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/02_rex_rabbit_flank.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "distribution",
+    "height",
+    "pile",
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/02_rex_rabbit_flank.jpg"
+  },
+  {
+   "id": "fur/03_merino_sheep_fleece",
+   "collection": "fur",
+   "title": "merino sheep fleece",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/03_merino_sheep_fleece.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/03_merino_sheep_fleece.jpg"
+  },
+  {
+   "id": "fur/04_red_fox_brush",
+   "collection": "fur",
+   "title": "red fox brush",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/04_red_fox_brush.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/04_red_fox_brush.jpg"
+  },
+  {
+   "id": "fur/05_lion_mane",
+   "collection": "fur",
+   "title": "lion mane",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/05_lion_mane.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/05_lion_mane.jpg"
+  },
+  {
+   "id": "fur/06_musk_ox_skirt",
+   "collection": "fur",
+   "title": "musk ox skirt",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/06_musk_ox_skirt.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/06_musk_ox_skirt.jpg"
+  },
+  {
+   "id": "fur/07_wild_boar_shoulder",
+   "collection": "fur",
+   "title": "wild boar shoulder",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/07_wild_boar_shoulder.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/07_wild_boar_shoulder.jpg"
+  },
+  {
+   "id": "fur/08_sea_otter_coat",
+   "collection": "fur",
+   "title": "sea otter coat",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/08_sea_otter_coat.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/08_sea_otter_coat.jpg"
+  },
+  {
+   "id": "fur/09_polar_bear_coat",
+   "collection": "fur",
+   "title": "polar bear coat",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/09_polar_bear_coat.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/09_polar_bear_coat.jpg"
+  },
+  {
+   "id": "fur/10_porcupine_quills_fur",
+   "collection": "fur",
+   "title": "porcupine quills fur",
+   "desc": "10 \u00b7 porcupineQuillsFur \u2014 North American porcupine (Erethizon dorsatum) rump / dorsal defence zone: hollow barbed quills emerging through soft woolly underfur and long yellow-tipped guard hairs Anatomical grounding: - Species / region: North American porcupine (Erethizon dorsatum), dorsal",
+   "kind": "standalone",
+   "parts": [
+    "fur/lib/10_porcupine_quills_fur.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uBgColor",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uColorMode",
+    "uDebugMode",
+    "uDensity",
+    "uLength",
+    "uLightMode",
+    "uModeParam",
+    "uResolution",
+    "uSeed",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uDensity": 1.0,
+    "uLength": 1.0,
+    "uBgColor": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "preview": "previews/fur/10_porcupine_quills_fur.jpg"
+  },
+  {
+   "id": "ice/01_ribbed_icicle_growth",
+   "collection": "ice",
+   "title": "ribbed icicle growth",
+   "desc": "Ribbed icicles beneath a snow-covered rock overhang. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/01_ribbed_icicle_growth.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/01_ribbed_icicle_growth.jpg"
+  },
+  {
+   "id": "ice/02_windward_rime_accretion",
+   "collection": "ice",
+   "title": "windward rime accretion",
+   "desc": "Wind-built rime flags on a forked mountain shrub. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/02_windward_rime_accretion.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/02_windward_rime_accretion.jpg"
+  },
+  {
+   "id": "ice/03_clear_glaze_around_a_wire",
+   "collection": "ice",
+   "title": "clear glaze around a wire",
+   "desc": "Freezing rain on galvanized strand. The jacket lenses the wire and woodland. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/03_clear_glaze_around_a_wire.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/03_clear_glaze_around_a_wire.jpg"
+  },
+  {
+   "id": "ice/04_needle_ice_lifting_soil",
+   "collection": "ice",
+   "title": "needle ice lifting soil",
+   "desc": "Needle ice beneath a torn lip of moist, stony soil. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/04_needle_ice_lifting_soil.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/04_needle_ice_lifting_soil.jpg"
+  },
+  {
+   "id": "ice/05_buried_ice_lenses",
+   "collection": "ice",
+   "title": "buried ice lenses",
+   "desc": "Frozen silt core beside a graduated rule. The split face exposes segregated ice. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/05_buried_ice_lenses.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/05_buried_ice_lenses.jpg"
+  },
+  {
+   "id": "ice/06_pancake_ice_with_raised_rims",
+   "collection": "ice",
+   "title": "pancake ice with raised rims",
+   "desc": "Pancake ice under a low polar sun. Rafted floes ride above a grease-ice matrix. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/06_pancake_ice_with_raised_rims.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/06_pancake_ice_with_raised_rims.jpg"
+  },
+  {
+   "id": "ice/07_snowmelt_sun_cups",
+   "collection": "ice",
+   "title": "snowmelt sun cups",
+   "desc": "Ablation hollows in granular spring snow on a rolling alpine slope. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/07_snowmelt_sun_cups.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/07_snowmelt_sun_cups.jpg"
+  },
+  {
+   "id": "ice/08_penitente_spikes",
+   "collection": "ice",
+   "title": "penitente spikes",
+   "desc": "High-altitude penitente field, looking obliquely across eroded ice blades. uResolution is the viewport size in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/08_penitente_spikes.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/08_penitente_spikes.jpg"
+  },
+  {
+   "id": "ice/09_refrozen_granular_crust",
+   "collection": "ice",
+   "title": "refrozen granular crust",
+   "desc": "Melt\u2013freeze crust | fractured edge of a thin glaze on a granular snow bank. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/09_refrozen_granular_crust.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/09_refrozen_granular_crust.jpg"
+  },
+  {
+   "id": "ice/10_compressed_footprint_with_displaced_snow",
+   "collection": "ice",
+   "title": "compressed footprint with displaced snow",
+   "desc": "Boot track | imprinted lug cavities, a collapsed welt and displaced powder. uResolution: viewport in pixels. Optional uPressure: -1 untouched, 0 settled footprint, +1 deeper loading.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/10_compressed_footprint_with_displaced_snow.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uPressure",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/10_compressed_footprint_with_displaced_snow.jpg"
+  },
+  {
+   "id": "ice/11_meltwater_channels_incised_into_ice",
+   "collection": "ice",
+   "title": "meltwater channels incised into ice",
+   "desc": "Supraglacial stream | near-vertical ice banks enclosing a lower water surface. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "ice/lib/11_meltwater_channels_incised_into_ice.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/ice/11_meltwater_channels_incised_into_ice.jpg"
+  },
+  {
+   "id": "interfaces/01_half_filled_tumbler",
+   "collection": "interfaces",
+   "title": "half filled tumbler",
+   "desc": "Half Filled Tumbler",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/01_half_filled_tumbler.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/01_half_filled_tumbler.jpg"
+  },
+  {
+   "id": "interfaces/02_oil_over_water",
+   "collection": "interfaces",
+   "title": "oil over water",
+   "desc": "Oil Over Water",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/02_oil_over_water.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/02_oil_over_water.jpg"
+  },
+  {
+   "id": "interfaces/03_entrained_bubbles",
+   "collection": "interfaces",
+   "title": "entrained bubbles",
+   "desc": "Entrained Bubbles",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/03_entrained_bubbles.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/03_entrained_bubbles.jpg"
+  },
+  {
+   "id": "interfaces/04_fluted_crystal",
+   "collection": "interfaces",
+   "title": "fluted crystal",
+   "desc": "Fluted Crystal",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/04_fluted_crystal.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/04_fluted_crystal.jpg"
+  },
+  {
+   "id": "interfaces/05_submerged_lens",
+   "collection": "interfaces",
+   "title": "submerged lens",
+   "desc": "Submerged Lens",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/05_submerged_lens.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/05_submerged_lens.jpg"
+  },
+  {
+   "id": "interfaces/06_inverted_air_bell",
+   "collection": "interfaces",
+   "title": "inverted air bell",
+   "desc": "Inverted Air Bell",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/06_inverted_air_bell.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/06_inverted_air_bell.jpg"
+  },
+  {
+   "id": "interfaces/07_dye_cuvette",
+   "collection": "interfaces",
+   "title": "dye cuvette",
+   "desc": "Dye Cuvette",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/07_dye_cuvette.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/07_dye_cuvette.jpg"
+  },
+  {
+   "id": "interfaces/08_ripple_dish",
+   "collection": "interfaces",
+   "title": "ripple dish",
+   "desc": "Ripple Dish",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/08_ripple_dish.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/08_ripple_dish.jpg"
+  },
+  {
+   "id": "interfaces/09_pendant_drop",
+   "collection": "interfaces",
+   "title": "pendant drop",
+   "desc": "Pendant Drop",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/09_pendant_drop.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/09_pendant_drop.jpg"
+  },
+  {
+   "id": "interfaces/10_dispersive_prism",
+   "collection": "interfaces",
+   "title": "dispersive prism",
+   "desc": "Dispersive Prism",
+   "kind": "assembled",
+   "parts": [
+    "interfaces/lib/00_common.glsl",
+    "interfaces/lib/10_dispersive_prism.glsl",
+    "interfaces/examples/transport.glsl",
+    "interfaces/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uHasReceiver": 0
+   },
+   "preview": "previews/interfaces/10_dispersive_prism.jpg"
+  },
+  {
+   "id": "leaves/01_ginkgo",
+   "collection": "leaves",
+   "title": "ginkgo",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/01_ginkgo.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uDew",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime",
+    "uWindStrength"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/01_ginkgo.jpg"
+  },
+  {
+   "id": "leaves/02_japanese_maple",
+   "collection": "leaves",
+   "title": "japanese maple",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/02_japanese_maple.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/02_japanese_maple.jpg"
+  },
+  {
+   "id": "leaves/03_english_oak",
+   "collection": "leaves",
+   "title": "english oak",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/03_english_oak.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/03_english_oak.jpg"
+  },
+  {
+   "id": "leaves/04_monstera",
+   "collection": "leaves",
+   "title": "monstera",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/04_monstera.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/04_monstera.jpg"
+  },
+  {
+   "id": "leaves/05_lotus",
+   "collection": "leaves",
+   "title": "lotus",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/05_lotus.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/05_lotus.jpg"
+  },
+  {
+   "id": "leaves/06_southern_magnolia",
+   "collection": "leaves",
+   "title": "southern magnolia",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/06_southern_magnolia.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/06_southern_magnolia.jpg"
+  },
+  {
+   "id": "leaves/07_fern_frond",
+   "collection": "leaves",
+   "title": "fern frond",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/07_fern_frond.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime",
+    "uWindAnchorWorld",
+    "uWindDirection",
+    "uWindStrength",
+    "uWindWaveVector",
+    "uint"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/07_fern_frond.jpg"
+  },
+  {
+   "id": "leaves/08_olive",
+   "collection": "leaves",
+   "title": "olive",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/08_olive.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/08_olive.jpg"
+  },
+  {
+   "id": "leaves/09_pine_fascicle",
+   "collection": "leaves",
+   "title": "pine fascicle",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/09_pine_fascicle.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/09_pine_fascicle.jpg"
+  },
+  {
+   "id": "leaves/10_grass_blade",
+   "collection": "leaves",
+   "title": "grass blade",
+   "desc": "Filmic curve by Krzysztof Narkowicz (CC0 or MIT).",
+   "kind": "standalone",
+   "parts": [
+    "leaves/lib/10_grass_blade.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "half",
+    "uCamFov",
+    "uCamPos",
+    "uCamTarget",
+    "uDebugMode",
+    "uExposure",
+    "uLightDir",
+    "uLightPreset",
+    "uResolution",
+    "uTime",
+    "uWindAnchorWorld",
+    "uWindDirection",
+    "uWindStrength",
+    "uWindWaveVector",
+    "uint"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uExposure": 1.0
+   },
+   "preview": "previews/leaves/10_grass_blade.jpg"
+  },
+  {
+   "id": "liquids/01_impact_splash_crown",
+   "collection": "liquids",
+   "title": "impact splash crown",
+   "desc": "Three-dimensional impact crown. A thin sheet rises, sheds beads, folds and settles. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/01_impact_splash_crown.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/01_impact_splash_crown.jpg"
+  },
+  {
+   "id": "liquids/02_expanding_capillary_wave_packet",
+   "collection": "liquids",
+   "title": "expanding capillary wave packet",
+   "desc": "Dispersing capillary packet in a shallow sunlit pool above sand and submerged pebbles. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/02_expanding_capillary_wave_packet.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/02_expanding_capillary_wave_packet.jpg"
+  },
+  {
+   "id": "liquids/03_coalescing_droplet_neck",
+   "collection": "liquids",
+   "title": "coalescing droplet neck",
+   "desc": "Coalescing sessile droplets on a brushed, ruled copper-alloy surface. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/03_coalescing_droplet_neck.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/03_coalescing_droplet_neck.jpg"
+  },
+  {
+   "id": "liquids/04_rivulet_splitting_around_an_obstacle",
+   "collection": "liquids",
+   "title": "rivulet splitting around an obstacle",
+   "desc": "Runoff splitting at a river pebble on a sloping granite slab. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/04_rivulet_splitting_around_an_obstacle.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/04_rivulet_splitting_around_an_obstacle.jpg"
+  },
+  {
+   "id": "liquids/05_pinned_drop_slipping_down_a_surface",
+   "collection": "liquids",
+   "title": "pinned drop slipping down a surface",
+   "desc": "Rain held on a waxy leaf; the rear contact releases as the advancing belly slides. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/05_pinned_drop_slipping_down_a_surface.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/05_pinned_drop_slipping_down_a_surface.jpg"
+  },
+  {
+   "id": "liquids/06_capillary_bridge_between_solids",
+   "collection": "liquids",
+   "title": "capillary bridge between solids",
+   "desc": "A pendular water bridge between two glazed ceramic beads. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/06_capillary_bridge_between_solids.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/06_capillary_bridge_between_solids.jpg"
+  },
+  {
+   "id": "liquids/07_kelvin_ship_wake_behind_a_moving_point",
+   "collection": "liquids",
+   "title": "kelvin ship wake behind a moving point",
+   "desc": "An aerial tracking view of a pilot launch and its deep-water Kelvin wake. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/07_kelvin_ship_wake_behind_a_moving_point.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/07_kelvin_ship_wake_behind_a_moving_point.jpg"
+  },
+  {
+   "id": "liquids/08_shoreline_swash_and_retreat",
+   "collection": "liquids",
+   "title": "shoreline swash and retreat",
+   "desc": "Swash over shell sand, from the high-water stain to the next incoming bore. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/08_shoreline_swash_and_retreat.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/08_shoreline_swash_and_retreat.jpg"
+  },
+  {
+   "id": "liquids/09_circular_hydraulic_jump",
+   "collection": "liquids",
+   "title": "circular hydraulic jump",
+   "desc": "An impinging jet spreads across a cobalt-decorated porcelain basin. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/09_circular_hydraulic_jump.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/09_circular_hydraulic_jump.jpg"
+  },
+  {
+   "id": "liquids/10_liquid_sheet_breaking_into_ligaments",
+   "collection": "liquids",
+   "title": "liquid sheet breaking into ligaments",
+   "desc": "Two colliding jets spread into a backlit sheet, retracting rims and spray. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/10_liquid_sheet_breaking_into_ligaments.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/10_liquid_sheet_breaking_into_ligaments.jpg"
+  },
+  {
+   "id": "liquids/11_draining_vortex_funnel",
+   "collection": "liquids",
+   "title": "draining vortex funnel",
+   "desc": "Side view through a draining tank. An air core narrows into the outlet. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/11_draining_vortex_funnel.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/11_draining_vortex_funnel.jpg"
+  },
+  {
+   "id": "liquids/12_deep_water_swell",
+   "collection": "liquids",
+   "title": "deep water swell",
+   "desc": "Long-period open-ocean swell passing a small moored spar buoy. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/12_deep_water_swell.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/12_deep_water_swell.jpg"
+  },
+  {
+   "id": "liquids/13_shore_break",
+   "collection": "liquids",
+   "title": "shore break",
+   "desc": "An oblique water-level view of a plunging shore breaker and its entrained air tube. uResolution: framebuffer dimensions in pixels. Optional uTime: seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/13_shore_break.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/13_shore_break.jpg"
+  },
+  {
+   "id": "liquids/14_rain_rings_on_a_pond",
+   "collection": "liquids",
+   "title": "rain rings on a pond",
+   "desc": "Woodland pond during light rain. Refracted leaf litter, reflected alder canopy. uResolution is the viewport size in pixels. Optional uTime is elapsed seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/14_rain_rings_on_a_pond.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/14_rain_rings_on_a_pond.jpg"
+  },
+  {
+   "id": "liquids/15_river_riffle_over_cobbles",
+   "collection": "liquids",
+   "title": "river riffle over cobbles",
+   "desc": "Shallow riffle across a mixed gravel bar with three water-breaking cobbles. uResolution is the viewport size in pixels. Optional uTime is elapsed seconds (default 0).",
+   "kind": "standalone",
+   "parts": [
+    "liquids/lib/15_river_riffle_over_cobbles.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/liquids/15_river_riffle_over_cobbles.jpg"
+  },
+  {
+   "id": "materials/01_feather",
+   "collection": "materials",
+   "title": "feather",
+   "desc": "01 \u00b7 featherVane \u2014 pennaceous contour feather: rachis + calamus, two asymmetric vanes of individual barbs zipped by barbules, splits, downy base Structure. A feather is a tapering shaft (rachis) whose bare, round, hollow base is the calamus (quill). From both sides of the rachis leave hundreds of",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/01_feather.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/01_feather.jpg"
+  },
+  {
+   "id": "materials/02_brocade",
+   "collection": "materials",
+   "title": "brocade",
+   "desc": "02 \u00b7 silkBrocade \u2014 satin-ground silk brocade with tied supplementary weft floats Real structure. A brocade is a ground cloth with an extra (supplementary) weft that is woven only where the design needs it. Here the ground is a warp-faced SATIN: every warp floats over n-1 ground picks and dives under one,",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/02_brocade.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/02_brocade.jpg"
+  },
+  {
+   "id": "materials/04_jelly",
+   "collection": "materials",
+   "title": "jelly",
+   "desc": "04 \u00b7 jelly \u2014 an unmoulded gelatin: tiered fluted mould shape, gravity slump, wet contact film, and the optics of a coloured clear gel Real structure. A jelly is a cast of its mould turned upside down: the mould's wide opening becomes the flat base, its fluted wall becomes vertical ribs",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/04_jelly.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/04_jelly.jpg"
+  },
+  {
+   "id": "materials/05_citrus",
+   "collection": "materials",
+   "title": "citrus",
+   "desc": "05 \u00b7 citrusCut \u2014 the cut face of a citrus fruit: rind, pith, segments, juice sacs Anatomy (hesperidium, equatorial cut). From the outside in: flavedo   coloured outer rind, ~1-2 mm, full of spherical oil glands; on the peel they show as pores/dimples, in the cut as small translucent oval cavities just under the skin",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/05_citrus.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "ring"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/05_citrus.jpg"
+  },
+  {
+   "id": "materials/06_thinfilm",
+   "collection": "materials",
+   "title": "thinfilm",
+   "desc": "06 \u00b7 thinfilm \u2014 soap films: interference optics, drainage, shared walls Real structure. A soap bubble is a water sheet 10 nm .. 2 \u00b5m thick between two surfactant monolayers. Its colour is thin-film interference: light reflected at the front face (air\u2192water, no phase change) and at the back face",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/06_thinfilm.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "height"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/06_thinfilm.jpg"
+  },
+  {
+   "id": "materials/07_endgrain",
+   "collection": "materials",
+   "title": "endgrain",
+   "desc": "07 \u00b7 woodEndgrain \u2014 ring-porous hardwood (oak) as a 3D anatomy volume Real structure. A stem grows by adding one sheath of wood per year around a pith axis. In a ring-porous hardwood (oak, ash, elm) each year starts with EARLYWOOD: 1-3 rows of very large vessels (0.2-0.4 mm) formed in spring, in a band whose width bare",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/07_endgrain.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "on"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/07_endgrain.jpg"
+  },
+  {
+   "id": "materials/08_ferrofluid",
+   "collection": "materials",
+   "title": "ferrofluid",
+   "desc": "08 \u00b7 ferrofluid \u2014 Rosensweig (normal-field) instability of a magnetic fluid pool Physics. A ferrofluid (magnetite nano-particles in oil) in a dish over a disc magnet. Where the local normal field H exceeds the critical value Hc, the flat surface is unstable: magnetic pressure pulls fluid into a hexagonal",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/08_ferrofluid.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "1",
+    "surface"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/08_ferrofluid.jpg"
+  },
+  {
+   "id": "materials/09_frost",
+   "collection": "materials",
+   "title": "frost",
+   "desc": "09 \u00b7 frost \u2014 stellar dendrite snow crystal: hub, ridged arms, 60\u00b0 branches Real structure. A stellar dendrite is ONE thin hexagonal ice crystal. It nucleates as a tiny hexagonal plate (the hub, often with concentric growth rings and six radial ribs); the six corners then outgrow the faces and become the primary arms. E",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/09_frost.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "capsule"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/09_frost.jpg"
+  },
+  {
+   "id": "materials/10_opal",
+   "collection": "materials",
+   "title": "opal",
+   "desc": "10 \u00b7 opal \u2014 precious opal play-of-colour: Bragg-diffracting domains in a host Real structure. Precious opal is a packing of equal silica spheres (diameter 150\u2013350 nm) with water/silica gel in the voids. Where the spheres crystallised into an ordered close packing, a *domain* (\u22480.1\u201310 mm) acts as a stack of",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/10_opal.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/10_opal.jpg"
+  },
+  {
+   "id": "materials/11_honeycomb",
+   "collection": "materials",
+   "title": "honeycomb",
+   "desc": "11 \u00b7 paperCell \u2014 expanded paper honeycomb: glued kraft strips pulled open Process. Paper honeycomb (packaging cores, display blocks, decorations) is made flat: long paper ribbons are stacked on top of each other, each glued to the one below along straight glue lines of width g that run across the ribbon,",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/11_honeycomb.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/11_honeycomb.jpg"
+  },
+  {
+   "id": "materials/12_kelp",
+   "collection": "materials",
+   "title": "kelp",
+   "desc": "12 \u00b7 kelp \u2014 bladderwrack (Fucus vesiculosus) frond: forked strap blade with a thick midrib, thin translucent margins, paired air bladders, warty receptacles, oblique tears, grazing holes, frayed tips Subject. Of the two candidates (Fucus bladderwrack, Macrocystis giant kelp) a",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/12_kelp.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/12_kelp.jpg"
+  },
+  {
+   "id": "materials/13_coral",
+   "collection": "materials",
+   "title": "coral",
+   "desc": "13 \u00b7 coralFork \u2014 staghorn coral (Acropora cervicornis): branching skeleton, axial + radial corallites, living tissue, encrusting base Subject. A staghorn colony is a sparse tree of cylindrical branches 1-2 cm thick. Growth is apical: every branch ends in ONE larger axial corallite (a",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/13_coral.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/13_coral.jpg"
+  },
+  {
+   "id": "materials/14_wax",
+   "collection": "materials",
+   "title": "wax",
+   "desc": "14 \u00b7 wax \u2014 a burning pillar candle: melt pool, eroded rim, spouts, drips, puddle Real structure. A pillar candle burns down from the centre: the flame melts a pool of clear liquid wax around the wick, the pool sinks as wax is consumed and leaves a thin, slightly inward-curled rim wall that stands up unevenly (higher",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/14_wax.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/14_wax.jpg"
+  },
+  {
+   "id": "materials/15_leather",
+   "collection": "materials",
+   "title": "leather",
+   "desc": "15 \u00b7 leatherGrain \u2014 full-grain vegetable-tanned cowhide: pebbled grain, hair follicle groups, growth/fat wrinkles, and a separately composed tooling layer (swivel cuts, bevels, stamps, creases) with compression + burnish Real structure. The grain side of a hide is the outer papillary layer of the",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/15_leather.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/15_leather.jpg"
+  },
+  {
+   "id": "materials/16_rosette",
+   "collection": "materials",
+   "title": "rosette",
+   "desc": "16 \u00b7 succulentRosette \u2014 Echeveria-type rosette of fleshy spoon leaves on a crown Real structure. An Echeveria is a very short stem (the crown) whose apex keeps producing leaves one after another, each turned by the golden angle (137.5\u00b0) from the previous one. A leaf's index is therefore its age: the youngest are",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/16_rosette.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/16_rosette.jpg"
+  },
+  {
+   "id": "materials/17_coiling",
+   "collection": "materials",
+   "title": "coiling",
+   "desc": "17 \u00b7 ropeCoil \u2014 a viscous rope laid by liquid rope coiling, stacked and set Subject. A thick syrup (golden syrup / soft caramel; also valid for honey, silicone sealant, soft- serve) falling from a nozzle thins into a thread that buckles at the plate and lays itself down",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/17_coiling.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "on"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/17_coiling.jpg"
+  },
+  {
+   "id": "materials/18_dew",
+   "collection": "materials",
+   "title": "dew",
+   "desc": "18 \u00b7 dew \u2014 sessile water drops on a leaf: contact angle, gravity, lens optics Real structure. A dew drop resting on a leaf is a sessile drop: a body of water bounded by a liquid\u2013air interface that meets the solid along a closed contact line at the contact angle \u03b8 (Young: set by the leaf's surface",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/18_dew.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/18_dew.jpg"
+  },
+  {
+   "id": "materials/19_damascus",
+   "collection": "materials",
+   "title": "damascus",
+   "desc": "19 \u00b7 damascusEtch \u2014 pattern-welded steel as a 3D layer volume, etched Process. Pattern-welded (\"Damascus\") steel starts as a stack of alternating sheets of a high-carbon steel (1095: etches dark) and a nickel-bearing steel (15N20: ~2 % Ni, stays bright), forge-welded and drawn out into a bar. The",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/19_damascus.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/19_damascus.jpg"
+  },
+  {
+   "id": "materials/20_gills",
+   "collection": "materials",
+   "title": "gills",
+   "desc": "20 \u00b7 mushroomGills \u2014 gilled agaric: fleshy cap, lamellae + lamellula tiers, stem, ring Structure. An agaric cap is a convex dome of context flesh under a thin cuticle. Its underside (the hymenophore) carries the lamellae: thin vertical radial plates hanging from the flesh, knife-like (0.3\u20130.6 mm), slightly",
+   "kind": "module",
+   "parts": [
+    "materials/lib/00_common.glsl",
+    "materials/lib/00_fibre.glsl",
+    "materials/lib/20_gills.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/materials/20_gills.jpg"
+  },
+  {
+   "id": "mechanical/01_mating_screw_threads",
+   "collection": "mechanical",
+   "title": "mating screw threads",
+   "desc": "Mating screw threads | longitudinal section through a bronze coupling WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/01_mating_screw_threads.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/01_mating_screw_threads.jpg"
+  },
+  {
+   "id": "mechanical/02_involute_gear_pair",
+   "collection": "mechanical",
+   "title": "involute gear pair",
+   "desc": "Involute gear pair | 28-tooth wheel and 18-tooth pinion WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/02_involute_gear_pair.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/02_involute_gear_pair.jpg"
+  },
+  {
+   "id": "mechanical/03_ratchet_and_pawl",
+   "collection": "mechanical",
+   "title": "ratchet and pawl",
+   "desc": "Ratchet and pawl | spring-loaded indexing lever WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/03_ratchet_and_pawl.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/03_ratchet_and_pawl.jpg"
+  },
+  {
+   "id": "mechanical/04_roller_chain_links",
+   "collection": "mechanical",
+   "title": "roller chain links",
+   "desc": "Roller-chain links | alternating inner and outer side plates WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/04_roller_chain_links.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/04_roller_chain_links.jpg"
+  },
+  {
+   "id": "mechanical/05_toothed_timing_belt",
+   "collection": "mechanical",
+   "title": "toothed timing belt",
+   "desc": "Toothed timing belt | synchronous drive with exposed belt teeth WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/05_toothed_timing_belt.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/05_toothed_timing_belt.jpg"
+  },
+  {
+   "id": "mechanical/06_closed_end_compression_spring",
+   "collection": "mechanical",
+   "title": "closed end compression spring",
+   "desc": "Closed-end compression spring | ground seats and variable end pitch WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/06_closed_end_compression_spring.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/06_closed_end_compression_spring.jpg"
+  },
+  {
+   "id": "mechanical/07_caged_ball_bearing",
+   "collection": "mechanical",
+   "title": "caged ball bearing",
+   "desc": "Caged ball bearing | open deep-groove radial bearing WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/07_caged_ball_bearing.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/07_caged_ball_bearing.jpg"
+  },
+  {
+   "id": "mechanical/08_universal_joint",
+   "collection": "mechanical",
+   "title": "universal joint",
+   "desc": "Universal joint | orthogonal trunnions and articulated yokes WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/08_universal_joint.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/08_universal_joint.jpg"
+  },
+  {
+   "id": "mechanical/09_telescoping_tube_with_collar",
+   "collection": "mechanical",
+   "title": "telescoping tube with collar",
+   "desc": "Telescoping tube with collar | knurled locking sleeve WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/09_telescoping_tube_with_collar.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/09_telescoping_tube_with_collar.jpg"
+  },
+  {
+   "id": "mechanical/10_cam_and_follower",
+   "collection": "mechanical",
+   "title": "cam and follower",
+   "desc": "Cam and follower | roller tappet on a pear-shaped cam WebGL2: fullscreen triangle; set uResolution to the framebuffer dimensions.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/10_cam_and_follower.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/10_cam_and_follower.jpg"
+  },
+  {
+   "id": "mechanical/11_interleaved_hinge_knuckles",
+   "collection": "mechanical",
+   "title": "interleaved hinge knuckles",
+   "desc": "Five-knuckle butt hinge | unseated wood screw and drawn steel pin. WebGL2: draw a full-screen triangle and set uResolution to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "mechanical/lib/11_interleaved_hinge_knuckles.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/mechanical/11_interleaved_hinge_knuckles.jpg"
+  },
+  {
+   "id": "minerals/01_agate_slice_with_bands_growing_inward_from_a_cavity",
+   "collection": "minerals",
+   "title": "agate slice with bands growing inward from a cavity",
+   "desc": "Agate slice with bands growing inward from a cavity",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/01_agate_slice_with_bands_growing_inward_from_a_cavity.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/01_agate_slice_with_bands_growing_inward_from_a_cavity.jpg"
+  },
+  {
+   "id": "minerals/02_quartz_points_lining_a_geode",
+   "collection": "minerals",
+   "title": "quartz points lining a geode",
+   "desc": "Quartz points lining a geode",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/02_quartz_points_lining_a_geode.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/02_quartz_points_lining_a_geode.jpg"
+  },
+  {
+   "id": "minerals/03_splitting_mica_sheets",
+   "collection": "minerals",
+   "title": "splitting mica sheets",
+   "desc": "Splitting mica sheets",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/03_splitting_mica_sheets.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/minerals/03_splitting_mica_sheets.jpg"
+  },
+  {
+   "id": "minerals/04_intergrown_pyrite_cubes",
+   "collection": "minerals",
+   "title": "intergrown pyrite cubes",
+   "desc": "Intergrown pyrite cubes",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/04_intergrown_pyrite_cubes.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/04_intergrown_pyrite_cubes.jpg"
+  },
+  {
+   "id": "minerals/05_porous_travertine",
+   "collection": "minerals",
+   "title": "porous travertine",
+   "desc": "Porous travertine",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/05_porous_travertine.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/05_porous_travertine.jpg"
+  },
+  {
+   "id": "minerals/06_interlocking_granite_grains",
+   "collection": "minerals",
+   "title": "interlocking granite grains",
+   "desc": "Interlocking granite grains",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/06_interlocking_granite_grains.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/06_interlocking_granite_grains.jpg"
+  },
+  {
+   "id": "minerals/07_garnet_crystals_embedded_in_schist",
+   "collection": "minerals",
+   "title": "garnet crystals embedded in schist",
+   "desc": "Garnet crystals embedded in schist",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/07_garnet_crystals_embedded_in_schist.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/07_garnet_crystals_embedded_in_schist.jpg"
+  },
+  {
+   "id": "minerals/08_fossil_fragments_in_a_limestone_cut",
+   "collection": "minerals",
+   "title": "fossil fragments in a limestone cut",
+   "desc": "Fossil fragments in a limestone cut",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/08_fossil_fragments_in_a_limestone_cut.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/08_fossil_fragments_in_a_limestone_cut.jpg"
+  },
+  {
+   "id": "minerals/09_crossed_metal_bands_in_an_etched_meteorite",
+   "collection": "minerals",
+   "title": "crossed metal bands in an etched meteorite",
+   "desc": "Crossed metal bands in an etched meteorite",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/09_crossed_metal_bands_in_an_etched_meteorite.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/09_crossed_metal_bands_in_an_etched_meteorite.jpg"
+  },
+  {
+   "id": "minerals/10_branching_manganese_stains",
+   "collection": "minerals",
+   "title": "branching manganese stains",
+   "desc": "Branching manganese stains",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/10_branching_manganese_stains.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/10_branching_manganese_stains.jpg"
+  },
+  {
+   "id": "minerals/11_oriented_inclusions_producing_a_star_sapphire",
+   "collection": "minerals",
+   "title": "oriented inclusions producing a star sapphire",
+   "desc": "Oriented inclusions producing a star sapphire",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/11_oriented_inclusions_producing_a_star_sapphire.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/11_oriented_inclusions_producing_a_star_sapphire.jpg"
+  },
+  {
+   "id": "minerals/12_quartz_cluster",
+   "collection": "minerals",
+   "title": "quartz cluster",
+   "desc": "Quartz cluster",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/12_quartz_cluster.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/12_quartz_cluster.jpg"
+  },
+  {
+   "id": "minerals/13_bismuth_hopper_crystal",
+   "collection": "minerals",
+   "title": "bismuth hopper crystal",
+   "desc": "Bismuth hopper crystal",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/13_bismuth_hopper_crystal.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/13_bismuth_hopper_crystal.jpg"
+  },
+  {
+   "id": "minerals/14_labradorite",
+   "collection": "minerals",
+   "title": "labradorite",
+   "desc": "Labradorite",
+   "kind": "standalone",
+   "parts": [
+    "minerals/lib/14_labradorite.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/minerals/14_labradorite.jpg"
+  },
+  {
+   "id": "optics/01_fresnel_lens_grooves",
+   "collection": "optics",
+   "title": "fresnel lens grooves",
+   "desc": "Fresnel lens grooves",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/01_fresnel_lens_grooves.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/optics/01_fresnel_lens_grooves.jpg"
+  },
+  {
+   "id": "optics/02_lenticular_view_selector_sheet",
+   "collection": "optics",
+   "title": "lenticular view selector sheet",
+   "desc": "Lenticular view-selector sheet",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/02_lenticular_view_selector_sheet.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/optics/02_lenticular_view_selector_sheet.jpg"
+  },
+  {
+   "id": "optics/03_ruled_diffraction_grating",
+   "collection": "optics",
+   "title": "ruled diffraction grating",
+   "desc": "Ruled diffraction grating",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/03_ruled_diffraction_grating.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/optics/03_ruled_diffraction_grating.jpg"
+  },
+  {
+   "id": "optics/04_corner_cube_retroreflector",
+   "collection": "optics",
+   "title": "corner cube retroreflector",
+   "desc": "Corner-cube retroreflector",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/04_corner_cube_retroreflector.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/optics/04_corner_cube_retroreflector.jpg"
+  },
+  {
+   "id": "optics/05_frosted_transmissive_diffuser",
+   "collection": "optics",
+   "title": "frosted transmissive diffuser",
+   "desc": "Frosted transmissive diffuser",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/05_frosted_transmissive_diffuser.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/05_frosted_transmissive_diffuser.jpg"
+  },
+  {
+   "id": "optics/06_stress_fringes_between_crossed_polarizers",
+   "collection": "optics",
+   "title": "stress fringes between crossed polarizers",
+   "desc": "Stress fringes between crossed polarizers",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/06_stress_fringes_between_crossed_polarizers.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/06_stress_fringes_between_crossed_polarizers.jpg"
+  },
+  {
+   "id": "optics/07_calcite_double_imaging",
+   "collection": "optics",
+   "title": "calcite double imaging",
+   "desc": "Calcite double imaging",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/07_calcite_double_imaging.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/07_calcite_double_imaging.jpg"
+  },
+  {
+   "id": "optics/08_graded_index_rod_lens",
+   "collection": "optics",
+   "title": "graded index rod lens",
+   "desc": "Graded-index rod lens",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/08_graded_index_rod_lens.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/08_graded_index_rod_lens.jpg"
+  },
+  {
+   "id": "optics/09_privacy_microlouver_film",
+   "collection": "optics",
+   "title": "privacy microlouver film",
+   "desc": "Privacy microlouver film",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/09_privacy_microlouver_film.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/09_privacy_microlouver_film.jpg"
+  },
+  {
+   "id": "optics/10_cylindrical_anamorphic_lens",
+   "collection": "optics",
+   "title": "cylindrical anamorphic lens",
+   "desc": "Cylindrical anamorphic lens",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/10_cylindrical_anamorphic_lens.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/optics/10_cylindrical_anamorphic_lens.jpg"
+  },
+  {
+   "id": "optics/11_overlapping_blades_of_a_variable_iris",
+   "collection": "optics",
+   "title": "overlapping blades of a variable iris",
+   "desc": "Overlapping blades of a variable iris",
+   "kind": "standalone",
+   "parts": [
+    "optics/lib/11_overlapping_blades_of_a_variable_iris.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/optics/11_overlapping_blades_of_a_variable_iris.jpg"
+  },
+  {
+   "id": "plants/01_bark_lenticels",
+   "collection": "plants",
+   "title": "bark lenticels",
+   "desc": "Cherry periderm | raised cork margins rupture the satin bark of a young limb. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/01_bark_lenticels.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/01_bark_lenticels.jpg"
+  },
+  {
+   "id": "plants/02_overlapping_bud_scales",
+   "collection": "plants",
+   "title": "overlapping bud scales",
+   "desc": "Horse-chestnut twig | imbricate resinous scales over a stout terminal bud. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/02_overlapping_bud_scales.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/02_overlapping_bud_scales.jpg"
+  },
+  {
+   "id": "plants/03_pine_cone_opening_with_scale_angle",
+   "collection": "plants",
+   "title": "pine cone opening with scale angle",
+   "desc": "Pine seed cone | helically inserted, hinged woody scales with exposed apophyses. uResolution: viewport in pixels. Optional uOpen: -1 closed, 0 partly open, +1 fully open.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/03_pine_cone_opening_with_scale_angle.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/plants/03_pine_cone_opening_with_scale_angle.jpg"
+  },
+  {
+   "id": "plants/04_tendril_coiling_around_a_support",
+   "collection": "plants",
+   "title": "tendril coiling around a support",
+   "desc": "Cucurbit tendril | contracting free coil and a fixed contact helix on a twig. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/04_tendril_coiling_around_a_support.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/04_tendril_coiling_around_a_support.jpg"
+  },
+  {
+   "id": "plants/05_buttress_root_flare",
+   "collection": "plants",
+   "title": "buttress root flare",
+   "desc": "Rainforest buttress | a continuous bole flaring into broad, load-bearing plank roots. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/05_buttress_root_flare.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/05_buttress_root_flare.jpg"
+  },
+  {
+   "id": "plants/06_hanging_aerial_roots",
+   "collection": "plants",
+   "title": "hanging aerial roots",
+   "desc": "Banyan | descending adventitious roots, branching rootlets and pale growing tips. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/06_hanging_aerial_roots.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/06_hanging_aerial_roots.jpg"
+  },
+  {
+   "id": "plants/07_recurved_stem_prickles",
+   "collection": "plants",
+   "title": "recurved stem prickles",
+   "desc": "Rose cane | laterally flattened, recurved prickles inserted into the outer stem. uResolution: viewport in pixels. No optional uniforms.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/07_recurved_stem_prickles.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/07_recurved_stem_prickles.jpg"
+  },
+  {
+   "id": "plants/08_winged_samara_seed",
+   "collection": "plants",
+   "title": "winged samara seed",
+   "desc": "Paired Amur maple fruit under transmitted light. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/08_winged_samara_seed.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/08_winged_samara_seed.jpg"
+  },
+  {
+   "id": "plants/09_packed_pomegranate_arils",
+   "collection": "plants",
+   "title": "packed pomegranate arils",
+   "desc": "Broken pomegranate section, projected cut face and rind. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/09_packed_pomegranate_arils.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/09_packed_pomegranate_arils.jpg"
+  },
+  {
+   "id": "plants/10_seed_pod_splitting_along_a_seam",
+   "collection": "plants",
+   "title": "seed pod splitting along a seam",
+   "desc": "Splitting speckled bean pod, with an attached row of seeds. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/10_seed_pod_splitting_along_a_seam.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/10_seed_pod_splitting_along_a_seam.jpg"
+  },
+  {
+   "id": "plants/11_sunflower_seed_head_packing",
+   "collection": "plants",
+   "title": "sunflower seed head packing",
+   "desc": "Maturing sunflower capitulum, with retained florets and striped achenes. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/11_sunflower_seed_head_packing.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/11_sunflower_seed_head_packing.jpg"
+  },
+  {
+   "id": "plants/12_birch_bark",
+   "collection": "plants",
+   "title": "birch bark",
+   "desc": "Paper birch with lifting periderm and transverse lenticels. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/12_birch_bark.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/12_birch_bark.jpg"
+  },
+  {
+   "id": "plants/13_pine_bark_plates",
+   "collection": "plants",
+   "title": "pine bark plates",
+   "desc": "Mature ponderosa pine bark with fissured, exfoliating plates. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/13_pine_bark_plates.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/13_pine_bark_plates.jpg"
+  },
+  {
+   "id": "plants/14_rose_petals",
+   "collection": "plants",
+   "title": "rose petals",
+   "desc": "Oblique garden rose. Overlapping thin petal cups with turned margins. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/14_rose_petals.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/14_rose_petals.jpg"
+  },
+  {
+   "id": "plants/15_strawberry",
+   "collection": "plants",
+   "title": "strawberry",
+   "desc": "Ripe strawberry. Receptacle and individual achene sockets have separate normals. uResolution only.",
+   "kind": "standalone",
+   "parts": [
+    "plants/lib/15_strawberry.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/plants/15_strawberry.jpg"
+  },
+  {
+   "id": "print/01_folded_paper_crease_with_sheet_thickness",
+   "collection": "print",
+   "title": "folded paper crease with sheet thickness",
+   "desc": "Folded paper crease with sheet thickness",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/01_folded_paper_crease_with_sheet_thickness.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/print/01_folded_paper_crease_with_sheet_thickness.jpg"
+  },
+  {
+   "id": "print/02_corrugated_cardboard_cutaway",
+   "collection": "print",
+   "title": "corrugated cardboard cutaway",
+   "desc": "Corrugated cardboard cutaway",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/02_corrugated_cardboard_cutaway.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/02_corrugated_cardboard_cutaway.jpg"
+  },
+  {
+   "id": "print/03_translucent_watermark",
+   "collection": "print",
+   "title": "translucent watermark",
+   "desc": "Translucent watermark",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/03_translucent_watermark.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/03_translucent_watermark.jpg"
+  },
+  {
+   "id": "print/04_letterpress_impression_with_ink_squeeze",
+   "collection": "print",
+   "title": "letterpress impression with ink squeeze",
+   "desc": "Letterpress impression with ink squeeze",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/04_letterpress_impression_with_ink_squeeze.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/04_letterpress_impression_with_ink_squeeze.jpg"
+  },
+  {
+   "id": "print/05_offset_halftone_rosette",
+   "collection": "print",
+   "title": "offset halftone rosette",
+   "desc": "Offset halftone rosette",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/05_offset_halftone_rosette.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/print/05_offset_halftone_rosette.jpg"
+  },
+  {
+   "id": "print/06_misregistered_colour_separations",
+   "collection": "print",
+   "title": "misregistered colour separations",
+   "desc": "Misregistered colour separations",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/06_misregistered_colour_separations.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/print/06_misregistered_colour_separations.jpg"
+  },
+  {
+   "id": "print/07_watercolor_pigment_gathering_at_a_drying_edge",
+   "collection": "print",
+   "title": "watercolor pigment gathering at a drying edge",
+   "desc": "Watercolor pigment gathering at a drying edge",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/07_watercolor_pigment_gathering_at_a_drying_edge.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/07_watercolor_pigment_gathering_at_a_drying_edge.jpg"
+  },
+  {
+   "id": "print/08_watercolor_backrun_bloom",
+   "collection": "print",
+   "title": "watercolor backrun bloom",
+   "desc": "Watercolor backrun bloom",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/08_watercolor_backrun_bloom.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/08_watercolor_backrun_bloom.jpg"
+  },
+  {
+   "id": "print/09_graphite_catching_on_paper_tooth",
+   "collection": "print",
+   "title": "graphite catching on paper tooth",
+   "desc": "Graphite catching on paper tooth",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/09_graphite_catching_on_paper_tooth.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/09_graphite_catching_on_paper_tooth.jpg"
+  },
+  {
+   "id": "print/10_dry_brush_bristle_skips",
+   "collection": "print",
+   "title": "dry brush bristle skips",
+   "desc": "Dry-brush bristle skips",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/10_dry_brush_bristle_skips.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/print/10_dry_brush_bristle_skips.jpg"
+  },
+  {
+   "id": "print/11_combed_marbling_bands",
+   "collection": "print",
+   "title": "combed marbling bands",
+   "desc": "Combed marbling bands",
+   "kind": "standalone",
+   "parts": [
+    "print/lib/11_combed_marbling_bands.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uOpen",
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": true,
+   "defaults": {},
+   "preview": "previews/print/11_combed_marbling_bands.jpg"
+  },
+  {
+   "id": "sculpt/01_terrace",
+   "collection": "sculpt",
+   "title": "terrace",
+   "desc": "01 \u00b7 terrace \u2014 Houdini HeightField Terrace, grown into irrigated paddy benches Process. Hill farmers cut a slope into level benches. Each bench (tread) is dug slightly back into the hill so water collects against the next wall, and its outer edge carries a compacted earth bund that holds the paddy water. The",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/01_terrace.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/01_terrace.jpg"
+  },
+  {
+   "id": "sculpt/02_polish",
+   "collection": "sculpt",
+   "title": "polish",
+   "desc": "02 polish \u2014 abrasive flattening of a height field (ZBrush hPolish / Flatten, floor grinding, lapping) Process. A rigid lap backed by a compliant pad is swept over the stone along a fixed plane. Everything above the plane is ground away: the land is the plane itself and meets the untouched relief along a true intersecti",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/02_polish.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/02_polish.jpg"
+  },
+  {
+   "id": "sculpt/03_crater",
+   "collection": "sculpt",
+   "title": "crater",
+   "desc": "03 \u00b7 crater \u2014 impact craters with size-dependent morphology, and a crater field Process. A hypervelocity impact excavates a transient bowl and throws its contents out as an ejecta blanket whose thickness falls off ~ r\u207b\u00b3, with bright rays of finely pulverised rock streaking far beyond. Small craters stay",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/03_crater.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "centre"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/03_crater.jpg"
+  },
+  {
+   "id": "sculpt/04_mudcrack",
+   "collection": "sculpt",
+   "title": "mudcrack",
+   "desc": "04 \u00b7 mudCrack \u2014 desiccation cracks in a drying mud layer, curled edges, peeling skin Process. A mud layer of fixed thickness dries on a firm substrate. Shrinkage tension is relieved first by a coarse polygonal network of primary cracks that run through the whole layer down to the substrate. Each plate keeps drying and",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/04_mudcrack.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/04_mudcrack.jpg"
+  },
+  {
+   "id": "sculpt/05_hammered",
+   "collection": "sculpt",
+   "title": "hammered",
+   "desc": "05 hammered \u2014 individual hammer strikes on sheet metal (raising, planishing) Process. A smith raises a vessel over a stake, course after course, each blow overlapping the last. A blow is a rigid tool face pressed into the sheet: inside the contact patch the metal takes the face's shape. Where",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/05_hammered.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/05_hammered.jpg"
+  },
+  {
+   "id": "sculpt/06_scales",
+   "collection": "sculpt",
+   "title": "scales",
+   "desc": "06 scales \u2014 imbricated (roof-tile) reptile / fish scales. Process. Each scale is a keratin plate rooted in the skin at its anchor and growing toward the tail. The row in front (toward the head) lies on top: its free rear edge covers the roots of the row behind. Each plate is tilted a",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/06_scales.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/06_scales.jpg"
+  },
+  {
+   "id": "sculpt/07_knurl",
+   "collection": "sculpt",
+   "title": "knurl",
+   "desc": "Formed (rolled) knurl on a turned part. Process: a hardened wheel carrying V-teeth is pressed into a turning blank and fed along it. Metal is not cut but displaced: the roots sink below the blank diameter, the teeth rise above it, and the band end piles up into a",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/07_knurl.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/07_knurl.jpg"
+  },
+  {
+   "id": "sculpt/08_panels",
+   "collection": "sculpt",
+   "title": "panels",
+   "desc": "Hard-surface hull plating: recursive panel breakup with real seams, per-panel construction types and fastener rows. Process: a skin is laid out as a grid of frames, each frame subdivided into plates by k-d cuts snapped to a construction grid (so seams line up across",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/08_panels.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/08_panels.jpg"
+  },
+  {
+   "id": "sculpt/09_strata",
+   "collection": "sculpt",
+   "title": "strata",
+   "desc": "09 \u00b7 strata \u2014 weathered sedimentary bedding: beds, laminae, cross-sets, joints Process. Sand settles in beds of uneven thickness, each built from laminae; beds laid by migrating dunes carry inclined foresets (cross-bedding) cut off flat by the bed above. Burial tilts (dips) and gently folds the stack. On",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/09_strata.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/09_strata.jpg"
+  },
+  {
+   "id": "sculpt/10_weave",
+   "collection": "sculpt",
+   "title": "weave",
+   "desc": "10 weave \u2014 interlaced warp and weft: plain, twill, satin, basket from one rule. Process. Warp threads run along +y (one per unit of uv.x), weft threads along +x (one per unit of uv.y). At every crossing one of the two lies on top. Real looms decide that with a lifting plan; every common structure is the same plan",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/10_weave.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/10_weave.jpg"
+  },
+  {
+   "id": "sculpt/11_claystrips",
+   "collection": "sculpt",
+   "title": "claystrips",
+   "desc": "11 claystrips \u2014 clay laid on in strips (a modeller building a form with a serrated loop tool and thumbs; ZBrush Clay Buildup) Process. Each stroke smears a thin ribbon of clay over the form. The tool touches down feathered (thin and narrow), runs at full width, and lifts off",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/11_claystrips.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/11_claystrips.jpg"
+  },
+  {
+   "id": "sculpt/12_facetnoise",
+   "collection": "sculpt",
+   "title": "facetnoise",
+   "desc": "12 \u00b7 facetNoise \u2014 piecewise-linear (\"low-poly\") noise with exact facets Models: crumpled sheet material (foil, paper, sheet metal) and every other surface made of flat planes meeting at sharp creases. A crumpled sheet cannot stretch, so it buckles into flat facets joined by straight folds; the folds",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/12_facetnoise.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/12_facetnoise.jpg"
+  },
+  {
+   "id": "sculpt/13_chiseledge",
+   "collection": "sculpt",
+   "title": "chiseledge",
+   "desc": "13 \u00b7 chiselEdge \u2014 hard-surface spalling of a stone arris, plus face dressing Needs: 12_facetnoise. Models a dressed ashlar block after handling and weather. Stone breaks conchoidally: a blow near an arris (the sharp edge between two dressed faces) detaches a flake that bites deep into one face and less into the other, ",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/12_facetnoise.glsl",
+    "sculpt/lib/13_chiseledge.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/13_chiseledge.jpg"
+  },
+  {
+   "id": "sculpt/14_trimfacet",
+   "collection": "sculpt",
+   "title": "trimfacet",
+   "desc": "14 \u00b7 trimFacet \u2014 ZBrush Trim Dynamic: flat planar cuts sliced into any SDF Models a sculptor (or a mason with a bolster, or weather on jointed rock) planing a rounded form into facets. Each stroke is a flat plane laid on the form and sunk into it; it shaves a cap off, leaving a crisp rim where it meets",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/14_trimfacet.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/14_trimfacet.jpg"
+  },
+  {
+   "id": "sculpt/15_fracture",
+   "collection": "sculpt",
+   "title": "fracture",
+   "desc": "15 fracture \u2014 Houdini-style Voronoi fracture with real rigid shard motion. Process. A brittle solid hit at `impact` breaks into Voronoi pieces, small near the impact and large far away. The pieces are then thrown outward from `origin` - further and with more spin the closer they started to the impact. Fresh fracture fa",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/15_fracture.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/15_fracture.jpg"
+  },
+  {
+   "id": "sculpt/16_damgroove",
+   "collection": "sculpt",
+   "title": "damgroove",
+   "desc": "16 damgroove \u2014 incised strokes (ZBrush Dam Standard, a stylus or loop tool drawn through leather-hard clay) Process. A pointed tool is dragged along a path. Hand pressure varies: it builds as the tool bites in, sags now and then, and eases off at lift, so width AND depth run to zero at both ends (a pointed, tapered tip",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/16_damgroove.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/16_damgroove.jpg"
+  },
+  {
+   "id": "sculpt/17_weldbead",
+   "collection": "sculpt",
+   "title": "weldbead",
+   "desc": "Fillet weld laid along the seam where two parts meet (arc / MIG process). Process: the arc melts filler and both parents into a pool that travels along the seam. The pool's trailing edge freezes as a curved front, so the bead face records a train of overlapping crescent ripples (\"stack of dimes\")",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/17_weldbead.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/17_weldbead.jpg"
+  },
+  {
+   "id": "sculpt/18_peellayer",
+   "collection": "sculpt",
+   "title": "peellayer",
+   "desc": "18 \u00b7 peelLayer \u2014 a two-coat paint system failing over corroding steel Needs: 12_facetnoise (craquelure cells). Models paint on steel left outdoors. Water gets under the film at damage and at edges; rust creeps under the paint from there. Rust occupies more volume",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/12_facetnoise.glsl",
+    "sculpt/lib/18_peellayer.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/18_peellayer.jpg"
+  },
+  {
+   "id": "sculpt/19_gyroidinfill",
+   "collection": "sculpt",
+   "title": "gyroidinfill",
+   "desc": "FDM (fused-filament) slicing of a solid: perimeters, top/bottom skins and sparse infill, all built from real extrusion beads stacked in layers. Process: the slicer cuts the solid into layers of height h. In every layer the nozzle lays `perimeters` concentric loops just inside the outline, fills",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/19_gyroidinfill.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/19_gyroidinfill.jpg"
+  },
+  {
+   "id": "sculpt/20_wrinkle",
+   "collection": "sculpt",
+   "title": "wrinkle",
+   "desc": "20 wrinkle \u2014 compression folds in thin cloth (satin, silk, sheeting). Process. Cloth resists stretch but not bending, so compression buckles it into folds. A fold is a long ridge; neighbouring folds never cross (the sheet would have to pass through itself), they run side by side and, where the fold spacing changes,",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/20_wrinkle.glsl"
+   ],
+   "header": true,
+   "uniforms": [
+    "across",
+    "come",
+    "fades",
+    "is",
+    "must"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/20_wrinkle.jpg"
+  },
+  {
+   "id": "sculpt/21_edge_finish",
+   "collection": "sculpt",
+   "title": "edge finish",
+   "desc": "21 \u00b7 Selected edge finish \u2014 a machined chamfer or a tangent-radius fillet. Input a,b: signed distances to outward supporting planes (negative in stock). cosAngle is the dot product of the unit outward normals. The intersection is max(a,b). width is a setback measured ALONG each face for a chamfer, or the",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/21_edge_finish.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/21_edge_finish.jpg"
+  },
+  {
+   "id": "sculpt/22_local_scrape",
+   "collection": "sculpt",
+   "title": "local scrape",
+   "desc": "22 \u00b7 Local planar scrape \u2014 a finite flat-ended tool with a rounded rim. toolPoint is in an orthonormal tool frame. XY lies in the finished plane; +Z points out of the stock. radius is the outer footprint; the exactly planar land extends to radius - shoulder. reach limits the tool on +Z:",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/22_local_scrape.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/22_local_scrape.jpg"
+  },
+  {
+   "id": "sculpt/23_profile_engrave",
+   "collection": "sculpt",
+   "title": "profile engrave",
+   "desc": "23 \u00b7 Profiled engraving \u2014 cutter sweep along an explicit centreline. radial is the nonnegative closest distance in the surface chart, including round end caps. damSegment, damArc and damJoin (study 16) supply it as DamStroke.dist. At crossings, take the closest path for one setting or",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/23_profile_engrave.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/23_profile_engrave.jpg"
+  },
+  {
+   "id": "sculpt/24_outline_stamp",
+   "collection": "sculpt",
+   "title": "outline stamp",
+   "desc": "24 \u00b7 Emboss / deboss a closed signed outline on a selected face. outline < 0 inside ink. Positive islands within ink stay open (counters). face is normal height from the support surface. Supply an oriented chart covering the chosen face only. amount is signed: raised > 0, pressed < 0.",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/24_outline_stamp.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/24_outline_stamp.jpg"
+  },
+  {
+   "id": "sculpt/25_stepped_pocket",
+   "collection": "sculpt",
+   "title": "stepped pocket",
+   "desc": "25 \u00b7 Pocket and rebate \u2014 two nesting cutter footprints on one face. Rounded-rectangle outline for a pocket machined with a round end mill. b gives OUTER half-sizes. Radius 0 yields a square design corner.",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/25_stepped_pocket.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/25_stepped_pocket.jpg"
+  },
+  {
+   "id": "sculpt/26_fitted_inlay",
+   "collection": "sculpt",
+   "title": "fitted inlay",
+   "desc": "26 \u00b7 Inlay \u2014 two independently queryable solids from one closed outline. z is signed distance above a selected face, outline < 0 in the design. bedDepth locates the seat; top is the insert height relative to the uncut face (negative/recessed, zero/flush, positive/proud). clearance",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/26_fitted_inlay.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/26_fitted_inlay.jpg"
+  },
+  {
+   "id": "sculpt/27_pinch_crease",
+   "collection": "sculpt",
+   "title": "pinch crease",
+   "desc": "27 \u00b7 Pinch / crease \u2014 inverse surface warp plus a signed relief profile. x is signed transverse distance to a stroke. width is the HALF footprint. draw pulls existing surface detail towards the centre, in world units; ridge is crest height (negative for a crease). envelope [0,1] tapers",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/27_pinch_crease.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/27_pinch_crease.jpg"
+  },
+  {
+   "id": "sculpt/28_scallop_gouge",
+   "collection": "sculpt",
+   "title": "scallop gouge",
+   "desc": "28 \u00b7 Directional spoon gouge \u2014 a round nose enters stock, bites, then lifts. a,b are the ends of one straight stroke in a tangent-plane chart. Separate entry and exit lengths place the deepest part forward or aft. depth is limited to one nose radius (a shallow U cut, no undercut). The two ramps",
+   "kind": "module",
+   "parts": [
+    "sculpt/lib/00_common.glsl",
+    "sculpt/lib/00_fibre.glsl",
+    "sculpt/lib/28_scallop_gouge.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/sculpt/28_scallop_gouge.jpg"
+  },
+  {
+   "id": "terrain/01_glacial_trough",
+   "collection": "terrain",
+   "title": "glacial trough",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/01_glacial_trough.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/01_glacial_trough.jpg"
+  },
+  {
+   "id": "terrain/02_dune_sea",
+   "collection": "terrain",
+   "title": "dune sea",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/02_dune_sea.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/02_dune_sea.jpg"
+  },
+  {
+   "id": "terrain/03_bedded_canyon",
+   "collection": "terrain",
+   "title": "bedded canyon",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/03_bedded_canyon.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/03_bedded_canyon.jpg"
+  },
+  {
+   "id": "terrain/04_clay_badlands",
+   "collection": "terrain",
+   "title": "clay badlands",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/04_clay_badlands.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/04_clay_badlands.jpg"
+  },
+  {
+   "id": "terrain/05_basalt_headland",
+   "collection": "terrain",
+   "title": "basalt headland",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/05_basalt_headland.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/05_basalt_headland.jpg"
+  },
+  {
+   "id": "terrain/06_tower_karst",
+   "collection": "terrain",
+   "title": "tower karst",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/06_tower_karst.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/06_tower_karst.jpg"
+  },
+  {
+   "id": "terrain/07_braided_outwash",
+   "collection": "terrain",
+   "title": "braided outwash",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/07_braided_outwash.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/07_braided_outwash.jpg"
+  },
+  {
+   "id": "terrain/08_tidal_marsh",
+   "collection": "terrain",
+   "title": "tidal marsh",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/08_tidal_marsh.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/08_tidal_marsh.jpg"
+  },
+  {
+   "id": "terrain/09_granite_tarn",
+   "collection": "terrain",
+   "title": "granite tarn",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/09_granite_tarn.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/09_granite_tarn.jpg"
+  },
+  {
+   "id": "terrain/10_polygon_tundra",
+   "collection": "terrain",
+   "title": "polygon tundra",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/10_polygon_tundra.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/10_polygon_tundra.jpg"
+  },
+  {
+   "id": "terrain/11_impact_crater",
+   "collection": "terrain",
+   "title": "impact crater",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/11_impact_crater.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/11_impact_crater.jpg"
+  },
+  {
+   "id": "terrain/12_folded_hogbacks",
+   "collection": "terrain",
+   "title": "folded hogbacks",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/12_folded_hogbacks.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/12_folded_hogbacks.jpg"
+  },
+  {
+   "id": "terrain/13_scoria_breach",
+   "collection": "terrain",
+   "title": "scoria breach",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/13_scoria_breach.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/13_scoria_breach.jpg"
+  },
+  {
+   "id": "terrain/14_reef_pass",
+   "collection": "terrain",
+   "title": "reef pass",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/14_reef_pass.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/14_reef_pass.jpg"
+  },
+  {
+   "id": "terrain/15_evaporite_salar",
+   "collection": "terrain",
+   "title": "evaporite salar",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/15_evaporite_salar.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/15_evaporite_salar.jpg"
+  },
+  {
+   "id": "terrain/16_yardang_corridor",
+   "collection": "terrain",
+   "title": "yardang corridor",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/16_yardang_corridor.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/16_yardang_corridor.jpg"
+  },
+  {
+   "id": "terrain/17_sinter_steps",
+   "collection": "terrain",
+   "title": "sinter steps",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/17_sinter_steps.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/17_sinter_steps.jpg"
+  },
+  {
+   "id": "terrain/18_sulfide_vents",
+   "collection": "terrain",
+   "title": "sulfide vents",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/18_sulfide_vents.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/18_sulfide_vents.jpg"
+  },
+  {
+   "id": "terrain/19_rift_front",
+   "collection": "terrain",
+   "title": "rift front",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/19_rift_front.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/19_rift_front.jpg"
+  },
+  {
+   "id": "terrain/20_avalanche_runout",
+   "collection": "terrain",
+   "title": "avalanche runout",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/20_avalanche_runout.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/20_avalanche_runout.jpg"
+  },
+  {
+   "id": "terrain/21_chalk_coombes",
+   "collection": "terrain",
+   "title": "chalk coombes",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/21_chalk_coombes.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/21_chalk_coombes.jpg"
+  },
+  {
+   "id": "terrain/22_prairie_potholes",
+   "collection": "terrain",
+   "title": "prairie potholes",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/22_prairie_potholes.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/22_prairie_potholes.jpg"
+  },
+  {
+   "id": "terrain/23_redwood_ravine",
+   "collection": "terrain",
+   "title": "redwood ravine",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/23_redwood_ravine.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/23_redwood_ravine.jpg"
+  },
+  {
+   "id": "terrain/24_tepui_cloud_forest",
+   "collection": "terrain",
+   "title": "tepui cloud forest",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/24_tepui_cloud_forest.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/24_tepui_cloud_forest.jpg"
+  },
+  {
+   "id": "terrain/25_lateritic_savanna",
+   "collection": "terrain",
+   "title": "lateritic savanna",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/25_lateritic_savanna.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/25_lateritic_savanna.jpg"
+  },
+  {
+   "id": "terrain/26_autumn_drumlins",
+   "collection": "terrain",
+   "title": "autumn drumlins",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/26_autumn_drumlins.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/26_autumn_drumlins.jpg"
+  },
+  {
+   "id": "terrain/27_birch_peat_upland",
+   "collection": "terrain",
+   "title": "birch peat upland",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/27_birch_peat_upland.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uTime",
+    "uView",
+    "uWindHeading"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/27_birch_peat_upland.jpg"
+  },
+  {
+   "id": "terrain/28_corniced_ridge",
+   "collection": "terrain",
+   "title": "corniced ridge",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/28_corniced_ridge.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/28_corniced_ridge.jpg"
+  },
+  {
+   "id": "terrain/29_spruce_ice_lake",
+   "collection": "terrain",
+   "title": "spruce ice lake",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/29_spruce_ice_lake.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/29_spruce_ice_lake.jpg"
+  },
+  {
+   "id": "terrain/30_pressure_ice",
+   "collection": "terrain",
+   "title": "pressure ice",
+   "desc": "ACES fitted transform by Stephen Hill, published in Baking Lab (MIT).",
+   "kind": "standalone",
+   "parts": [
+    "terrain/lib/30_pressure_ice.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uEye",
+    "uReference",
+    "uResolution",
+    "uSlide",
+    "uView"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/terrain/30_pressure_ice.jpg"
+  },
+  {
+   "id": "textiles/01_stockinette_knit_loops",
+   "collection": "textiles",
+   "title": "stockinette knit loops",
+   "desc": "Live stockinette | courses of heathered wool held open by a birch needle. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/01_stockinette_knit_loops.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/01_stockinette_knit_loops.jpg"
+  },
+  {
+   "id": "textiles/02_cable_knit_crossings",
+   "collection": "textiles",
+   "title": "cable knit crossings",
+   "desc": "Aran cable | two two-wale stockinette panels cross above a purl ground. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/02_cable_knit_crossings.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/02_cable_knit_crossings.jpg"
+  },
+  {
+   "id": "textiles/03_crochet_chain",
+   "collection": "textiles",
+   "title": "crochet chain",
+   "desc": "Foundation chain | a continuous mercerized cotton strand and the live loop on its hook. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/03_crochet_chain.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/03_crochet_chain.jpg"
+  },
+  {
+   "id": "textiles/04_bobbin_lace_junctions",
+   "collection": "textiles",
+   "title": "bobbin lace junctions",
+   "desc": "Torchon bobbin lace | paired twists feeding four-end cloth stitches on a pricked pillow. WebGL2: draw a fullscreen triangle. Set uResolution to the viewport in pixels.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/04_bobbin_lace_junctions.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/04_bobbin_lace_junctions.jpg"
+  },
+  {
+   "id": "textiles/05_terry_cloth_loop_pile",
+   "collection": "textiles",
+   "title": "terry cloth loop pile",
+   "desc": "Woven terry towelling | raised cotton loops above a woven ground. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/05_terry_cloth_loop_pile.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/05_terry_cloth_loop_pile.jpg"
+  },
+  {
+   "id": "textiles/06_satin_stitch_embroidery_following_a_contour",
+   "collection": "textiles",
+   "title": "satin stitch embroidery following a contour",
+   "desc": "Turned satin stitch | silk leaves worked on flax. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/06_satin_stitch_embroidery_following_a_contour.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/06_satin_stitch_embroidery_following_a_contour.jpg"
+  },
+  {
+   "id": "textiles/07_zipper_teeth_and_slider",
+   "collection": "textiles",
+   "title": "zipper teeth and slider",
+   "desc": "Brass zip on indigo twill | crimped teeth, slider flanges, bridge and pierced pull. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/07_zipper_teeth_and_slider.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/07_zipper_teeth_and_slider.jpg"
+  },
+  {
+   "id": "textiles/08_two_thread_lockstitch_seam",
+   "collection": "textiles",
+   "title": "two thread lockstitch seam",
+   "desc": "Balanced 301 lockstitch | oblique section through two cloth plies. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/08_two_thread_lockstitch_seam.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/08_two_thread_lockstitch_seam.jpg"
+  },
+  {
+   "id": "textiles/09_quilted_batting_between_stitches",
+   "collection": "textiles",
+   "title": "quilted batting between stitches",
+   "desc": "Wholecloth quilt | a cut edge exposes the cotton batting under the stitched channels. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/09_quilted_batting_between_stitches.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/09_quilted_batting_between_stitches.jpg"
+  },
+  {
+   "id": "textiles/10_woven_selvedge",
+   "collection": "textiles",
+   "title": "woven selvedge",
+   "desc": "Shuttle-woven selvedge | doubled-back ecru picks enclose a vermilion tracer. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/10_woven_selvedge.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/10_woven_selvedge.jpg"
+  },
+  {
+   "id": "textiles/11_unraveling_knit_with_a_dropped_stitch",
+   "collection": "textiles",
+   "title": "unraveling knit with a dropped stitch",
+   "desc": "Dropped stockinette stitch | a single course snakes through adjacent loops. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/11_unraveling_knit_with_a_dropped_stitch.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/11_unraveling_knit_with_a_dropped_stitch.jpg"
+  },
+  {
+   "id": "textiles/12_velvet",
+   "collection": "textiles",
+   "title": "velvet",
+   "desc": "Cut velvet | light grazes a folded and brushed garnet pile. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/12_velvet.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/12_velvet.jpg"
+  },
+  {
+   "id": "textiles/13_corduroy",
+   "collection": "textiles",
+   "title": "corduroy",
+   "desc": "Wide-wale corduroy | cut filling tufts on a worn trouser-pocket edge. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/13_corduroy.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/13_corduroy.jpg"
+  },
+  {
+   "id": "textiles/14_chainmail",
+   "collection": "textiles",
+   "title": "chainmail",
+   "desc": "Four-in-one mail | riveted and solid iron links on a suede backing. WebGL2: draw a fullscreen triangle with uResolution set to the framebuffer size.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/14_chainmail.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/14_chainmail.jpg"
+  },
+  {
+   "id": "textiles/15_sequins",
+   "collection": "textiles",
+   "title": "sequins",
+   "desc": "Fish-scale sequin embroidery on folded garnet silk, with pierced cups and anchoring thread. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "textiles/lib/15_sequins.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/textiles/15_sequins.jpg"
+  },
+  {
+   "id": "volumes/01_backlit_cumulus",
+   "collection": "volumes",
+   "title": "backlit cumulus",
+   "desc": "Backlit Cumulus",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/01_backlit_cumulus.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/01_backlit_cumulus.jpg"
+  },
+  {
+   "id": "volumes/02_self_shadowed_plume",
+   "collection": "volumes",
+   "title": "self shadowed plume",
+   "desc": "Self Shadowed Plume",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/02_self_shadowed_plume.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/02_self_shadowed_plume.jpg"
+  },
+  {
+   "id": "volumes/03_moving_oculus",
+   "collection": "volumes",
+   "title": "moving oculus",
+   "desc": "Moving Oculus",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/03_moving_oculus.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/03_moving_oculus.jpg"
+  },
+  {
+   "id": "volumes/04_valley_inversion",
+   "collection": "volumes",
+   "title": "valley inversion",
+   "desc": "Valley Inversion",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/04_valley_inversion.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/04_valley_inversion.jpg"
+  },
+  {
+   "id": "volumes/05_vortex_ring",
+   "collection": "volumes",
+   "title": "vortex ring",
+   "desc": "Vortex Ring",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/05_vortex_ring.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/05_vortex_ring.jpg"
+  },
+  {
+   "id": "volumes/06_slatted_window",
+   "collection": "volumes",
+   "title": "slatted window",
+   "desc": "Slatted Window",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/06_slatted_window.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/06_slatted_window.jpg"
+  },
+  {
+   "id": "volumes/07_sweeping_searchlight",
+   "collection": "volumes",
+   "title": "sweeping searchlight",
+   "desc": "Sweeping Searchlight",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/07_sweeping_searchlight.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/07_sweeping_searchlight.jpg"
+  },
+  {
+   "id": "volumes/08_dust_devil",
+   "collection": "volumes",
+   "title": "dust devil",
+   "desc": "Dust Devil",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/08_dust_devil.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/08_dust_devil.jpg"
+  },
+  {
+   "id": "volumes/09_underwater_shimmer",
+   "collection": "volumes",
+   "title": "underwater shimmer",
+   "desc": "Underwater Shimmer",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/09_underwater_shimmer.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/09_underwater_shimmer.jpg"
+  },
+  {
+   "id": "volumes/10_eclipse_shadow",
+   "collection": "volumes",
+   "title": "eclipse shadow",
+   "desc": "Eclipse Shadow",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/10_eclipse_shadow.glsl",
+    "volumes/examples/render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/10_eclipse_shadow.jpg"
+  },
+  {
+   "id": "volumes/11_crossed_aerosol_beams",
+   "collection": "volumes",
+   "title": "crossed aerosol beams",
+   "desc": "Two independently attenuated cones cross in a dilute aerosol.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/11_crossed_aerosol_beams.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/11_crossed_aerosol_beams.jpg"
+  },
+  {
+   "id": "volumes/12_chromatic_extinction_cells",
+   "collection": "volumes",
+   "title": "chromatic extinction cells",
+   "desc": "Two absorbing columns overlap in projection. The crossing multiplies their RGB transmissions.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/12_chromatic_extinction_cells.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/12_chromatic_extinction_cells.jpg"
+  },
+  {
+   "id": "volumes/13_auroral_curtain",
+   "collection": "volumes",
+   "title": "auroral curtain",
+   "desc": "A folded emissive sheet with oxygen-green lower folds and a red upper fringe.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/13_auroral_curtain.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/13_auroral_curtain.jpg"
+  },
+  {
+   "id": "volumes/14_soot_flame",
+   "collection": "volumes",
+   "title": "soot flame",
+   "desc": "Hot emitting filaments and a cooler, absorbing soot cap share the same ray.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/14_soot_flame.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/14_soot_flame.jpg"
+  },
+  {
+   "id": "volumes/15_twilight_limb",
+   "collection": "volumes",
+   "title": "twilight limb",
+   "desc": "A curved atmospheric shell with wavelength-dependent extinction, in-scatter and planetary shadow.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/15_twilight_limb.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/15_twilight_limb.jpg"
+  },
+  {
+   "id": "volumes/16_laser_sheet_billows",
+   "collection": "volumes",
+   "title": "laser sheet billows",
+   "desc": "A thin green light sheet scans a rolled density interface.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/16_laser_sheet_billows.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/16_laser_sheet_billows.jpg"
+  },
+  {
+   "id": "volumes/17_embedded_lantern",
+   "collection": "volumes",
+   "title": "embedded lantern",
+   "desc": "A finite warm source shines through the near and far walls of a heterogeneous hollow shell.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/17_embedded_lantern.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/17_embedded_lantern.jpg"
+  },
+  {
+   "id": "volumes/18_mist_against_backdrop",
+   "collection": "volumes",
+   "title": "mist against backdrop",
+   "desc": "A cool backlight and warm side light reveal the two layers of a low mist bank.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/18_mist_against_backdrop.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/18_mist_against_backdrop.jpg"
+  },
+  {
+   "id": "volumes/19_shock_cells",
+   "collection": "volumes",
+   "title": "shock cells",
+   "desc": "A damped train of alternating compression cells modulates the emission in a model jet.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/19_shock_cells.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/19_shock_cells.jpg"
+  },
+  {
+   "id": "volumes/20_second_scatter_cloud",
+   "collection": "volumes",
+   "title": "second scatter cloud",
+   "desc": "A bounded second scattering event carries light into the shaded side of a two-lobed cloud.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/lib/20_second_scatter_cloud.glsl",
+    "volumes/examples/components.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/20_second_scatter_cloud.jpg"
+  },
+  {
+   "id": "volumes/21_dust_sheet_echo",
+   "collection": "volumes",
+   "title": "dust sheet echo",
+   "desc": "Dust sheet echo",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/21_dust_sheet_echo.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/21_dust_sheet_echo.jpg"
+  },
+  {
+   "id": "volumes/22_two_deck_lidar",
+   "collection": "volumes",
+   "title": "two deck lidar",
+   "desc": "Two deck lidar",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/22_two_deck_lidar.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/22_two_deck_lidar.jpg"
+  },
+  {
+   "id": "volumes/23_range_gated_fog",
+   "collection": "volumes",
+   "title": "range gated fog",
+   "desc": "Range gated fog",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/23_range_gated_fog.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/23_range_gated_fog.jpg"
+  },
+  {
+   "id": "volumes/24_pulsating_dust_cavity",
+   "collection": "volumes",
+   "title": "pulsating dust cavity",
+   "desc": "Pulsating dust cavity",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/24_pulsating_dust_cavity.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/24_pulsating_dust_cavity.jpg"
+  },
+  {
+   "id": "volumes/25_fluorescent_dye",
+   "collection": "volumes",
+   "title": "fluorescent dye",
+   "desc": "Fluorescent dye Distance inside the ellipsoid behind the sample along the incoming pump.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/25_fluorescent_dye.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/25_fluorescent_dye.jpg"
+  },
+  {
+   "id": "volumes/26_bioluminescent_wake",
+   "collection": "volumes",
+   "title": "bioluminescent wake",
+   "desc": "Bioluminescent wake",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/26_bioluminescent_wake.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/26_bioluminescent_wake.jpg"
+  },
+  {
+   "id": "volumes/27_diver_colour_chart",
+   "collection": "volumes",
+   "title": "diver colour chart",
+   "desc": "Diver colour chart",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/27_diver_colour_chart.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/27_diver_colour_chart.jpg"
+  },
+  {
+   "id": "volumes/28_off_axis_strobe",
+   "collection": "volumes",
+   "title": "off axis strobe",
+   "desc": "Off axis strobe",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/28_off_axis_strobe.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/28_off_axis_strobe.jpg"
+  },
+  {
+   "id": "volumes/29_cirrus_ice_halo",
+   "collection": "volumes",
+   "title": "cirrus ice halo",
+   "desc": "Cirrus ice halo",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/29_cirrus_ice_halo.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/29_cirrus_ice_halo.jpg"
+  },
+  {
+   "id": "volumes/30_plate_crystal_sundogs",
+   "collection": "volumes",
+   "title": "plate crystal sundogs",
+   "desc": "Plate crystal sundogs",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/30_plate_crystal_sundogs.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/30_plate_crystal_sundogs.jpg"
+  },
+  {
+   "id": "volumes/31_ice_plate_light_pillar",
+   "collection": "volumes",
+   "title": "ice plate light pillar",
+   "desc": "Ice plate light pillar",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/31_ice_plate_light_pillar.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/31_ice_plate_light_pillar.jpg"
+  },
+  {
+   "id": "volumes/32_lunar_corona",
+   "collection": "volumes",
+   "title": "lunar corona",
+   "desc": "Lunar corona J1 power series near the origin and its oscillatory asymptote farther out.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/32_lunar_corona.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/32_lunar_corona.jpg"
+  },
+  {
+   "id": "volumes/33_aircraft_glory",
+   "collection": "volumes",
+   "title": "aircraft glory",
+   "desc": "Unpolarized water-sphere phase density per steradian. See the volume notes.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/33_aircraft_glory.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/33_aircraft_glory.jpg"
+  },
+  {
+   "id": "volumes/34_fogbow_to_rainbow",
+   "collection": "volumes",
+   "title": "fogbow to rainbow",
+   "desc": "Two drop populations. Interpolate scattering density by optical fraction.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/34_fogbow_to_rainbow.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/34_fogbow_to_rainbow.jpg"
+  },
+  {
+   "id": "volumes/35_polarized_skylight",
+   "collection": "volumes",
+   "title": "polarized skylight",
+   "desc": "Polarized skylight",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/35_polarized_skylight.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/35_polarized_skylight.jpg"
+  },
+  {
+   "id": "volumes/36_milk_pencil_beam",
+   "collection": "volumes",
+   "title": "milk pencil beam",
+   "desc": "Milk pencil beam Surface radiant exitance from the dipole diffusion approximation. Coefficients are illustrative reduced scattering and absorption in inverse scene units.",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/36_milk_pencil_beam.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/36_milk_pencil_beam.jpg"
+  },
+  {
+   "id": "volumes/37_marble_relief",
+   "collection": "volumes",
+   "title": "marble relief",
+   "desc": "Marble relief",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/37_marble_relief.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/37_marble_relief.jpg"
+  },
+  {
+   "id": "volumes/38_nebula_pair",
+   "collection": "volumes",
+   "title": "nebula pair",
+   "desc": "Nebula pair",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/38_nebula_pair.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/38_nebula_pair.jpg"
+  },
+  {
+   "id": "volumes/39_zodiacal_dust_disk",
+   "collection": "volumes",
+   "title": "zodiacal dust disk",
+   "desc": "Zodiacal dust disk",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/39_zodiacal_dust_disk.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/39_zodiacal_dust_disk.jpg"
+  },
+  {
+   "id": "volumes/40_night_limb_airglow",
+   "collection": "volumes",
+   "title": "night limb airglow",
+   "desc": "Night limb airglow",
+   "kind": "assembled",
+   "parts": [
+    "volumes/lib/00_common.glsl",
+    "volumes/examples/experiment_common.glsl",
+    "volumes/lib/40_night_limb_airglow.glsl",
+    "volumes/examples/experiment_render.glsl"
+   ],
+   "header": true,
+   "uniforms": [],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {
+    "uTime": 1.4
+   },
+   "preview": "previews/volumes/40_night_limb_airglow.jpg"
+  },
+  {
+   "id": "wear/01_directional_scuff_scratches",
+   "collection": "wear",
+   "title": "directional scuff scratches",
+   "desc": "Scoured satin steel, with raised plough lips and late cross-cuts on a pressed tray. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/01_directional_scuff_scratches.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/01_directional_scuff_scratches.jpg"
+  },
+  {
+   "id": "wear/02_contact_wear_on_handled_high_spots",
+   "collection": "wear",
+   "title": "contact wear on handled high spots",
+   "desc": "Polished crown and worn ribs on a patinated brass drawer pull, mounted on oak. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/02_contact_wear_on_handled_high_spots.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/02_contact_wear_on_handled_high_spots.jpg"
+  },
+  {
+   "id": "wear/03_fretting_marks_around_a_joint",
+   "collection": "wear",
+   "title": "fretting marks around a joint",
+   "desc": "Displaced washer exposes oxidized fretting crescents on a machined joint face. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/03_fretting_marks_around_a_joint.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/03_fretting_marks_around_a_joint.jpg"
+  },
+  {
+   "id": "wear/04_pitting_corrosion",
+   "collection": "wear",
+   "title": "pitting corrosion",
+   "desc": "Macro section of pitted steel beside a chipped sea-green enamel coating. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/04_pitting_corrosion.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/04_pitting_corrosion.jpg"
+  },
+  {
+   "id": "wear/05_copper_verdigris_runoff",
+   "collection": "wear",
+   "title": "copper verdigris runoff",
+   "desc": "Copper scupper with a rolled lip and a layered verdigris wash down its splash plate. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/05_copper_verdigris_runoff.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/05_copper_verdigris_runoff.jpg"
+  },
+  {
+   "id": "wear/06_salt_efflorescence_on_masonry",
+   "collection": "wear",
+   "title": "salt efflorescence on masonry",
+   "desc": "Wicking salt on fired brick, with recessed lime joints and granular crystal colonies. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/06_salt_efflorescence_on_masonry.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/06_salt_efflorescence_on_masonry.jpg"
+  },
+  {
+   "id": "wear/07_hard_water_rings",
+   "collection": "wear",
+   "title": "hard water rings",
+   "desc": "Hard tap-water residues on midnight-blue glaze, from a pinned rim to inner crystal rafts. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/07_hard_water_rings.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/07_hard_water_rings.jpg"
+  },
+  {
+   "id": "wear/08_greasy_fingerprint_ridges",
+   "collection": "wear",
+   "title": "greasy fingerprint ridges",
+   "desc": "Sebaceous loop print on smoked glass, with broken ridge endings, pores and pressure drag. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/08_greasy_fingerprint_ridges.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/08_greasy_fingerprint_ridges.jpg"
+  },
+  {
+   "id": "wear/09_rain_cleaned_tracks_through_dust",
+   "collection": "wear",
+   "title": "rain cleaned tracks through dust",
+   "desc": "Rain on a dusty window, with merged drainage paths, dragged silt and refracting drops. WebGL2 fullscreen pass. Set uResolution to drawing-buffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/09_rain_cleaned_tracks_through_dust.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/09_rain_cleaned_tracks_through_dust.jpg"
+  },
+  {
+   "id": "wear/10_soot_spreading_above_a_vent",
+   "collection": "wear",
+   "title": "soot spreading above a vent",
+   "desc": "Cast-iron furnace register. Particulates plate onto a painted masonry wall. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/10_soot_spreading_above_a_vent.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/10_soot_spreading_above_a_vent.jpg"
+  },
+  {
+   "id": "wear/11_lint_trapped_along_a_seam",
+   "collection": "wear",
+   "title": "lint trapped along a seam",
+   "desc": "Macro view of staple fibres caught in a folded, topstitched denim seam. uResolution in framebuffer pixels.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/11_lint_trapped_along_a_seam.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution"
+   ],
+   "animated": false,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/11_lint_trapped_along_a_seam.jpg"
+  },
+  {
+   "id": "wear/12_rust_spread",
+   "collection": "wear",
+   "title": "rust spread",
+   "desc": "Water has lifted the enamel around the barrel and fasteners of a steel hinge. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/12_rust_spread.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/12_rust_spread.jpg"
+  },
+  {
+   "id": "wear/13_lichen_growth",
+   "collection": "wear",
+   "title": "lichen growth",
+   "desc": "Map lichen on fractured rock. Yellow-green areoles grow over a black prothallus. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/13_lichen_growth.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/13_lichen_growth.jpg"
+  },
+  {
+   "id": "wear/14_melting",
+   "collection": "wear",
+   "title": "melting",
+   "desc": "A thawing piece of ice on veined slate, with trapped air and a shallow melt pool. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/14_melting.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/14_melting.jpg"
+  },
+  {
+   "id": "wear/15_charring_front",
+   "collection": "wear",
+   "title": "charring front",
+   "desc": "A split billet on a hearth: fissured charcoal, a narrow pyrolysis zone and exposed oak. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/15_charring_front.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/15_charring_front.jpg"
+  },
+  {
+   "id": "wear/16_water_staining",
+   "collection": "wear",
+   "title": "water staining",
+   "desc": "An old supply-pipe penetration leaks into lime plaster; retreating water leaves ochre rims. uResolution in framebuffer pixels. Optional uTime in seconds; zero shows an intermediate stage.",
+   "kind": "standalone",
+   "parts": [
+    "wear/lib/16_water_staining.glsl"
+   ],
+   "header": false,
+   "uniforms": [
+    "uResolution",
+    "uTime"
+   ],
+   "animated": true,
+   "hasOpen": false,
+   "defaults": {},
+   "preview": "previews/wear/16_water_staining.jpg"
+  }
+ ]
+}

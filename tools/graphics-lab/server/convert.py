@@ -1,5 +1,5 @@
 """File converter: pictures, camera RAW, HEIC, PDF, SVG, video, GIF and sound, in and out."""
-import base64, io, json, math, os, re, shutil, subprocess, sys, zipfile
+import base64, io, json, math, os, re, shutil, subprocess, sys, threading, zipfile
 from pathlib import Path
 
 from PIL import Image, ImageCms, ImageOps
@@ -16,6 +16,7 @@ MIME = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "avif": "
 # Only real media containers may be opened, so a playlist file can never point ffmpeg at something else.
 SAFE = ["-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,matroska,avi,gif,mpegts,mpeg,mpegvideo,h264,hevc,flv,asf,ogg,mp3,wav,flac,aac,aiff,caf,amr,ac3,w64,dv,mxf,image2,png_pipe,jpeg_pipe"]
 X_FRAMES, PAGES, FRAMES = 350, 200, 900
+PDFIUM = threading.RLock()   # PDFium may only be used by one thread at a time
 
 
 class Fail(Exception):
@@ -40,6 +41,9 @@ def probe(path):
     if not v and not a:
         return None
     secs = float(d["format"].get("duration") or (v or a).get("duration") or 0)
+    if not secs:   # browser recordings store no length, so read it from the last moment
+        t = sh([FFPROBE, "-v", "error", *SAFE, "-select_streams", "v:0" if v else "a:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", path], 120)
+        secs = max([float(x) for x in re.findall(r"^[\d.]+", t, re.M)] or [0])
     n, m = (int(x) for x in ((v or {}).get("avg_frame_rate") or "0/1").split("/"))
     return {"video": v, "audio": a, "seconds": secs, "fps": n / m if m and n else 25, "hdr": (v or {}).get("color_transfer") in ("arib-std-b67", "smpte2084")}
 
@@ -81,22 +85,32 @@ def pictures(path, ext, dpi=200, page=0, first=False):
     if head.lstrip()[:5] == b"%PDF-" or ext == "pdf":
         import pypdfium2 as pdfium
         try:
-            doc = pdfium.PdfDocument(str(path))
+            with PDFIUM:
+                doc = pdfium.PdfDocument(str(path))
+                n = len(doc)
         except pdfium.PdfiumError:
             raise Fail("That PDF will not open. It may be locked with a password.")
-        n = len(doc)
         if n > PAGES:
             raise Fail(f"That PDF has {n} pages. The limit is {PAGES} at a time.")
         todo = [page - 1] if 0 < page <= n else [0] if first else range(n)
-        for i in todo:
-            w, h = doc[i].get_size()
-            k = min(dpi / 72, 9000 / max(w, h))
-            yield (f"-{i + 1:03d}" if n > 1 else ""), doc[i].render(scale=k).to_pil()
+        try:
+            for i in todo:
+                with PDFIUM:
+                    sheet = doc[i]
+                    im = sheet.render(scale=min(dpi / 72, 9000 / max(sheet.get_size()))).to_pil().copy()
+                    sheet.close()
+                yield (f"-{i + 1:03d}" if n > 1 else ""), im
+        finally:
+            with PDFIUM:
+                doc.close()
         return
     if ext == "svg" or b"<svg" in head:
         import resvg_py
-        t = path.read_text(errors="replace")
-        yield "", Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=t, width=2400))))
+        t = re.sub(r"""\s(?:xlink:)?href\s*=\s*(["'])(?!data:|#).*?\1""", "", path.read_text(errors="replace"), flags=re.S)   # never open other files
+        box = re.search(r"viewBox\s*=\s*[\"']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)", t)
+        w, h = (float(x) for x in box.groups()) if box else [float((re.search(rf"<svg[^>]*?\s{k}\s*=\s*[\"']([\d.]+)", t) or [0, 0])[1]) for k in ("width", "height")]
+        wide = min(2400, int(math.sqrt(3e7 * w / h))) if w and h else 1200
+        yield "", Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=t, width=max(1, wide)))))
         return
     if ext in RAW:
         yield "", open_raw(path)
@@ -152,9 +166,13 @@ def write(im, out, dest, o):
     extra = {k: im.info[k] for k in ("icc_profile",) if im.info.get(k)}
     if o["keep"] and im.info.get("exif"):
         extra["exif"] = im.info["exif"]
+    if out in ("bmp", "ico"):
+        im = srgb(im)
+    im = im.copy()
+    im.info = {}   # some writers copy place and camera details across by themselves
     q = o["quality"]
     if out in ("jpg", "heic", "avif", "webp"):
-        im = flat(im, o["ground"]) if out == "jpg" else (im if im.mode in ("RGB", "RGBA") else im.convert("RGB"))
+        im = flat(im, o["ground"]) if out == "jpg" else (im if im.mode in ("RGB", "RGBA") else im.convert("RGBA" if "A" in im.getbands() else "RGB"))
     if out == "jpg":
         im.save(dest, "JPEG", quality=q, subsampling=0 if q >= 90 else 2, optimize=True, **extra)
     elif out == "png":
@@ -168,9 +186,9 @@ def write(im, out, dest, o):
     elif out == "tiff":
         im.save(dest, "TIFF", compression="tiff_lzw", dpi=(300, 300), **extra)
     elif out == "bmp":
-        flat(srgb(im), o["ground"]).save(dest, "BMP")
+        flat(im, o["ground"]).save(dest, "BMP")
     elif out == "ico":
-        s = srgb(im).convert("RGBA")
+        s = im.convert("RGBA")
         side = max(s.size)
         sq = Image.new("RGBA", (side, side))
         sq.paste(s, ((side - s.width) // 2, (side - s.height) // 2))
@@ -180,6 +198,11 @@ def write(im, out, dest, o):
 
 
 def pdf(items, dest, o, tmp):
+    with PDFIUM:
+        join_pdf(items, dest, o, tmp)
+
+
+def join_pdf(items, dest, o, tmp):
     """Join pictures and PDFs into one PDF. Pages that are already PDF are copied whole, never redrawn."""
     import pypdfium2 as pdfium
     doc = pdfium.PdfDocument.new()
@@ -188,9 +211,9 @@ def pdf(items, dest, o, tmp):
             doc.import_pages(pdfium.PdfDocument(str(path)))
             continue
         for _, im in pictures(path, ext):
-            im = shrink(flat(srgb(im), o["ground"]), o["side"] or 6000)
+            im = shrink(flat(srgb(im), o["ground"]), o["side"] or 8000)
             if o["page"] == "picture":
-                im.save(tmp / f"p{n}.pdf", "PDF", resolution=200, quality=o["quality"])
+                im.save(tmp / f"p{n}.pdf", "PDF", resolution=o["dpi"], quality=o["quality"])
             else:
                 w, h = {"letter": (2550, 3300), "a4": (2480, 3508)}[o["page"]]
                 if im.width > im.height:
@@ -202,6 +225,7 @@ def pdf(items, dest, o, tmp):
                 sheet.save(tmp / f"p{n}.pdf", "PDF", resolution=300, quality=o["quality"])
             doc.import_pages(pdfium.PdfDocument(str(tmp / f"p{n}.pdf")))
     doc.save(str(dest))
+    doc.close()
 
 
 # ---------- video, GIF and sound
@@ -344,7 +368,7 @@ def moving(path, name, out, d, o, tmp):
             raise Fail("There is no picture at that time")
         im = Image.open(tmp / "still.png").convert("RGB")
         if kind == "pdf":
-            im.save(d / f"{name}.pdf", "PDF", resolution=200)
+            im.save(d / f"{name}.pdf", "PDF", resolution=o["dpi"])
         else:
             write(im, kind, d / f"{name}.{kind}", o)
         return "This is one still from the clip. Set the start time for another moment. " if out != "still" else ""

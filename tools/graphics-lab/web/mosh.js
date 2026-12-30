@@ -18,9 +18,9 @@ const plates={};
 async function plate(id,t){const p=NOISE.plates.find(x=>x.id===id)||NOISE.plates[0];if(!plates[p.id]){const i=new Image();i.src=`apps/moshlab/noise/${p.id}.jpg`;await i.decode();plates[p.id]=i}const k=Math.floor(t*p.n)%p.n,c=mk(NOISE.px,NOISE.px);c.getContext('2d').drawImage(plates[p.id],k%p.cols*NOISE.px,Math.floor(k/p.cols)*NOISE.px,NOISE.px,NOISE.px,0,0,NOISE.px,NOISE.px);return c}
 
 async function run(c,def,p,t){
-  boot();const w=c.width,h=c.height;gl.canvas.width=w;gl.canvas.height=h;
+  const w=c.width,h=c.height;
   // Pictures with see-through areas keep their shape: the glitch runs on the picture, then the outline is put back.
-  const pl=def.id==='plate'?await plate(p.plate,t):null;boot();
+  const pl=def.id==='plate'?await plate(p.plate,t):null;boot();gl.canvas.width=w;gl.canvas.height=h;
   const P=prog(def.frag,def.id),feed=/u_prev/.test(def.frag),out=mk(w,h),x=out.getContext('2d');
   const src=texture('src',c);let prev=texture('prev',c);if(pl)texture('plate',pl);
   const U=n=>gl.getUniformLocation(P,n),steps=feed?10:1;
@@ -36,7 +36,7 @@ async function run(c,def,p,t){
 // Effects drawn by MOSH LAB's own overlay artist (type, emoji, petals) stay in the full MOSH LAB.
 const own=EFFECTS.filter(e=>!e.ovDraw);
 const spec=q=>q.type==='select'?{k:q.k,label:q.label,opts:q.options,def:q.options[q.def]}:q.type==='color'?{k:q.k,label:q.label,color:1,def:q.def}:{k:q.k,label:q.label,min:q.min,max:q.max,step:q.step,def:q.def};
-export const MOSH=Object.fromEntries(own.map(e=>['m_'+e.id,{label:clean(e.name),by:'MOSH LAB',group:e.id==='dither'?'Dither':'Glitch',moves:/u_t/.test(e.frag),
+export const MOSH=Object.fromEntries(own.map(e=>['m_'+e.id,{label:clean(e.name),by:'MOSH LAB',group:e.id==='dither'?'Dither':'Glitch',moves:/\bu_t\b/.test(e.frag),
   params:[...(e.id==='plate'?[{k:'plate',label:'Noise plate',opts:NOISE.plates.map(p=>p.id),def:'shatter'}]:[]),...e.params.map(spec),{k:'seed',label:'Seed',min:1,max:99,step:1,def:7},{k:'t',label:'Moment',min:0,max:1,step:.01,def:.3}],
   run:(c,p,t)=>run(c,e,p,t??p.t)}]));
 const params=(id,o)=>{const d=own.find(e=>e.id===id),r={};for(const[k,v]of Object.entries(o||{})){const q=d.params.find(x=>x.k===k);if(q)r[k]=q.type==='select'?q.options[v]:v}return r};

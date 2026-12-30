@@ -1079,7 +1079,7 @@ export const DIRECTIONS_PACK10 = [
   const ax=-20,ay=430,bx=534,by=118;
   const c1x=150+er()*80,c1y=430-er()*160,c2x=330+er()*70,c2y=300-er()*180;
   const dpath=`M${ax} ${ay}C${k10F(c1x)} ${k10F(c1y)} ${k10F(c2x)} ${k10F(c2y)} ${bx} ${by}`;
-  const T=clamp(Math.round(Number(p.ticks)||240),0,400);
+  const T=clamp(Math.round(Number(p.ticks??240)),0,400);
   for(let i=0;i<T;i++){const x=er()*512,y=90+er()*400;
    out.push(`<line x1="${k10F(x)}" y1="${k10F(y)}" x2="${k10F(x+(er()-0.5)*4)}" y2="${k10F(y-3-er()*5)}" stroke="${B.hi}" stroke-width="1" opacity="${k10F(0.08+er()*0.16)}"/>`);}
   const wide=12+k10ratio(c)*54;
@@ -1122,7 +1122,7 @@ export const DIRECTIONS_PACK10 = [
    s.push(`<line x1="56" y1="26" x2="${k10F(56+Math.cos(ta)*tL)}" y2="${k10F(26+Math.sin(ta)*tL)}" stroke="${ink}" stroke-width="${k10F(22+(bs[14]%6))}" stroke-linecap="round"/>`);
    s.push(`<circle cx="${k10F(56+Math.cos(ta)*tL)}" cy="${k10F(26+Math.sin(ta)*tL)}" r="${k10F(12+(bs[14]%4))}"/>`);
    s.push('</g>');return s.join('');};
-  const cap=clamp(Math.round(Number(p.others)||18),0,26);
+  const cap=clamp(Math.round(Number(p.others??18)),0,26);
   const before=clamp(Math.round(((k10tok(c)-1)/Math.max(1,k10tot(c)-1))*cap),0,cap);
   const er=k10ev(c,'ghost');
   for(let i=0;i<before;i++){const gx=64+er()*384,gy=110+er()*300;
@@ -1259,7 +1259,7 @@ export const DIRECTIONS_PACK10 = [
   wipe.push(`<circle cx="${k10F(wx)}" cy="${k10F(wy)}" r="${k10F(22+(k10tok(c)%6)*4)}" fill="none" stroke="#000000" stroke-width="16"/>`);
   out.push(`<defs><mask id="${mid}"><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#ffffff"/>${wipe.join('')}</mask></defs>`);
   out.push(`<g mask="url(#${mid})"><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="${k10mix(sky,'#ffffff',0.72)}" opacity="0.62"><animate attributeName="opacity" values="0.62;0.78;0.62" dur="9s" repeatCount="indefinite"/></rect></g>`);
-  const DR=clamp(Math.round(Number(p.drips)||5),0,9);
+  const DR=clamp(Math.round(Number(p.drips??5)),0,9);
   for(let i=0;i<DR;i++){const x=gx+30+r()*(gw-60),y0=gy+70+r()*180,L=40+r()*130;
    out.push(`<path d="M${k10F(x)} ${k10F(y0)}L${k10F(x+(r()-0.5)*8)} ${k10F(Math.min(gy+gh-6,y0+L))}" stroke="${k10mix(sky,'#ffffff',0.5)}" stroke-width="${k10F(1.4+r()*2)}" opacity="0.7" fill="none"/>`);
    out.push(`<circle cx="${k10F(x)}" cy="${k10F(Math.min(gy+gh-6,y0+L))}" r="${k10F(1.6+r()*2)}" fill="${k10mix(sky,'#ffffff',0.6)}" opacity="0.8"/>`);}
@@ -1288,7 +1288,7 @@ export const DIRECTIONS_PACK10 = [
     s.push(`<rect x="${k10F(-w/2)}" y="${k10F(-52+i*17)}" width="${k10F(w)}" height="6" rx="3" fill="${P.bg}" opacity="0.5"/>`);}
     s.push(`<circle cx="0" cy="52" r="${k10F(6+(bs[7]%7))}" fill="${P.bg}" opacity="0.45"/>`);}
    s.push('</g>');return s.join('');};
-  const NF=clamp(Math.round(Number(p.faint)||5),0,8);
+  const NF=clamp(Math.round(Number(p.faint??5)),0,8);
   for(let i=NF;i>0;i--){const t=i/(NF+1);
    out.push(foot(410-t*300+(i%2?26:-26),100+t*230,0.72,B.hi,k10F(0.06+0.1*(1-t)),false));}
   out.push(foot(212,272,1.12,B.lo,0.92,p.tread!==false));
@@ -1445,7 +1445,7 @@ export const DIRECTIONS_PACK10 = [
   out.push(txt(dx,dy+34,String(num),{f:B.lo,s:20,an:'middle',w:700}));
   out.push(`<rect x="${bx+bw-58}" y="${by+bh/2-34}" width="46" height="68" rx="4" fill="${k10mix(P.bg,B.hi,0.34)}"/>`);
   out.push(`<circle cx="${bx+bw-35}" cy="${by+bh/2}" r="9" fill="${P.bg}" opacity="0.6"/>`);
-  const DN=clamp(Math.round(Number(p.dents)||5),0,12);
+  const DN=clamp(Math.round(Number(p.dents??5)),0,12);
   for(let i=0;i<DN;i++)out.push(`<ellipse cx="${k10F(bx+20+r()*(bw-40))}" cy="${k10F(by+20+r()*(bh-40))}" rx="${k10F(4+r()*11)}" ry="${k10F(3+r()*7)}" fill="${P.bg}" opacity="${k10F(0.06+r()*0.12)}"/>`);
   out.push(txt(30,424,'STOPPED ON '+num+'  ·  NO '+pad3(k10tok(c)),{f:B.hi,s:10,ls:2.4,op:0.55}));
   out.push(k10foot(c,B.hi,B.lo,462));
@@ -1552,7 +1552,7 @@ export const DIRECTIONS_PACK10 = [
   out.push(`<rect x="24" y="30" width="464" height="400" fill="${board}"/>`);
   out.push(`<rect x="24" y="30" width="464" height="400" fill="none" stroke="${B.hi}" stroke-width="2" opacity="0.3"/>`);
   const er=k10ev(c,'pins');
-  const NO=clamp(Math.round(Number(p.others)||34),6,60);
+  const NO=clamp(Math.round(Number(p.others??34)),6,60);
   const shown=clamp(Math.round(k10ratio(c)*NO),2,NO);
   const cols=Math.ceil(Math.sqrt(NO)),rows=Math.ceil(NO/cols);
   const pts=[];

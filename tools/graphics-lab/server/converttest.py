@@ -120,4 +120,28 @@ bad += r.status_code != 200
 r = c.post("/api/convert", data={"to": "mp4"}, files={"file": ("x.m3u8", (T / "x.m3u8").read_bytes())})
 print("playlist refused", r.status_code)
 bad += r.status_code != 400
+
+# found by the code audit: each of these was wrong once
+go(["clear.png"], "webp", lambda r: Image.open(io.BytesIO(r.content)).convert("RGBA").getpixel((9, 9))[3] == 0)
+Image.new("LA", (64, 64), (120, 0)).save(T / "grey.png")
+for to in ("webp", "avif", "heic"):
+    go(["grey.png"], to, lambda r: Image.open(io.BytesIO(r.content)).convert("RGBA").getpixel((9, 9))[3] < 9)
+ex = Image.Exif()
+ex[272] = "SECRETCAM"
+ex.get_ifd(34853).update({1: "N", 2: (40.0, 42.0, 0.0), 3: "W", 4: (74.0, 0.0, 0.0)})
+art.save(T / "place.jpg", exif=ex)
+for to in ("heic", "jpg", "png", "webp", "avif", "tiff"):
+    go(["place.jpg"], to, lambda r: b"SECRETCAM" not in r.content and not Image.open(io.BytesIO(r.content)).getexif().get_ifd(34853))
+go(["place.jpg"], "jpg", lambda r: b"SECRETCAM" in r.content, keep="true")
+subprocess.run(ff + ["testsrc2=s=320x180:r=20:d=3", "-c:v", "libvpx", "-f", "webm", "-live", "1", "pipe:1"], check=True, stdout=(T / "rec.webm").open("wb"))
+go(["rec.webm"], "gif", media(lambda i: i["seconds"] > 2.5))
+(T / "leak.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><image href="{T}/a.png" width="100" height="100"/></svg>')
+go(["leak.svg"], "png", lambda r: Image.open(io.BytesIO(r.content)).convert("RGBA").getextrema()[3][1] == 0)
+(T / "tall.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 9000"><rect width="10" height="9000"/></svg>')
+go(["tall.svg"], "png", lambda r: Image.open(io.BytesIO(r.content)).height < 200000)
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(4) as ex4:
+    n = list(ex4.map(lambda _: len(list(convert.pictures(T / "three.pdf", "pdf"))), range(12)))
+print("PDFs side by side", n)
+bad += n != [3] * 12
 sys.exit(bool(bad))
