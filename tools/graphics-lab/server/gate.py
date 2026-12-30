@@ -16,6 +16,7 @@ SERVICE = os.environ.get("K_SERVICE", "")
 COOKIE, DAYS = "__Host-lab", 30
 EACH, ALL, WINDOW, HOUR = 8, 200, 900, 3600   # wrong guesses: 8 in 15 minutes from one address, 200 an hour from everyone
 active = None
+lets_in = lambda path: False   # set by members.py: addresses that do their own checking
 
 _uri = lambda kind, path: f"data:{kind};base64," + base64.b64encode((WEB / path).read_bytes()).decode()
 
@@ -110,6 +111,8 @@ class Gate:
         if host.startswith("www."):
             q = request.scope["query_string"].decode("latin-1")
             return RedirectResponse(f"https://{host[4:]}{quote(path)}" + (f"?{q}" if q else ""), 308, HEAD)
+        if lets_in(path):
+            return None
         if path == "/sign-out":
             r = HTMLResponse(page("You are signed out."), 200, HEAD)
             r.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="lax")

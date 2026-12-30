@@ -373,13 +373,8 @@ def pack(png):
     return b.getvalue(), im.width, im.height
 
 
-@guard
-async def gemini(request):
-    if not PROJECT:
-        raise Bad("Gemini is not set up in this copy of the lab")
-    d = await request.json()
-    if not isinstance(d, dict):
-        raise Bad("That could not be read")
+async def generate(d):
+    """Make the pictures inside the daily limit. Returns [(webp, width, height)], what it cost, and fills d with the day's total."""
     body, each = request_for(d)
     n = 1 if d.get("task") in ("change", "layers") else max(1, min(4, int(d.get("count") or 1)))
     held = each * n
@@ -390,19 +385,30 @@ async def gemini(request):
         good = [g for g in got if not isinstance(g, BaseException)]
         real = sum(g[1] for g in good)
     finally:
-        total = await spend(real - held)
+        d["total"] = await spend(real - held)
     if not good:
         raise got[0]
-    out = []
-    for pics, usd in good:
-        for p in pics:
-            data, w, h = await asyncio.to_thread(pack, p)
-            i = uuid.uuid4().hex
-            await asyncio.to_thread(save, i + ".webp", data, "image/webp", {"words": str(d.get("label") or d.get("prompt") or "Split into layers")[:200], "task": d.get("task", "make"), "clear": "1" if d.get("clear") else ""})
-            out.append({"id": i, "w": w, "h": h})
+    d["missed"] = len(got) - len(good)
+    out = [await asyncio.to_thread(pack, p) for pics, _ in good for p in pics]
     if not out:
         raise Bad("Gemini did not send a picture back. It may have refused the words. Try saying it another way.")
-    return JSONResponse({"items": out, "cost": round(real, 4), "today": round(total, 4), "limit": DAY, "missed": len(got) - len(good)})
+    return out, real
+
+
+@guard
+async def gemini(request):
+    if not PROJECT:
+        raise Bad("Gemini is not set up in this copy of the lab")
+    d = await request.json()
+    if not isinstance(d, dict):
+        raise Bad("That could not be read")
+    got, real = await generate(d)
+    out = []
+    for data, w, h in got:
+        i = uuid.uuid4().hex
+        await asyncio.to_thread(save, i + ".webp", data, "image/webp", {"words": str(d.get("label") or d.get("prompt") or "Split into layers")[:200], "task": d.get("task", "make"), "clear": "1" if d.get("clear") else ""})
+        out.append({"id": i, "w": w, "h": h})
+    return JSONResponse({"items": out, "cost": round(real, 4), "today": round(d["total"], 4), "limit": DAY, "missed": d["missed"]})
 
 
 @guard

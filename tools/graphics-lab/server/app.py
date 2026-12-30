@@ -22,6 +22,7 @@ from starlette.staticfiles import StaticFiles
 import agent
 import find
 import gate
+import members
 import memes
 import convert as conv
 try:
@@ -513,5 +514,6 @@ app = Starlette(middleware=[Middleware(Guard), Middleware(GZipMiddleware, minimu
     Route("/api/halftone", halftone, methods=P), Route("/api/lines", lines, methods=P), Route("/api/cutout", cutout, methods=P),
     Route("/api/map", citymap, methods=P), Route("/api/lettering", lettering, methods=P), 
     Route("/api/icon/{style}/{name}", icon), Route("/api/boards", boards, methods=["GET", "POST"]),
-    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, Route("/art.json", art_list), Mount("/", Files(directory=WEB, html=True))])
+    Route("/api/boards/{id}", board), Route("/api/part/{job}/{n:int}", part, methods=P), Route("/api/convert", converter, methods=P), *agent.routes, *find.routes, *memes.routes, *members.routes, Route("/art.json", art_list), Mount("/", Files(directory=WEB, html=True))])
+gate.lets_in = members.lets_in   # the sign-up pages and the command line tool, only when LAB_JOIN is set
 app = gate.guard(app)   # outermost, so nothing gets past the password when there is one

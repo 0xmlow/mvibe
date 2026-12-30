@@ -22,6 +22,7 @@ ENV NUMBA_CACHE_DIR=/home/lab/numba NUMBA_CPU_NAME=generic NUMBA_CPU_FEATURES=
 RUN python -c "from rembg import new_session; new_session('u2net'); new_session('isnet-general-use')"
 COPY --chown=lab server /app/server
 COPY --chown=lab web /app/web
+COPY --chown=lab cli /app/cli
 WORKDIR /app/server
-RUN python smoke.py && python converttest.py && python findtest.py && python memetest.py && python gatetest.py && python agenttest.py
+RUN python smoke.py && python converttest.py && python findtest.py && python memetest.py && python gatetest.py && python membertest.py && python agenttest.py
 CMD exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}

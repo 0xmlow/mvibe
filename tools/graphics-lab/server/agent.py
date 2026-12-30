@@ -3,7 +3,7 @@
 The studio draws in a browser, so one hidden browser is kept open here and handed one job at a time.
 Nothing here opens an address it is given, sends a post or a payment, or stores a key.
 """
-import asyncio, base64, itertools, json, os, secrets, shutil, tempfile, time
+import asyncio, atexit, base64, itertools, json, os, secrets, shutil, signal, tempfile, time
 from pathlib import Path
 
 import websockets
@@ -32,7 +32,8 @@ class Browser:
         await self.close()
         if not CHROME:
             raise RuntimeError("Chrome was not found on this computer, so the lab cannot draw without a window")
-        self.dir = tempfile.mkdtemp(prefix="lab-agent-")
+        await asyncio.to_thread(tidy)
+        self.dir = tempfile.mkdtemp(prefix=f"lab-agent-{os.getpid()}-")
         flags = ["--headless=new", "--remote-debugging-port=0", f"--user-data-dir={self.dir}", "--no-first-run", "--no-default-browser-check", "--mute-audio", "--hide-scrollbars",
                  "--disable-extensions", "--disable-background-networking", "--disk-cache-size=1", "--window-size=1200,900"]
         if CLOUD or os.environ.get("CHROME_NO_SANDBOX"):   # the container is the sandbox, and has no graphics card
@@ -121,7 +122,48 @@ class Browser:
             shutil.rmtree(d, ignore_errors=True)
 
 
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def tidy():
+    """A lab that was stopped suddenly leaves its hidden browser running and about 140 MB behind. Close and clear those, never one whose lab is still up."""
+    for d in Path(tempfile.gettempdir()).glob("lab-agent-*-*"):
+        owner = d.name.split("-")[2]
+        if not owner.isdigit() or int(owner) == os.getpid() or alive(int(owner)):
+            continue
+        try:   # Chrome keeps its own number in this link
+            pid = int(os.readlink(d / "SingletonLock").rpartition("-")[2])
+            os.kill(pid, signal.SIGTERM)
+            for _ in range(30):
+                if not alive(pid):
+                    break
+                time.sleep(.1)
+        except (OSError, ValueError):
+            pass
+        shutil.rmtree(d, ignore_errors=True)
+
+
 browser = Browser()
+
+
+@atexit.register
+def shut():
+    """The same when the lab stops normally, before anything is left behind."""
+    if browser.proc and browser.proc.returncode is None:
+        try:
+            os.kill(browser.proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+    if browser.dir:
+        time.sleep(.3)
+        shutil.rmtree(browser.dir, ignore_errors=True)
 kept = {}   # finished files waiting to be collected: name: (time, type, filename, bytes)
 
 

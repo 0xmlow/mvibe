@@ -13,6 +13,7 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - Find free art: one search over The Met, Cleveland Museum of Art, Wikimedia Commons, Wellcome Collection and Openverse. Only pictures whose own record says CC0 (or public domain, if you ask) are shown, the record is checked again when you add one, and the credit stays with the board
 - Make with Gemini: describe the missing piece and get it with a clear background, change a layer in words, or split a picture into layers. The price is on the button, there is a daily limit, and everything made is kept. Off until you turn it on
 - Meme maker: 2,039 popular memes and GIFs to search, each with its own places for the words, six styles, caption ideas, and 44 blank formats of our own. The pictures are loaded when you pick one and belong to their owners, so keep those to jokes
+- A command line tool with sign-ups, invite codes and bonuses for bringing friends: see `cli/README.md`. Off until you turn it on
 - 1,841 emojis in 3D, flat, one colour and moving, GIF search over the old web and Wikimedia Commons
 - 380 word stickers in 32 shapes, plus 240 teams in their colours (drawn here, no official badges). Save a sticker pack for WhatsApp and Telegram, or a sheet to print and cut
 - 287 one-click looks and 186 effects: long shadows, 3D blocks, neon edges, dithers, print inks, glitches, paint, mosaics, printed surfaces, and a Viral shelf (pocket camera, movie still, liquid chrome, torn poster, scanner drag, photocopy zine)
