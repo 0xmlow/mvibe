@@ -235,7 +235,7 @@ async def citymap(request):
 _fonts = {}
 
 
-def shape_svg(text, name, size, tracking, fill, leading):
+def shape_svg(text, name, size, tracking, fill, leading, align="Left"):
     f = FONTS.get(name)
     if not f:
         raise Bad("I do not have that font")
@@ -248,7 +248,7 @@ def shape_svg(text, name, size, tracking, fill, leading):
     if "COLR" in tt and tt["COLR"].version == 0:
         colr, pal = tt["COLR"].ColorLayers, tt["CPAL"].palettes[0]
     k, asc, desc = size / upm, tt["hhea"].ascent, tt["hhea"].descent
-    lead, paths, width = (asc - desc) * k * (leading or 1), [], 0
+    lead, rows, width = (asc - desc) * k * (leading or 1), [], 0
     if not leading and "Skyline" not in name and text == text.upper():
         # Capitals have no tails, so stacked lines can sit close: one capital plus a fifth
         box = BoundsPen(glyphs)
@@ -260,7 +260,7 @@ def shape_svg(text, name, size, tracking, fill, leading):
         buf.add_str(line)
         buf.guess_segment_properties()
         hb.shape(font, buf, {"kern": True, "calt": True, "liga": True})
-        x, base = 0, asc * k + row * lead
+        x, base, paths = 0, asc * k + row * lead, []
         for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
             g = order[info.codepoint]
             for layer in colr.get(g) or [None]:
@@ -273,9 +273,12 @@ def shape_svg(text, name, size, tracking, fill, leading):
                 if pen.getCommands():
                     paths.append(f'<path fill="{c}" d="{pen.getCommands()}"/>')
             x += pos.x_advance * k + tracking
+        rows.append((x - tracking, paths))
         width = max(width, x - tracking)
+    share = {"Centre": 0.5, "Right": 1}.get(align, 0)
+    place = lambda w, p: "".join(p) if not share or w >= width else f'<g transform="translate({(width - w) * share:.1f} 0)">' + "".join(p) + "</g>"
     pad, h = size * 0.2, (asc - desc) * k + lead * text.count("\n")
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width + 2 * pad:.0f}" height="{h:.0f}" viewBox="{-pad:.1f} 0 {width + 2 * pad:.1f} {h:.1f}">' + "".join(paths) + "</svg>"
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width + 2 * pad:.0f}" height="{h:.0f}" viewBox="{-pad:.1f} 0 {width + 2 * pad:.1f} {h:.1f}">' + "".join(place(w, p) for w, p in rows) + "</svg>"
 
 
 @quick
@@ -285,7 +288,7 @@ async def lettering(request):
     if not text.strip():
         raise Bad("Type something first")
     fill = form.get("fill") if re.fullmatch(r"#[0-9a-fA-F]{6}", form.get("fill") or "") else "#0d0d0d"
-    return svg(shape_svg(text, form.get("font"), num(form, "size", 300, 20, 1200), num(form, "tracking", 0, -200, 400, float), fill, None if form.get("leading") == "auto" else num(form, "leading", 1, 0.5, 3, float)))
+    return svg(shape_svg(text, form.get("font"), num(form, "size", 300, 20, 1200), num(form, "tracking", 0, -200, 400, float), fill, None if form.get("leading") == "auto" else num(form, "leading", 1, 0.5, 3, float), form.get("align")))
 
 
 # ---- free pictures and icons, fetched only from these hosts

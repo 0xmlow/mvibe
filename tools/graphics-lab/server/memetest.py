@@ -24,6 +24,12 @@ find.http = httpx.AsyncClient(transport=httpx.MockTransport(reply))
 L = memes.data("memes.json")
 assert len(L) > 2000 and len({m["id"] for m in L}) == len(L)
 assert all(re.fullmatch(r"[a-z0-9-]+", m["id"]) and re.fullmatch(r"[im]:(2/)?[\w%().~+-]+\.\w+", m["u"]) for m in L), [m for m in L if not re.fullmatch(r"[a-z0-9-]+", m["id"]) or not re.fullmatch(r"[im]:(2/)?[\w%().~+-]+\.\w+", m["u"])][:4]
+W = [m["name"] for m in L if re.search(r"smut|osabama|klan", m["id"] + m["name"], re.I)]
+assert not W and len({m["u"] for m in L}) == len(L), "no rude or repeated pictures"
+for m in L:
+    for x, y, w, h, ink, a in m.get("b", []):
+        assert 0 <= x < 1 and 0 <= y < 1 and .1 < w <= 1 and .03 < h <= 1 and x + w < 1.01 and y + h < 1.01 and ink in ("white", "black"), (m["id"], x, y, w, h)
+assert L[0]["id"] == "drake-hotline-bling" and all(b[0] > .5 for b in L[0]["b"])
 with TestClient(Starlette(routes=memes.routes)) as c:
     m = next(x for x in L if not x["u"].endswith(".mp4"))
     r = c.get(f"/api/meme/{m['id']}?small=1"); assert r.status_code == 200 and Image.open(io.BytesIO(r.content)).width <= 280
