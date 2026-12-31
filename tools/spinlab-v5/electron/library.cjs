@@ -7,10 +7,19 @@
 // thumbnail in the Gallery, and writes public/library/manifest.json. The WRAPPED pieces
 // are listed from their IPFS pins (no bytes copied). Credits and licences travel with
 // every entry so the app can show them.
+//
+// Scans arrive with any axis up. library-up.json says how to tip each one ("x3 y2": three
+// quarter turns about x, two about y), judged by eye from all six sides.
+//
+// To go faster, run shards side by side, then join them:
+//   --shard 0/3 & --shard 1/3 & --shard 2/3 ; then --merge
 const path = require("node:path");
 const fs = require("node:fs");
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, nativeImage } = require("electron");
+const { packGLB } = require("./pack-glb.cjs");
+const UP = require("./library-up.json");
 app.commandLine.appendSwitch("enable-unsafe-swiftshader");
+require("./batch.cjs").ownStorage(app);
 
 const args = process.argv.slice(process.argv.findIndex((a) => a.endsWith("library.cjs")) + 1);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -21,6 +30,8 @@ const TRIS = Number(flag("tris", "28000"));
 const ONLY = flag("only", "").split(",").filter(Boolean);
 const GATEWAY = flag("gateway", "https://gateway.pinata.cloud/ipfs/");
 const OUT = path.join(ROOT, "public", "library");
+const [SHARD, SHARDS] = flag("shard", "0/1").split("/").map(Number);
+const MERGE = args.includes("--merge");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (m) => { console.log(`[library] ${m}`); if (process.env.SPINLAB_TRACE) try { fs.appendFileSync(process.env.SPINLAB_TRACE, m + "\n"); } catch {} };
 
@@ -45,7 +56,8 @@ function museumEntries() {
     const glb = fs.readdirSync(dir).find((f) => f.endsWith(".glb"));
     if (glb) entries.push({ key: c.key, label: c.label, source: c.source, credit: c.credit, license: c.license, page: c.page, file: path.join(dir, glb) });
   }
-  return entries;
+  // The Smithsonian list names some specimens many times over; each scan is one entry.
+  return [...new Map(entries.map((e) => [e.key, e])).values()];
 }
 
 function wrappedEntries() {
@@ -63,12 +75,23 @@ function wrappedEntries() {
   return out;
 }
 
+function writeManifest(museum, previous = { museum: [] }) {
+  const merged = ONLY.length ? [...previous.museum.filter((m) => !museum.some((n) => n.key === m.key)), ...museum] : museum;
+  merged.sort((a, b) => a.label.localeCompare(b.label));
+  const wrapped = wrappedEntries().sort((a, b) => a.label.localeCompare(b.label));
+  const manifest = { builtAt: new Date().toISOString(), tris: TRIS, museum: merged, wrapped };
+  fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest));
+  const total = merged.reduce((a, m) => a + (m.bytes || 0), 0);
+  log(`manifest: ${merged.length} museum (${(total / 1e6).toFixed(1)} MB), ${wrapped.length} wrapped`);
+}
+
 async function run() {
   fs.mkdirSync(OUT, { recursive: true });
   let previous = { museum: [], wrapped: [] }; try { previous = JSON.parse(fs.readFileSync(path.join(OUT, "manifest.json"), "utf8")); } catch { /* none yet */ }
+  if (MERGE) return writeManifest(fs.readdirSync(OUT).filter((f) => /^part-\d+\.json$/.test(f)).flatMap((f) => { const at = path.join(OUT, f), part = JSON.parse(fs.readFileSync(at, "utf8")); fs.unlinkSync(at); return part; }));
   const win = new BrowserWindow({ width: 900, height: 900, show: false, webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false } });
   await win.loadFile(path.join(ROOT, "desktop-dist", "index.html"));
-  const js = (code) => win.webContents.executeJavaScript(code, true);
+  const js = (code) => { if (process.env.DEBUG) console.log(code.slice(0, 70)); return win.webContents.executeJavaScript(`(async () => (${code}))()`, true); };
   for (let i = 0; i < 80 && !(await js("!!(window.__spinlab && window.__spinlab.ready)")); i++) await wait(250);
   await js("window.__spinlab.stopLoop()");
   await js("window.__spinlab.setStageSize(360, 360)");
@@ -81,7 +104,7 @@ async function run() {
   for (let k = 0; k < 60 && (await js("window.__spinlab.texturesPending()")) > 0; k++) await wait(100);
 
   const museum = [];
-  const entries = museumEntries().filter((e) => !ONLY.length || ONLY.includes(e.key));
+  const entries = museumEntries().filter((e) => !ONLY.length || ONLY.includes(e.key)).filter((_, i) => i % SHARDS === SHARD);
   log(`${entries.length} museum scans · target ${TRIS} tris · ${OUT}`);
   for (const [i, e] of entries.entries()) {
     const t0 = Date.now();
@@ -89,26 +112,23 @@ async function run() {
       const bytes = fs.readFileSync(e.file);
       await js(`(async () => { const raw = atob(${JSON.stringify(bytes.toString("base64"))}); const b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i); await window.__spinlab.loadGLB(b.buffer, ${JSON.stringify(path.basename(e.file))}); })()`);
       await wait(200);
-      const dec = await js(`window.__spinlab.decimate(${TRIS})`);
-      await js("window.__spinlab.autoFrame(1, 0.22, 'orbit')");
+      for (const step of (UP[e.key] || "").split(" ").filter(Boolean)) { await js(`void window.__spinlab.tip("${step[0]}", ${Number(step[1])})`); await wait(40); }
+      const dec = await js(`window.__spinlab.decimate(${TRIS}, true)`);
+      await js("window.__spinlab.autoFrame(0.86, 0.16, 'orbit')");
       await js("window.__spinlab.setStartAngle(0.55)");
       const glb = await js("window.__spinlab.exportGLB()");
-      const still = await js("window.__spinlab.still(0.1, 200)");
-      fs.writeFileSync(path.join(OUT, `${e.key}.glb`), Buffer.from(glb.base64, "base64"));
-      fs.writeFileSync(path.join(OUT, `${e.key}.jpg`), Buffer.from(still.png, "base64"));
-      museum.push({ key: e.key, label: e.label, source: e.source, credit: e.credit, license: e.license, page: e.page, url: `./library/${e.key}.glb`, thumb: `./library/${e.key}.jpg`, bytes: glb.bytes, tris: dec ? dec.after : undefined, kind: "museum" });
-      log(`${i + 1}/${entries.length} ${e.key} · ${(bytes.length / 1e6).toFixed(1)} MB → ${(glb.bytes / 1e6).toFixed(2)} MB · ${dec ? `${Math.round(dec.before / 1000)}k → ${Math.round(dec.after / 1000)}k tris` : ""} · ${Date.now() - t0} ms`);
+      const still = await js("window.__spinlab.still(0, 240)");
+      const packed = await packGLB(Buffer.from(glb.base64, "base64"));
+      fs.writeFileSync(path.join(OUT, `${e.key}.glb`), packed);
+      fs.writeFileSync(path.join(OUT, `${e.key}.jpg`), nativeImage.createFromBuffer(Buffer.from(still.png, "base64")).toJPEG(84));
+      museum.push({ key: e.key, label: e.label.replace(/_/g, " ").replace("Coloumn", "Column"), source: e.source, credit: e.credit, license: e.license, page: e.page, url: `./library/${e.key}.glb`, thumb: `./library/${e.key}.jpg`, bytes: packed.length, tris: dec ? dec.after : undefined, kind: "museum" });
+      log(`${i + 1}/${entries.length} ${e.key} · ${(bytes.length / 1e6).toFixed(1)} MB → ${(packed.length / 1e6).toFixed(2)} MB · ${dec ? `${Math.round(dec.before / 1000)}k → ${Math.round(dec.after / 1000)}k tris` : ""} · ${Date.now() - t0} ms`);
     } catch (error) {
       log(`${i + 1}/${entries.length} ${e.key} FAILED · ${String(error && error.message || error).slice(0, 120)}`);
     }
   }
-  const merged = ONLY.length ? [...previous.museum.filter((m) => !museum.some((n) => n.key === m.key)), ...museum] : museum;
-  merged.sort((a, b) => a.label.localeCompare(b.label));
-  const wrapped = wrappedEntries().sort((a, b) => a.label.localeCompare(b.label));
-  const manifest = { builtAt: new Date().toISOString(), tris: TRIS, museum: merged, wrapped };
-  fs.writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest));
-  const total = merged.reduce((a, m) => a + (m.bytes || 0), 0);
-  log(`manifest: ${merged.length} museum (${(total / 1e6).toFixed(1)} MB), ${wrapped.length} wrapped`);
+  if (SHARDS > 1) fs.writeFileSync(path.join(OUT, `part-${SHARD}.json`), JSON.stringify(museum));
+  else writeManifest(museum, previous);
   win.destroy();
 }
 

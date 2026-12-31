@@ -22,9 +22,13 @@ import worldTone from "./world-tone.json";
 // Metered by electron/meter.cjs --calibrate: a per-world exposure correction that puts
 // each world on its target luminance. Missing worlds fall back to 1.
 const calibration = worldTone as Record<string, { luma?: number; exposure?: number }>;
+import { readProject, type PieceSource } from "./project";
+import { clipTimeAt, encodeVideo, gifDelays, outputSize, toBase64 } from "./media";
+import { countTriangles, disposeTree, isMesh, materialsOf, pieceBounds, type Bounds } from "./pieces";
+import { ActionButton, DropTarget, Group, Section, Segmented, Slider } from "./ui";
 import { fileToDataUrl, loadLocalProject, saveLocalProject, type Lens, type Look, type SavedProject } from "./persistence";
 import { cameraDollyFactor, cameraHeightFactor, frameDistance, STUDIO_MOVES } from "./token-traits.mjs";
-import { svgToGroup, textToGroup, groupToGLB, decimateGroup, FORGE_DEFAULTS, FORGE_MATERIALS, TYPE_DEFAULTS, type ForgeOptions, type TypeOptions } from "./forge";
+import { svgToGroup, textToGroup, groupToGLB, decimateGroup, simplifierReady, FORGE_DEFAULTS, FORGE_MATERIALS, TYPE_DEFAULTS, type ForgeOptions, type TypeOptions } from "./forge";
 import { artTexture, wrapGroup, WRAP_DEFAULTS, type WrapOptions } from "./wrap";
 import { FX, fxById, fxDefaults, fxRandom, MoshPass, STAGE_NAMES, type FxInstance } from "./mosh";
 
@@ -37,7 +41,17 @@ export type CameraMove = "orbit" | "overhead" | "hero" | "low" | "crane" | "turn
 export type ClipOptions = {
   frames: number; fps: number; turns: number; bobCycles: number;
   maxSize: number; colors: number; onProgress?: (fraction: number) => void;
+  /** Render at this size instead of the stage's, so a clip never depends on the window. */
+  render?: [number, number]; signal?: AbortSignal;
 };
+export type VideoClipOptions = { width: number; height: number; fps: number; seconds: number; onProgress?: (fraction: number) => void; signal?: AbortSignal };
+/** One bob and one breath of the camera, in seconds of the preview's clock. */
+const BOB_SPAN = (Math.PI * 2) / 0.7;
+/** Reflection probes kept warm. Each holds about 6 MB on the GPU. */
+const PROBE_LIMIT = 8;
+/** Above this a piece still loads, with a one-click way to thin it. */
+const HEAVY_TRIANGLES = 600_000;
+const MAX_FILE_BYTES = 300 * 1024 * 1024;
 export type { Lens, Look };
 
 const OVERHEAD = /^(roof|roof-beam|roof-tier|rib|coffers|ring-beam|pergola|neon-roof|cornice|rose|skylight|chandelier|oculus)$/;
@@ -125,69 +139,6 @@ function pillIcon(kind: string) {
   return "✦";
 }
 
-type Bounds = { center: THREE.Vector3; size: THREE.Vector3; min: THREE.Vector3; trimmed: boolean };
-
-/**
- * The extents of a piece without its outliers. A spacecraft with 60 m booms framed as
- * a speck in V3 and V4 because the bounding box is the booms. Sample the triangles,
- * weighted by area, and take the 97th percentile of the radial distance and the 2nd to
- * 98th of the height,
- * then only trust the trimmed fit if it is clearly smaller than the box: 97% of the
- * surface area is inside it, so what is left out is booms, antennae and wires.
- */
-function pieceBounds(root: THREE.Object3D): Bounds | null {
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  if (box.isEmpty()) return null;
-  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
-  // Weight by triangle area, not vertex count: a long thin boom is tessellated with
-  // hundreds of vertices and almost no surface, and a vertex percentile is all boom.
-  const radial: Array<[number, number]> = [], heights: Array<[number, number]> = [];
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), ab = new THREE.Vector3(), ac = new THREE.Vector3();
-  let totalArea = 0;
-  root.traverse((node) => {
-    if (!(node instanceof THREE.Mesh) || !node.geometry?.attributes?.position) return;
-    const geometry = node.geometry as THREE.BufferGeometry;
-    const pos = geometry.attributes.position as THREE.BufferAttribute;
-    const index = geometry.index;
-    const triCount = index ? index.count / 3 : pos.count / 3;
-    const stride = Math.max(1, Math.floor(triCount / 8000));
-    for (let t = 0; t < triCount; t += stride) {
-      const i0 = index ? index.getX(t * 3) : t * 3, i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1, i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
-      a.fromBufferAttribute(pos, i0).applyMatrix4(node.matrixWorld);
-      b.fromBufferAttribute(pos, i1).applyMatrix4(node.matrixWorld);
-      c.fromBufferAttribute(pos, i2).applyMatrix4(node.matrixWorld);
-      const area = ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() * 0.5 * stride;
-      if (!(area > 0)) continue;
-      const cx = (a.x + b.x + c.x) / 3, cy = (a.y + b.y + c.y) / 3, cz = (a.z + b.z + c.z) / 3;
-      radial.push([Math.hypot(cx - center.x, cz - center.z), area]);
-      heights.push([cy, area]);
-      totalArea += area;
-    }
-  });
-  if (radial.length < 100 || totalArea <= 0) return { center, size, min: box.min.clone(), trimmed: false };
-  radial.sort((p, q) => p[0] - q[0]); heights.sort((p, q) => p[0] - q[0]);
-  const q = (arr: Array<[number, number]>, t: number) => { let acc = 0; for (const [v, w] of arr) { acc += w; if (acc >= totalArea * t) return v; } return arr[arr.length - 1][0]; };
-  const r97 = q(radial, 0.97), y2 = q(heights, 0.02), y98 = q(heights, 0.98);
-  const boxRadial = Math.hypot(size.x / 2, size.z / 2);
-  // A piece is boom-heavy when 97% of its surface sits inside less than half of its box,
-  // radially or vertically. Only then is the fit trimmed. A tail, a stand or a base plate
-  // is small but not that small, so ordinary pieces keep their whole box and nothing is
-  // ever cropped off the plinth.
-  const radialRatio = r97 / boxRadial, heightRatio = (y98 - y2) / size.y;
-  if (radialRatio > 0.5 && heightRatio > 0.5) return { center, size, min: box.min.clone(), trimmed: false };
-  const k = Math.max(0.3, Math.min(radialRatio, heightRatio));
-  const radius = (radialRatio <= 0.5 ? Math.max(r97, boxRadial * k) : boxRadial) * 1.08;
-  const lo = heightRatio <= 0.5 ? y2 : box.min.y, hi = heightRatio <= 0.5 ? y98 : box.max.y;
-  return {
-    center: new THREE.Vector3(center.x, (lo + hi) / 2, center.z),
-    // The footprint is a disc of this radius; the framing takes hypot(halfX, halfZ), so
-    // hand it a square whose diagonal is the radius, not a square of side 2r.
-    size: new THREE.Vector3(radius * Math.SQRT2, Math.max(hi - lo, size.y * 0.3), radius * Math.SQRT2),
-    min: box.min.clone(), trimmed: true,
-  };
-}
-
 export function Studio() {
   const mountRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -197,8 +148,21 @@ export function Studio() {
   const svgRef = useRef<HTMLInputElement>(null);
   const artFileRef = useRef<HTMLInputElement>(null);
   const hydratedRef = useRef(false);
-  const stepFrameRef = useRef<((delta: number, elapsed: number, advance: boolean) => void) | null>(null);
-  const resizeRef = useRef<((scale?: number) => void) | null>(null);
+  const stepFrameRef = useRef<((delta: number, elapsed: number, advance: boolean, clipTime?: number) => void) | null>(null);
+  const resizeRef = useRef<((size?: [number, number]) => void) | null>(null);
+  const timeRef = useRef(0);
+  const reframeRef = useRef<(() => void) | null>(null);
+  // While an export runs it owns the canvas: the preview loop, resizes and shortcuts wait.
+  const busyRef = useRef(false);
+  const dirtyRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+  const loadTurnRef = useRef(0);
+  const boundsRef = useRef<Bounds | null>(null);
+  const zoomRef = useRef(1);
+  const scrubRef = useRef<HTMLInputElement>(null);
+  const scrubTimeRef = useRef<HTMLElement>(null);
+  const pieceSourceRef = useRef<PieceSource | null>(null);
+  const clipsRef = useRef(new WeakMap<THREE.Object3D, THREE.AnimationClip[]>());
   const photoEggsRef = useRef<PhotoEgg[]>([]);
   const eggModeRef = useRef<EggMode>("both");
   const engine = useRef<{
@@ -208,7 +172,6 @@ export function Studio() {
     asset: THREE.Group;
     world: THREE.Group;
     mixer?: THREE.AnimationMixer;
-    clock: THREE.Clock;
     raf: number;
     raycaster: THREE.Raycaster;
     occluded: Set<THREE.Object3D>;
@@ -242,7 +205,7 @@ export function Studio() {
   const grainRef = useRef(1); // 0 off, 1 fine, 2 film
   const spinRef = useRef(false);
   const floatRef = useRef(true);
-  const orbitRef = useRef({ angle: 0, radius: 5.8, dragging: false, x: 0, view: 0.55 });
+  const orbitRef = useRef({ angle: 0.55, radius: 5.8, dragging: false, x: 0, view: 0.55 });
   const frameRef = useRef({ target: new THREE.Vector3(0, -0.05, 0), elevation: 0.22, distance: 6 });
   const [sceneName, setSceneName] = useState<SceneName>("Chrome");
   const [playing, setPlaying] = useState(true);
@@ -259,6 +222,13 @@ export function Studio() {
   const [progress, setProgress] = useState(0);
   const [draggingFile, setDraggingFile] = useState(false);
   const [notice, setNotice] = useState("Ready to spin");
+  const [fatal, setFatal] = useState("");
+  const [saved, setSaved] = useState<"idle" | "saved" | "failed">("idle");
+  const [loading, setLoading] = useState(false);
+  const [heavy, setHeavy] = useState(0);
+  const [videoSize, setVideoSize] = useState(1080);
+  const [videoFps, setVideoFps] = useState(30);
+  const [pieceStamp, setPieceStamp] = useState(0);
   const [photoEggs, setPhotoEggs] = useState<PhotoEgg[]>([]);
   const [eggMode, setEggMode] = useState<EggMode>("both");
   const [brand, setBrand] = useState(true);
@@ -304,59 +274,6 @@ export function Studio() {
     return !q || name.toLowerCase().includes(q) || m.kicker.toLowerCase().includes(q) || m.lead.toLowerCase().includes(q);
   }), [worldNames, voice, search]);
 
-  const addDemoAsset = useCallback((root: THREE.Group) => {
-    root.clear();
-    const glass = new THREE.MeshPhysicalMaterial({
-      color: 0xb9c9ff,
-      metalness: 0.24,
-      roughness: 0.08,
-      transmission: 0.25,
-      thickness: 1.4,
-      clearcoat: 1,
-      emissive: 0x171e42,
-      emissiveIntensity: 0.15,
-    });
-    const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(1.65, 1), glass);
-    gem.rotation.z = 0.22;
-    gem.castShadow = true;
-    gem.receiveShadow = true;
-    root.add(gem);
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.05, 0.045, 12, 100),
-      new THREE.MeshStandardMaterial({ color: 0xd7ff55, emissive: 0xa8ff00, emissiveIntensity: 0.9 })
-    );
-    ring.rotation.x = Math.PI / 2.3;
-    root.add(ring);
-  }, []);
-
-  const loadExample = useCallback((kind: "Crystal" | "Ring" | "Relic" | "Bloom") => {
-    const root = engine.current?.asset;
-    if (!root) return;
-    root.clear();
-    const group = new THREE.Group();
-    const chrome = new THREE.MeshPhysicalMaterial({ color: 0xdce4ff, metalness: .75, roughness: .12, clearcoat: 1 });
-    const color = new THREE.MeshPhysicalMaterial({ color: 0x7fd4ff, metalness: .18, roughness: .18, transmission: .08, clearcoat: 1 });
-    if (kind === "Crystal") {
-      addDemoAsset(root);
-    } else if (kind === "Ring") {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.45, .34, 32, 120), chrome); ring.rotation.x = Math.PI / 2.35; group.add(ring);
-      const stone = new THREE.Mesh(new THREE.OctahedronGeometry(.72, 2), color); stone.position.y = 1.25; stone.rotation.z = .3; group.add(stone); root.add(group);
-    } else if (kind === "Relic") {
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(2.8, .45, 1.15, 8, 3, 5), chrome); sole.rotation.z = -.08; group.add(sole);
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(2.05, .9, 1, 8, 5, 5), color); upper.position.set(-.22, .58, 0); upper.rotation.z = -.2; group.add(upper);
-      for (let i = 0; i < 5; i++) { const lace = new THREE.Mesh(new THREE.TorusGeometry(.28 + i * .025, .025, 8, 24, Math.PI), chrome); lace.position.set(-.55 + i * .23, .92 - i * .04, .51); lace.rotation.x = Math.PI / 2; group.add(lace); }
-      root.add(group);
-    } else {
-      const center = new THREE.Mesh(new THREE.SphereGeometry(.52, 24, 18), color); group.add(center);
-      for (let i = 0; i < 10; i++) { const petal = new THREE.Mesh(new THREE.CapsuleGeometry(.28, .9, 8, 16), i % 2 ? chrome : color); const a = i / 10 * Math.PI * 2; petal.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0); petal.rotation.z = a - Math.PI / 2; group.add(petal); }
-      group.rotation.x = -.2; root.add(group);
-    }
-    root.traverse((node) => { if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; } });
-    setAssetName(`${kind} example`);
-    setAssetInfo("Built-in textured demo · ready to export");
-    setNotice(`${kind} example loaded`);
-  }, [addDemoAsset]);
-
   // Build a world and dress the shared rig for it: lights, reflection probe, fog,
   // exposure and bloom all come from the world's own Rig. Probes are baked once a world.
   const applyWorld = useCallback((name: SceneName) => {
@@ -372,7 +289,9 @@ export function Studio() {
       rim.position.set(...rig.rim.dir).normalize().multiplyScalar(14);
     } else rim.intensity = 0;
     let probe = current.probes.get(name);
-    if (!probe) { probe = bakeEnvironment(current.pmrem, rig); current.probes.set(name, probe); }
+    if (probe) current.probes.delete(name); else probe = bakeEnvironment(current.pmrem, rig);
+    current.probes.set(name, probe);
+    if (current.probes.size > PROBE_LIMIT) { const [oldest, target] = current.probes.entries().next().value!; target.dispose(); current.probes.delete(oldest); }
     current.scene.environment = probe.texture;
     current.scene.environmentIntensity = rig.envIntensity ?? 1;
     const boost = calibration[name]?.exposure ?? 1;
@@ -414,6 +333,7 @@ export function Studio() {
       overhead.push({ object: child, bottom: box.min.y, materials });
     }
     current.world.userData.overhead = overhead;
+    dirtyRef.current = true;
   }, []);
 
   useEffect(() => {
@@ -421,10 +341,14 @@ export function Studio() {
     const host = mountRef.current;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: "high-performance" }); }
+    catch { setFatal("Spinlab needs WebGL 2. Turn on hardware acceleration in your browser, then reload."); return; }
+    const onLost = (event: Event) => { event.preventDefault(); abortRef.current?.abort(); setFatal("The graphics card dropped the scene. Reload to bring it back; your settings are saved."); };
+    renderer.domElement.addEventListener("webglcontextlost", onLost);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = lookMeta[lookRef.current].tone;
     renderer.toneMappingExposure = 1;
@@ -490,34 +414,32 @@ export function Studio() {
     contact.scale.setScalar(4.2);
     contact.renderOrder = 1;
     scene.add(contact);
-    addDemoAsset(asset);
-    const clock = new THREE.Clock();
     const raycaster = new THREE.Raycaster();
     const occluded = new Set<THREE.Object3D>();
     const target = frameRef.current.target;
     const lineOfSight = new THREE.Vector3();
 
-    // `scale` renders larger than the stage for posters; 1 follows the stage.
-    const resize = (scale = 1) => {
+    // An export passes the exact pixels it wants; no argument follows the stage.
+    const resize = (size?: [number, number]) => {
       const { width, height } = host.getBoundingClientRect();
-      const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+      renderer.setPixelRatio(size ? 1 : Math.min(window.devicePixelRatio, 2));
+      const w = size ? size[0] : Math.max(1, Math.round(width)), h = size ? size[1] : Math.max(1, Math.round(height)), ratio = renderer.getPixelRatio();
       renderer.setSize(w, h, false);
-      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setPixelRatio(ratio);
       composer.setSize(w, h);
       bloom.resolution.set(w / 2, h / 2);
-      lens.uniforms.resolution.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
-      maskTarget.setSize(Math.max(1, Math.round(w * renderer.getPixelRatio() / 2)), Math.max(1, Math.round(h * renderer.getPixelRatio() / 2)));
-      engine.current?.fxPasses.forEach((pass) => pass.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()));
+      lens.uniforms.resolution.value.set(w * ratio, h * ratio);
+      maskTarget.setSize(Math.max(1, Math.round(w * ratio / 2)), Math.max(1, Math.round(h * ratio / 2)));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      gtao.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
+      dirtyRef.current = true;
     };
     resizeRef.current = resize;
-    const observer = new ResizeObserver(() => resize());
+    const observer = new ResizeObserver(() => { if (!busyRef.current) { resize(); reframeRef.current?.(); } });
     observer.observe(host);
     resize();
 
-    const stepFrame = (delta: number, elapsed: number, advance: boolean) => {
+    const stepFrame = (delta: number, elapsed: number, advance: boolean, clipTime?: number) => {
       // BUG FIX (V2): the orbit ran at a fixed 0.63 rad/s, so a full turn took 9.97s
       // and no 4s or 6s export ever closed its loop. Speed now follows the duration,
       // so one clip is exactly one turn and the last frame meets the first.
@@ -565,7 +487,8 @@ export function Studio() {
         blocker.visible = false;
         occluded.add(blocker);
       });
-      engine.current?.mixer?.update(delta);
+      const mixer = engine.current?.mixer;
+      if (mixer) { if (clipTime !== undefined) mixer.setTime(clipTime); else if (advance) mixer.update(delta); }
       renderer.info.reset();
       const passes = engine.current?.fxPasses ?? [];
       if (passes.length) {
@@ -584,12 +507,24 @@ export function Studio() {
       composer.render();
     };
     stepFrameRef.current = stepFrame;
-    const loop = () => {
-      stepFrame(clock.getDelta(), clock.elapsedTime, playingRef.current);
+    let last = performance.now(), drawn = 0;
+    const loop = (now: number) => {
       if (engine.current) engine.current.raf = requestAnimationFrame(loop);
+      const delta = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (busyRef.current) return;
+      const playing = playingRef.current;
+      // A paused stage holds still and rests the GPU. It redraws when something changes,
+      // and twice a second in case a texture has just arrived.
+      if (!playing && !dirtyRef.current && now - drawn < 500) return;
+      if (playing) timeRef.current += delta;
+      dirtyRef.current = false; drawn = now;
+      stepFrame(delta, timeRef.current, playing);
+      const phase = ((orbitRef.current.angle / (Math.PI * 2)) % 1 + 1) % 1;
+      if (scrubRef.current && !scrubRef.current.matches(":active")) scrubRef.current.value = String(phase);
+      if (scrubTimeRef.current) scrubTimeRef.current.textContent = `${(phase * durationRef.current).toFixed(1)} s`;
     };
     engine.current = {
-      renderer, scene, camera, asset, world, clock, raycaster, occluded, raf: requestAnimationFrame(loop),
+      renderer, scene, camera, asset, world, raycaster, occluded, raf: requestAnimationFrame(loop),
       composer, bloom, gtao, aoPass, bokeh, dofPass, lens, fxPasses: [], maskTarget, maskMaterial, rig: { hemi, key, rim }, pmrem, probes: new Map(), contact, exposure: 1,
     };
 
@@ -597,6 +532,8 @@ export function Studio() {
       if (engine.current) cancelAnimationFrame(engine.current.raf);
       observer.disconnect();
       disposeWorld(world);
+      disposeTree(asset);
+      renderer.domElement.removeEventListener("webglcontextlost", onLost);
       engine.current?.probes.forEach((probe) => probe.dispose());
       composer.dispose();
       engine.current?.fxPasses.forEach((pass) => pass.dispose());
@@ -607,9 +544,9 @@ export function Studio() {
       renderer.domElement.remove();
       engine.current = null;
     };
-  }, [addDemoAsset, applyWorld]);
+  }, [applyWorld]);
 
-  useEffect(() => { moveRef.current = move; }, [move]);
+  useEffect(() => { moveRef.current = move; if (!busyRef.current) reframeRef.current?.(); }, [move]);
   useEffect(() => { durationRef.current = duration; }, [duration]);
   useEffect(() => { spinRef.current = spin; floatRef.current = float; }, [spin, float]);
 
@@ -619,7 +556,6 @@ export function Studio() {
     const current = engine.current;
     if (!current) return;
     current.renderer.toneMapping = lookMeta[look].tone;
-    current.scene.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); });
     const bokehUniforms = current.bokeh.uniforms as Record<string, { value: number }>;
     bokehUniforms.aperture.value = lensMeta[lens].aperture;
     bokehUniforms.maxblur.value = lensMeta[lens].maxblur;
@@ -631,6 +567,7 @@ export function Studio() {
     // AgX rolls highlights off gently and reads flat next to ACES; give it back a little bite.
     current.lens.uniforms.contrast.value = look === "AgX" ? 1.1 : 1;
     current.lens.uniforms.saturation.value = look === "AgX" ? 1.12 : 1;
+    dirtyRef.current = true;
   }, [look, lens, ao, grain]);
 
   useEffect(() => {
@@ -643,6 +580,12 @@ export function Studio() {
   useEffect(() => {
     const current = engine.current;
     if (!current) return;
+    dirtyRef.current = true;
+    // A slider only moves uniforms. Compile shaders again only when the stack changes.
+    if (fx.length === current.fxPasses.length && fx.every((f, i) => current.fxPasses[i].def.id === f.id)) {
+      fx.forEach((f, i) => { current.fxPasses[i].setParams(f.params); current.fxPasses[i].target = f.target ?? "frame"; });
+      return;
+    }
     for (const pass of current.fxPasses) { current.composer.removePass(pass); pass.dispose(); }
     current.fxPasses = [];
     const at = current.composer.passes.indexOf(current.lens);
@@ -657,92 +600,103 @@ export function Studio() {
     });
   }, [fx]);
 
-  useEffect(() => {
-    loadLocalProject().then((project) => {
-      if (project?.version === 2 || project?.version === 3 || project?.version === 4) {
-        if (project.eggMode) { eggModeRef.current = project.eggMode; setEggMode(project.eggMode); }
-        setSceneName(project.sceneName);
-        setRatio(project.ratio);
-        setDuration(project.duration);
-        setFormat(project.format);
-        if (project.move && project.move in moveMeta) setMove(project.move as CameraMove);
-        if (project.look && project.look in lookMeta) setLook(project.look);
-        if (project.lens && project.lens in lensMeta) setLens(project.lens);
-        if (typeof project.ao === "boolean") setAo(project.ao);
-        if (typeof project.grain === "number") setGrain(project.grain);
-        if (typeof project.spin === "boolean") setSpin(project.spin);
-        if (typeof project.float === "boolean") setFloat(project.float);
-        if (project.fps) setFps(project.fps);
-        if (project.size) setSize(project.size);
-        photoEggsRef.current = project.photos ?? [];
-        setPhotoEggs(project.photos ?? []);
-        setNotice("Restored permanent local project");
-      }
-      hydratedRef.current = true;
-    }).catch(() => { hydratedRef.current = true; });
+  // One reader for the autosave and for project files, so both get the same checks.
+  const applyProject = useCallback((raw: unknown) => {
+    const p = readProject(raw, { scenes: Object.keys(sceneMeta), moves: Object.keys(moveMeta), looks: Object.keys(lookMeta), lenses: Object.keys(lensMeta), fx: FX.map((f) => f.id), materials: Object.keys(FORGE_MATERIALS), eggLimit: EGG_LIMIT });
+    if (!p) return null;
+    const set = <T,>(value: T | undefined, apply: (value: T) => void) => { if (value !== undefined) apply(value); };
+    setSceneName(p.sceneName as SceneName);
+    set(p.ratio, setRatio); set(p.duration, setDuration); set(p.format, setFormat); set(p.eggMode, setEggMode);
+    set(p.move as CameraMove | undefined, setMove); set(p.look as Look | undefined, setLook); set(p.lens as Lens | undefined, setLens);
+    set(p.ao, setAo); set(p.grain, setGrain); set(p.spin, setSpin); set(p.float, setFloat); set(p.brand, setBrand);
+    set(p.fps, setFps); set(p.size, setSize); set(p.videoSize, setVideoSize); set(p.videoFps, setVideoFps);
+    setPhotoEggs(p.photos);
+    setFx(p.fx.map((f) => ({ ...f, params: { ...fxDefaults(fxById(f.id)!), ...f.params } })));
+    const options = { ...FORGE_DEFAULTS, ...Object.fromEntries(Object.entries(p.forge ?? {}).filter(([, v]) => v !== undefined)) } as ForgeOptions;
+    setForge(options);
+    return { piece: p.piece, forge: options };
   }, []);
 
   const projectNow = useCallback((): SavedProject => ({
-    version: 4, savedAt: new Date().toISOString(), sceneName, ratio, duration, format, photos: photoEggsRef.current, eggMode: eggModeRef.current,
-    move, look, lens, ao, grain, spin, float, fps, size,
-  }), [sceneName, ratio, duration, format, move, look, lens, ao, grain, spin, float, fps, size]);
+    version: 5, savedAt: new Date().toISOString(), sceneName, ratio, duration, format, photos: photoEggs, eggMode,
+    move, look, lens, ao, grain, spin, float, brand, fps, size, videoSize, videoFps, fx, forge, piece: pieceSourceRef.current ?? undefined,
+  }), [sceneName, ratio, duration, format, photoEggs, eggMode, move, look, lens, ao, grain, spin, float, brand, fps, size, videoSize, videoFps, fx, forge]);
 
   useEffect(() => {
     photoEggsRef.current = photoEggs;
     eggModeRef.current = eggMode;
+    dirtyRef.current = true;
     if (engine.current) applyPhotoEggs(engine.current.world, photoEggs, eggMode);
+  }, [photoEggs, eggMode]);
+
+  // Autosave, once the hand has rested: a slider drag is one save, not sixty.
+  useEffect(() => {
     if (!hydratedRef.current) return;
-    saveLocalProject({ ...projectNow(), photos: photoEggs, eggMode }).then(() => setNotice("Auto-saved on this device")).catch(() => setNotice("Could not auto-save"));
-  }, [photoEggs, eggMode, projectNow]);
+    const timer = window.setTimeout(() => { saveLocalProject(projectNow()).then(() => setSaved("saved")).catch(() => setSaved("failed")); }, 400);
+    return () => window.clearTimeout(timer);
+  }, [projectNow, pieceStamp]);
 
   const addPhotoEggs = useCallback(async (incoming: FileList) => {
     // Shrink each photo to 1024 on its longest side before it is stored: 36 phone
     // photos at full size would make the autosave tens of megabytes.
-    const additions = await Promise.all(Array.from(incoming).filter((file) => file.type.startsWith("image/")).map(async (file) => ({ name: file.name, dataUrl: await shrinkPhoto(await fileToDataUrl(file)) })));
-    const room = EGG_LIMIT - photoEggsRef.current.length;
-    if (additions.length > room) setNotice(`Only ${EGG_LIMIT} photos fit; ${additions.length - Math.max(0, room)} left out`);
+    const results = await Promise.allSettled(Array.from(incoming).map(async (file) => ({ name: file.name, dataUrl: await shrinkPhoto(await fileToDataUrl(file)) })));
+    const additions = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])), unread = results.length - additions.length;
+    const room = Math.max(0, EGG_LIMIT - photoEggsRef.current.length), added = Math.min(room, additions.length);
     const next = [...photoEggsRef.current, ...additions].slice(0, EGG_LIMIT);
     photoEggsRef.current = next;
     setPhotoEggs(next);
-    setNotice(`${additions.length} photo easter egg${additions.length === 1 ? "" : "s"} added`);
+    setNotice([`${added} photo${added === 1 ? "" : "s"} hung`, additions.length > room ? `${additions.length - room} left out, the limit is ${EGG_LIMIT}` : "", unread ? `${unread} could not be read` : ""].filter(Boolean).join(" · "));
   }, []);
 
   const saveProjectFile = useCallback(() => {
     const project = projectNow();
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     download(new Blob([JSON.stringify(project)], { type: "application/json" }), `Spinlab-V6-${stamp}.spinlab.json`);
-    setNotice("New permanent project file saved");
+    setNotice("Project file saved");
   }, [projectNow]);
 
-  const openProjectFile = useCallback(async (file: File) => {
+  // Every export goes through here. It takes the canvas from the preview, renders at an
+  // exact size, waits for textures still loading, and always gives the stage back.
+  const withStage = useCallback(async <T,>(size: [number, number] | undefined, work: () => Promise<T>): Promise<T> => {
+    if (!engine.current || !resizeRef.current) throw new Error("The studio is not ready");
+    if (busyRef.current) throw new Error("An export is already running");
+    busyRef.current = true;
+    const angle = orbitRef.current.angle;
     try {
-      const project = JSON.parse(await file.text()) as SavedProject;
-      if ((project.version !== 2 && project.version !== 3 && project.version !== 4) || !sceneMeta[project.sceneName]) throw new Error("Not a Spinlab project");
-      if (project.eggMode) setEggMode(project.eggMode);
-      setSceneName(project.sceneName); setRatio(project.ratio); setDuration(project.duration); setFormat(project.format);
-      if (project.move && project.move in moveMeta) setMove(project.move as CameraMove);
-      if (project.look && project.look in lookMeta) setLook(project.look);
-      if (project.lens && project.lens in lensMeta) setLens(project.lens);
-      if (typeof project.ao === "boolean") setAo(project.ao);
-      if (typeof project.grain === "number") setGrain(project.grain);
-      if (typeof project.spin === "boolean") setSpin(project.spin);
-      if (typeof project.float === "boolean") setFloat(project.float);
-      photoEggsRef.current = project.photos ?? []; setPhotoEggs(project.photos ?? []);
-      setNotice("Project opened and auto-saved locally");
-    } catch { setNotice("That project file could not be opened"); }
+      for (let i = 0; i < 100 && pbrInFlight() > 0; i++) await new Promise((r) => setTimeout(r, 100));
+      if (size) resizeRef.current(size);
+      return await work();
+    } finally {
+      orbitRef.current.angle = angle;
+      if (size) resizeRef.current?.();
+      busyRef.current = false;
+      dirtyRef.current = true;
+    }
+  }, []);
+
+  /** Pose the studio for a point in the loop: camera, world, piece and its own animation. */
+  const renderAt = useCallback((startAngle: number, progress: number, o: { turns: number; bobCycles: number; seconds: number; delta: number }) => {
+    const mixer = engine.current?.mixer;
+    const longest = Math.max(0, ...(mixer ? (clipsRef.current.get(mixer.getRoot() as THREE.Object3D) ?? []).map((c) => c.duration) : []));
+    orbitRef.current.angle = startAngle + progress * o.turns * Math.PI * 2;
+    stepFrameRef.current!(o.delta, progress * o.bobCycles * BOB_SPAN, false, clipTimeAt(progress, longest, o.seconds));
+  }, []);
+
+  /** Trails and datamosh read the frame before. Run the end of the loop first, so frame 0 follows it. */
+  const warmUp = useCallback((frames: number, draw: (progress: number) => void) => {
+    if (!engine.current?.fxPasses.some((pass) => pass.def.prev)) return;
+    const lead = Math.min(frames, 24);
+    for (let i = frames - lead; i < frames; i++) draw(i / frames);
   }, []);
 
   // One deterministic encoder for both the Export button and headless batch, so what
-  // the app makes by hand and what the runner makes in bulk are byte-for-byte the same
-  // pipeline. Driving stepFrame on a synthetic clock is also what lets a clip close:
-  // exactly one turn and a whole number of float cycles across the frame count.
-  const renderClip = useCallback(async (options: ClipOptions) => {
-    const current = engine.current;
-    const step = stepFrameRef.current;
-    if (!current || !step) throw new Error("engine not ready");
+  // the app makes by hand and what the runner makes in bulk come off one pipeline.
+  // Driving stepFrame on a synthetic clock is also what lets a clip close: exactly one
+  // turn and a whole number of float cycles across the frame count.
+  const renderClip = useCallback((options: ClipOptions) => withStage(options.render, async () => {
     const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
     const gif = GIFEncoder();
-    const canvas = current.renderer.domElement;
+    const canvas = engine.current!.renderer.domElement;
     const scale = Math.min(1, options.maxSize / Math.max(canvas.width, canvas.height));
     const width = Math.max(2, Math.round((canvas.width * scale) / 2) * 2);
     const height = Math.max(2, Math.round((canvas.height * scale) / 2) * 2);
@@ -751,44 +705,54 @@ export function Studio() {
     stage.height = height;
     const ctx = stage.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("no 2d context");
-    const span = options.bobCycles * ((Math.PI * 2) / 0.7);
-    const delta = span / options.frames;
-    const startAngle = orbitRef.current.angle;
+    ctx.imageSmoothingQuality = "high";
+    const startAngle = orbitRef.current.angle, delays = gifDelays(options.frames, options.fps);
+    const pose = { turns: options.turns, bobCycles: options.bobCycles, seconds: options.frames / options.fps, delta: 1 / options.fps };
+    warmUp(options.frames, (progress) => renderAt(startAngle, progress, pose));
     for (let frame = 0; frame < options.frames; frame++) {
-      const progress = frame / options.frames;
-      orbitRef.current.angle = startAngle + progress * options.turns * Math.PI * 2;
-      step(delta, progress * span, false);
+      options.signal?.throwIfAborted();
+      renderAt(startAngle, frame / options.frames, pose);
       ctx.drawImage(canvas, 0, 0, width, height);
+      stampFrame(ctx, width, height);
       const image = ctx.getImageData(0, 0, width, height);
       const palette = quantize(image.data, options.colors);
       const index = applyPalette(image.data, palette);
-      gif.writeFrame(index, width, height, { palette, delay: Math.round(1000 / options.fps), repeat: 0 });
+      gif.writeFrame(index, width, height, { palette, delay: delays[frame], repeat: 0 });
       options.onProgress?.((frame + 1) / options.frames);
-      if (frame % 6 === 0) await new Promise((resolve) => window.setTimeout(resolve, 0));
+      if (frame % 3 === 0) await new Promise((resolve) => window.setTimeout(resolve, 0));
     }
     gif.finish();
-    orbitRef.current.angle = startAngle;
-    const bytes = gif.bytes();
-    let binary = "";
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return { bytes, base64: btoa(binary), width, height, frames: options.frames };
-  }, []);
+    return { bytes: gif.bytes(), width, height, frames: options.frames };
+  }), [renderAt, warmUp, withStage]);
 
-  // A poster: one frame at `scale` times the stage, as a PNG data URL. The stage is
-  // rendered larger for the one frame and put back after.
-  const renderPoster = useCallback((phase = 0, scale = 2) => {
-    const current = engine.current, step = stepFrameRef.current, resize = resizeRef.current;
-    if (!current || !step || !resize) throw new Error("engine not ready");
-    const keep = orbitRef.current.angle;
-    resize(scale);
-    orbitRef.current.angle = keep + phase * Math.PI * 2;
-    step(0, phase * ((Math.PI * 2) / 0.7), false);
-    const url = current.renderer.domElement.toDataURL("image/png");
-    const width = current.renderer.domElement.width, height = current.renderer.domElement.height;
-    orbitRef.current.angle = keep;
-    resize(1);
-    return { dataUrl: url, width, height };
-  }, []);
+  // Video off the same clock, encoded frame by frame with exact timestamps.
+  const renderVideo = useCallback((options: VideoClipOptions) => withStage([options.width, options.height], async () => {
+    const source = engine.current!.renderer.domElement, out = document.createElement("canvas");
+    out.width = options.width; out.height = options.height;
+    const ctx = out.getContext("2d");
+    if (!ctx) throw new Error("no 2d context");
+    const frames = Math.round(options.seconds * options.fps), startAngle = orbitRef.current.angle;
+    const pose = { turns: 1, bobCycles: 1, seconds: options.seconds, delta: 1 / options.fps };
+    warmUp(frames, (progress) => renderAt(startAngle, progress, pose));
+    const video = await encodeVideo((frame) => {
+      renderAt(startAngle, frame / frames, pose);
+      ctx.drawImage(source, 0, 0, out.width, out.height);
+      stampFrame(ctx, out.width, out.height);
+      return out;
+    }, { ...options, frames });
+    return { ...video, frames, width: out.width, height: out.height };
+  }), [renderAt, warmUp, withStage]);
+
+  // A poster: one frame at an exact size, PNG.
+  const renderPoster = useCallback((phase: number, size: [number, number]) => withStage(size, async () => {
+    const canvas = engine.current!.renderer.domElement, angle = orbitRef.current.angle;
+    const pose = { turns: 1, bobCycles: 1, seconds: durationRef.current, delta: 0 };
+    warmUp(24, (progress) => renderAt(angle, phase + progress - 1, pose));
+    renderAt(angle, phase, pose);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The poster could not be written");
+    return { blob, width: canvas.width, height: canvas.height };
+  }), [renderAt, warmUp, withStage]);
 
   // Mean luminance and colourfulness of the asset's own textures. Batch mode uses this
   // to pick a world that contrasts with the piece: a pale wrap vanishes in a pale room.
@@ -836,7 +800,14 @@ export function Studio() {
   const frameAsset = useCallback((fill = 1, elevation = 0.22, forMove?: CameraMove) => {
     const current = engine.current;
     if (!current) return null;
-    const bounds = pieceBounds(current.asset);
+    // Measure the piece at rest. Mid-bob or mid-spin the box is a different box.
+    if (!boundsRef.current) {
+      const { position, rotation } = current.asset, y = position.y, turn = rotation.y;
+      position.y = 0; rotation.y = 0;
+      boundsRef.current = pieceBounds(current.asset);
+      position.y = y; rotation.y = turn;
+    }
+    const bounds = boundsRef.current;
     if (!bounds) return null;
     const { size, center } = bounds;
     const fovY = (current.camera.fov * Math.PI) / 180;
@@ -852,77 +823,149 @@ export function Studio() {
     current.contact.scale.setScalar(Math.max(1.2, Math.max(size.x, size.z) * 1.35));
     frameRef.current.elevation = Math.min(0.92, Math.max(0, elevation));
     frameRef.current.distance = distance;
-    orbitRef.current.radius = distance;
+    orbitRef.current.radius = distance * zoomRef.current;
+    dirtyRef.current = true;
     return { radius: distance, center: center.toArray(), size: size.toArray(), trimmed: bounds.trimmed };
   }, []);
 
-  // Put a group on the plinth: normalise on the trimmed bounds, stand it on its lowest
-  // point, frame it. Shared by GLB loading, the forge, the wrap and the library.
-  const placePiece = useCallback((model: THREE.Object3D, name: string, info: string) => {
+  // The preview and the export share one framing: a new shape, move or ratio reframes at
+  // once, and the zoom the hand chose is kept.
+  useEffect(() => { reframeRef.current = () => frameAsset(fillRef.current, elevationRef.current); }, [frameAsset]);
+
+  // Put a piece on the plinth: normalise on the trimmed bounds, stand it on its lowest
+  // point, frame it. Shared by GLB loading, the forge, the wrap and the library. Nothing
+  // is thrown away until the new piece has measured up.
+  const placePiece = useCallback((model: THREE.Object3D, name: string, info: string, clips: THREE.AnimationClip[] = []) => {
     const current = engine.current;
     if (!current) return;
-    current.mixer?.stopAllAction(); current.mixer = undefined;
-    current.asset.traverse((node) => { if (node instanceof THREE.Mesh) { node.geometry?.dispose(); (Array.isArray(node.material) ? node.material : [node.material]).forEach((m) => m?.dispose()); } });
-    current.asset.clear();
-    model.traverse((node) => { if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; } });
-    model.updateMatrixWorld(true);
-    const bounds = pieceBounds(model);
-    if (!bounds) throw new Error("Nothing visible to place");
+    let holder = model;
+    if (model.userData.spinlabHolder) { model.position.set(0, 0, 0); model.scale.set(1, 1, 1); model.rotation.set(0, 0, 0); }
+    else { holder = new THREE.Group(); holder.userData.spinlabHolder = true; holder.add(model); if (clips.length) clipsRef.current.set(holder, clips); }
+    holder.updateMatrixWorld(true);
+    const bounds = pieceBounds(holder);
+    if (!bounds) throw new Error("There is nothing visible in that piece");
     const { size, center, min } = bounds;
     const scale = 3.45 / (Math.max(size.x, size.y, size.z) || 1);
-    model.scale.multiplyScalar(scale);
-    model.position.set(-center.x * scale, -min.y * scale - 1.78, -center.z * scale);
-    model.updateMatrixWorld(true);
-    current.asset.add(model);
+    if (!Number.isFinite(scale) || !Number.isFinite(center.x + center.y + center.z)) throw new Error("That piece has broken coordinates");
+    current.mixer?.stopAllAction(); current.mixer = undefined;
+    const keep = new Set(artRef.current ? [artRef.current.tex] : []);
+    for (const old of [...current.asset.children]) { current.asset.remove(old); if (old !== unwrappedRef.current && old !== holder) disposeTree(old, keep); }
+    holder.scale.setScalar(scale);
+    holder.position.set(-center.x * scale, -min.y * scale - 1.78, -center.z * scale);
+    holder.traverse((node) => { if (isMesh(node)) { node.castShadow = true; node.receiveShadow = true; } });
+    current.asset.add(holder);
+    const own = clipsRef.current.get(holder);
+    if (own?.length) { const mixer = new THREE.AnimationMixer(holder); own.forEach((clip) => mixer.clipAction(clip).play()); current.mixer = mixer; }
+    boundsRef.current = null; zoomRef.current = 1;
     frameAsset(fillRef.current, elevationRef.current);
+    const tris = countTriangles(holder);
+    setHeavy(tris > HEAVY_TRIANGLES ? tris : 0);
     setAssetName(name);
     setAssetInfo(info + (bounds.trimmed ? " · framed on the body" : ""));
+    setPieceStamp((n) => n + 1);
   }, [frameAsset]);
 
-  const forgeNow = useCallback((options: ForgeOptions, source = forgeSourceRef.current, font = typeFont) => {
-    if (!source) return;
+  /** A new piece replaces the one kept for UNWRAP. */
+  const dropUnwrapped = useCallback(() => {
+    const kept = unwrappedRef.current;
+    unwrappedRef.current = null; setWrapped(false);
+    if (kept && kept.parent !== engine.current?.asset) disposeTree(kept);
+  }, []);
+
+  // Scans and CAD files often come with another axis up. Tip the piece a quarter turn and
+  // stand it on the plinth again; the copy kept for UNWRAP tips with it.
+  const tipPiece = useCallback((axis: "x" | "y" | "z", quarters = 1) => {
+    const piece = engine.current?.asset.children[0];
+    if (!piece) return;
+    const turn = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(+(axis === "x"), +(axis === "y"), +(axis === "z")), quarters * Math.PI / 2);
+    for (const holder of new Set([piece, unwrappedRef.current])) holder?.children.forEach((child) => child.applyMatrix4(turn));
+    placePiece(piece, assetName, assetInfo);
+  }, [assetInfo, assetName, placePiece]);
+
+  const loadExample = useCallback((kind: "Crystal" | "Ring" | "Relic" | "Bloom") => {
+    const group = new THREE.Group();
+    const chrome = new THREE.MeshPhysicalMaterial({ color: 0xdce4ff, metalness: .9, roughness: .12, clearcoat: 1 });
+    const color = new THREE.MeshPhysicalMaterial({ color: 0x3aa0ff, metalness: .18, roughness: .18, clearcoat: 1 });
+    const add = (geometry: THREE.BufferGeometry, material: THREE.Material, place?: (m: THREE.Mesh) => void) => { const m = new THREE.Mesh(geometry, material); place?.(m); group.add(m); };
+    if (kind === "Crystal") {
+      const gem = new THREE.MeshPhysicalMaterial({ color: 0x8f7bff, metalness: .35, roughness: .06, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, flatShading: true });
+      add(new THREE.IcosahedronGeometry(1.3, 1), gem, (m) => { m.scale.y = 1.35; m.rotation.z = .16; });
+      add(new THREE.TorusGeometry(1.75, .035, 12, 120), new THREE.MeshStandardMaterial({ color: 0xc9ff35, emissive: 0xa8ff00, emissiveIntensity: .7 }), (m) => { m.rotation.x = Math.PI / 2.3; });
+    } else if (kind === "Ring") {
+      add(new THREE.TorusGeometry(1.45, .34, 32, 120), chrome);
+      add(new THREE.OctahedronGeometry(.72, 0), color, (m) => { m.position.y = 2.2; });
+    } else if (kind === "Relic") {
+      add(new THREE.BoxGeometry(2.8, .45, 1.15, 8, 3, 5), chrome, (m) => { m.rotation.z = -.08; });
+      add(new THREE.BoxGeometry(2.05, .9, 1, 8, 5, 5), color, (m) => { m.position.set(-.22, .58, 0); m.rotation.z = -.2; });
+      for (let i = 0; i < 5; i++) add(new THREE.TorusGeometry(.28 + i * .025, .025, 8, 24, Math.PI), chrome, (m) => { m.position.set(-.55 + i * .23, .92 - i * .04, .51); m.rotation.x = Math.PI / 2; });
+    } else {
+      add(new THREE.SphereGeometry(.52, 24, 18), color);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; add(new THREE.CapsuleGeometry(.28, .9, 8, 16), i % 2 ? chrome : color, (m) => { m.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0); m.rotation.z = a - Math.PI / 2; }); }
+    }
+    loadTurnRef.current++;
+    dropUnwrapped(); forgeSourceRef.current = null; pieceSourceRef.current = null; setLibraryKey(null);
+    placePiece(group, kind, "Built-in example");
+    setNotice(`${kind} on the plinth`);
+  }, [dropUnwrapped, placePiece]);
+
+  /** Forge a piece. Returns what went wrong, or null. */
+  const forgeNow = useCallback((options: ForgeOptions, source = forgeSourceRef.current, font = typeFont): string | null => {
+    if (!source) return null;
     try {
       const group = source.kind === "svg" ? svgToGroup(source.svg, options) : textToGroup(source.text, { ...options, font } as Partial<TypeOptions>);
-      unwrappedRef.current = null; setWrapped(false);
-      let tris = 0; group.traverse((o) => { if (o instanceof THREE.Mesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-      placePiece(group, source.kind === "svg" ? source.name.replace(/\.svg$/i, "") : source.text.replace(/\s+/g, " ").slice(0, 24), `${source.kind === "svg" ? "SVG forged" : "Type forged"} · ${group.children.length} shapes · ${Math.round(tris / 1000)}k tris`);
+      loadTurnRef.current++;
+      dropUnwrapped(); setLibraryKey(null);
+      pieceSourceRef.current = source.kind === "svg" ? { ...source } : { ...source, font };
+      placePiece(group, source.kind === "svg" ? source.name.replace(/\.svg$/i, "") : source.text.replace(/\s+/g, " ").slice(0, 24), `${source.kind === "svg" ? "Forged from SVG" : "Forged from type"} · ${group.children.length} shapes · ${countLabel(countTriangles(group))} triangles`);
       setNotice(source.kind === "svg" ? "SVG forged into 3D" : "Type forged into 3D");
+      return null;
     } catch (error) {
-      setNotice(error instanceof Error ? error.message.slice(0, 64) : "Forge failed");
+      const problem = messageOf(error, "The forge failed");
+      setNotice(problem);
+      return problem;
     }
-  }, [placePiece, typeFont]);
+  }, [dropUnwrapped, placePiece, typeFont]);
+
+  // Sliders fire faster than a big SVG extrudes. Forge once per frame, with the last value.
+  const forgeTimerRef = useRef(0);
+  const reforge = useCallback((next: ForgeOptions) => {
+    setForge(next);
+    cancelAnimationFrame(forgeTimerRef.current);
+    forgeTimerRef.current = requestAnimationFrame(() => { forgeNow(next); });
+  }, [forgeNow]);
 
   const loadSVGText = useCallback((svg: string, name: string, options?: Partial<ForgeOptions>) => {
     forgeSourceRef.current = { kind: "svg", svg, name };
     const next = { ...forge, ...(options ?? {}) };
     if (options) setForge(next);
-    forgeNow(next, forgeSourceRef.current);
+    return forgeNow(next, forgeSourceRef.current);
   }, [forge, forgeNow]);
 
   const loadType = useCallback((text: string, options?: Partial<ForgeOptions>, font?: string) => {
     forgeSourceRef.current = { kind: "text", text };
     const next = { ...forge, ...(options ?? {}) };
     if (options) setForge(next);
-    forgeNow(next, forgeSourceRef.current, font ?? typeFont);
+    return forgeNow(next, forgeSourceRef.current, font ?? typeFont);
   }, [forge, forgeNow, typeFont]);
 
   // Wrap the piece in the loaded art. The unwrapped original is kept for UNWRAP.
-  const wrapNow = useCallback((options: WrapOptions = wrapOptions) => {
+  const wrapNow = useCallback((options: WrapOptions = wrapOptions): string | null => {
     const current = engine.current, art = artRef.current;
-    if (!current || !art) { setNotice("Drop a painting first"); return; }
+    const fail = (problem: string) => { setNotice(problem); return problem; };
+    if (!current || !art) return fail("Drop a painting first");
     const source = unwrappedRef.current ?? current.asset.children[0];
-    if (!source) { setNotice("Nothing on the plinth to wrap"); return; }
-    if (!unwrappedRef.current) unwrappedRef.current = source;
+    if (!source) return fail("Nothing on the plinth to wrap");
+    const had = unwrappedRef.current;
     try {
-      const copy = source.clone(true);
-      // The source keeps its placement; strip it so placePiece can normalise the copy afresh.
-      copy.position.set(0, 0, 0); copy.scale.set(1, 1, 1); copy.rotation.set(0, 0, 0);
-      const result = wrapGroup(copy, art, options);
-      placePiece(result, `${assetName.replace(/ · wrapped.*$/, "")} · wrapped in ${art.name}`, `${options.mode} projection · ${options.treatment}${options.tiles !== 1 ? ` · ${options.tiles}x tiles` : ""}`);
+      const result = wrapGroup(source, art, options);
+      unwrappedRef.current = source;
+      placePiece(result, `${assetName.replace(/ · wrapped.*$/, "")} · wrapped in ${art.name}`, `${options.mode} projection · ${options.treatment}${options.tiles !== 1 ? ` · ${options.tiles}× tiles` : ""}`);
       setWrapped(true);
       setNotice("Wrapped");
+      return null;
     } catch (error) {
-      setNotice(error instanceof Error ? error.message.slice(0, 64) : "Wrap failed");
+      unwrappedRef.current = had;
+      return fail(messageOf(error, "The wrap failed"));
     }
   }, [wrapOptions, placePiece, assetName]);
 
@@ -930,20 +973,21 @@ export function Studio() {
     const source = unwrappedRef.current;
     if (!source) return;
     unwrappedRef.current = null;
-    source.position.set(0, 0, 0); source.scale.set(1, 1, 1); source.rotation.set(0, 0, 0);
     placePiece(source, assetName.replace(/ · wrapped.*$/, ""), "Unwrapped");
     setWrapped(false);
     setNotice("Unwrapped");
   }, [placePiece, assetName]);
 
-  const loadArt = useCallback(async (file: File | Blob, name: string) => {
+  const loadArt = useCallback(async (file: File | Blob, name: string): Promise<string | null> => {
     try {
-      artRef.current?.tex.dispose();
-      const art = await artTexture(file);
+      const art = await artTexture(file), old = artRef.current;
       artRef.current = { ...art, name };
+      // A wrapped piece may still wear the old painting; it goes when that piece goes.
+      if (old && !unwrappedRef.current) old.tex.dispose();
       setArtName(name);
       setNotice(`Painting loaded · ${art.canvas.width}×${art.canvas.height}`);
-    } catch { setNotice("That image could not be read"); }
+      return null;
+    } catch { setNotice("That image could not be read"); return "That image could not be read"; }
   }, []);
 
   const exportPieceGLB = useCallback(async () => {
@@ -958,102 +1002,148 @@ export function Studio() {
       const bytes = await exportPieceGLB();
       download(new Blob([bytes], { type: "model/gltf-binary" }), `${assetName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "piece"}.spinlab.glb`);
       setNotice(`GLB saved · ${(bytes.byteLength / 1024 / 1024).toFixed(1)} MB`);
-    } catch (error) { setNotice(error instanceof Error ? error.message.slice(0, 64) : "GLB export failed"); }
+    } catch (error) { setNotice(messageOf(error, "The GLB export failed")); }
+  };
+
+  const lighten = async () => {
+    const piece = engine.current?.asset.children[0];
+    if (!piece) return;
+    try {
+      await simplifierReady();
+      const { before, after } = decimateGroup(piece, 200_000);
+      boundsRef.current = null; dirtyRef.current = true;
+      setHeavy(0);
+      setNotice(after < before ? `Lightened from ${countLabel(before)} to ${countLabel(after)} triangles` : "This piece is animated, so it stays as it is");
+    } catch (error) { setNotice(messageOf(error, "The piece could not be lightened")); }
   };
 
   // The library: museum scans decimated into public/library, and the 600 WRAPPED pieces
   // from their IPFS pins. The manifest is written by electron/library.cjs.
-  useEffect(() => {
-    const rootPath = window.location.protocol === "file:" ? "./" : "./";
-    fetch(`${rootPath}library/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((m) => { if (m) setLibrary(m as LibraryManifest); }).catch(() => undefined);
-  }, []);
-
-  const loadLibraryItem = useCallback(async (item: LibraryItem) => {
-    setNotice(`Fetching ${item.label}…`);
-    setLibraryKey(item.key);
+  const [libraryError, setLibraryError] = useState(false);
+  const loadManifest = useCallback(async () => {
+    setLibraryError(false);
     try {
-      const response = await fetch(item.url);
+      const response = await fetch("./library/manifest.json");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const bytes = await response.arrayBuffer();
-      unwrappedRef.current = null; setWrapped(false);
-      await loadFilesRef.current?.([new File([bytes], `${item.key}.glb`, { type: "model/gltf-binary" })]);
-      setAssetName(item.label);
-      setAssetInfo(`${item.source} · ${item.license}${item.credit ? ` · ${item.credit}` : ""}`);
-      setNotice(`${item.label} loaded from the library`);
-    } catch (error) { setNotice(error instanceof Error ? `Library: ${error.message.slice(0, 50)}` : "Library load failed"); }
+      const manifest = await response.json() as LibraryManifest;
+      if (!Array.isArray(manifest?.museum) || !Array.isArray(manifest?.wrapped)) throw new Error("empty manifest");
+      setLibrary(manifest);
+      return manifest;
+    } catch { setLibraryError(true); return null; }
   }, []);
-  const loadFilesRef = useRef<((files: FileList | File[]) => Promise<void>) | null>(null);
 
-  const loadFiles = useCallback(async (incoming: FileList | File[]) => {
+  const loadFiles = useCallback(async (incoming: FileList | File[], label?: { name: string; info: string; source: PieceSource }): Promise<string | null> => {
+    const fail = (problem: string) => { setNotice(problem); return problem; };
     const files = Array.from(incoming);
-    const file = files.find((item) => item.name.toLowerCase().endsWith(".glb"));
+    const file = files.find((item) => /\.(glb|gltf)$/i.test(item.name));
     const svg = files.find((item) => item.name.toLowerCase().endsWith(".svg"));
-    if (!file && svg) { loadSVGText(await svg.text(), svg.name); setTool("forge"); return; }
-    if (!file) { setNotice("Choose a .glb or .svg file"); return; }
+    if (!file && svg) { setTool("forge"); return loadSVGText(await svg.text(), svg.name); }
+    if (!file) return fail("Choose a .glb, .gltf or .svg file");
+    if (file.size > MAX_FILE_BYTES) return fail(`${file.name} is ${Math.round(file.size / 1048576)} MB. The limit is ${MAX_FILE_BYTES / 1048576} MB`);
     const current = engine.current;
-    if (!current) return;
-    setNotice("Decoding model, materials & textures…");
+    if (!current) return fail("The studio is not ready");
+    // The last piece asked for wins, however long the ones before it take.
+    const turn = ++loadTurnRef.current;
+    setLoading(true);
+    setNotice(`Loading ${label?.name ?? file.name}…`);
 
     const objectUrls = new Map<string, string>();
-    files.forEach((item) => {
-      const url = URL.createObjectURL(item);
-      objectUrls.set(item.name, url);
-      objectUrls.set(item.name.split("/").pop() ?? item.name, url);
-    });
+    files.filter((item) => item !== file).forEach((item) => objectUrls.set(item.name.split("/").pop() ?? item.name, URL.createObjectURL(item)));
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((url) => {
-      const clean = decodeURIComponent(url).split("/").pop() ?? url;
-      return objectUrls.get(url) ?? objectUrls.get(clean) ?? url;
+      if (/^(blob|data):/.test(url)) return url;
+      let clean = url;
+      try { clean = decodeURIComponent(url); } catch { /* a stray % in a name */ }
+      return objectUrls.get(clean.split("/").pop() ?? clean) ?? url;
     });
-    const rootPath = window.location.protocol === "file:" ? "./" : "/";
-    const draco = new DRACOLoader(manager).setDecoderPath(`${rootPath}draco/`);
-    const ktx2 = new KTX2Loader(manager).setTranscoderPath(`${rootPath}basis/`).detectSupport(current.renderer);
+    const draco = new DRACOLoader(manager).setDecoderPath("./draco/");
+    const ktx2 = new KTX2Loader(manager).setTranscoderPath("./basis/").detectSupport(current.renderer);
     const loader = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
     try {
-      const buffer = await file.arrayBuffer();
-      const gltf = await loader.parseAsync(buffer, "");
+      const gltf = await loader.parseAsync(await file.arrayBuffer(), "");
+      if (turn !== loadTurnRef.current) { disposeTree(gltf.scene); return null; }
       const model = gltf.scene;
       let meshCount = 0;
-      let textureCount = 0;
-      const textureKeys = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "alphaMap"] as const;
+      const textures = new Set<THREE.Texture>(), anisotropy = current.renderer.capabilities.getMaxAnisotropy();
       model.traverse((node) => {
-        if (!(node instanceof THREE.Mesh)) return;
+        if (!isMesh(node)) return;
         meshCount++;
-        node.castShadow = true;
-        node.receiveShadow = true;
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        materials.forEach((material) => {
-          const surface = material as THREE.MeshStandardMaterial;
-          textureKeys.forEach((key) => {
-            const texture = surface[key] as THREE.Texture | null | undefined;
-            if (!texture) return;
-            textureCount++;
-            texture.anisotropy = current.renderer.capabilities.getMaxAnisotropy();
-            texture.flipY = false;
-            if (key === "map" || key === "emissiveMap") texture.colorSpace = THREE.SRGBColorSpace;
-            texture.needsUpdate = true;
-          });
-          material.needsUpdate = true;
-        });
+        for (const material of materialsOf(node)) for (const value of Object.values(material)) if ((value as THREE.Texture | null)?.isTexture) textures.add(value as THREE.Texture);
       });
-      model.updateMatrixWorld(true);
-      unwrappedRef.current = null; setWrapped(false); forgeSourceRef.current = null;
-      placePiece(model, file.name.replace(/\.glb$/i, ""), `${meshCount} meshes · ${textureCount} texture slots · ${gltf.animations.length} clips`);
-      if (gltf.animations.length) {
-        current.mixer = new THREE.AnimationMixer(model);
-        gltf.animations.forEach((clip) => current.mixer?.clipAction(clip).play());
-      }
-      setNotice(`Loaded full model · ${(file.size / 1024 / 1024).toFixed(1)} MB`);
+      textures.forEach((texture) => { texture.anisotropy = anisotropy; });
+      dropUnwrapped(); forgeSourceRef.current = null;
+      pieceSourceRef.current = label?.source ?? null;
+      if (!label) setLibraryKey(null);
+      const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : word.endsWith("h") ? "es" : "s"}`;
+      placePiece(model, label?.name ?? file.name.replace(/\.(glb|gltf)$/i, ""), label?.info ?? [`${countLabel(countTriangles(model))} triangles`, count(meshCount, "mesh"), count(textures.size, "texture"), gltf.animations.length ? count(gltf.animations.length, "clip") : ""].filter(Boolean).join(" · "), gltf.animations);
+      setNotice(`${label?.name ?? file.name} on the plinth · ${(file.size / 1048576).toFixed(1)} MB`);
+      return null;
     } catch (error) {
       console.error(error);
-      setNotice(error instanceof Error ? `GLB error: ${error.message.slice(0, 64)}` : "That GLB could not be decoded");
+      const why = error instanceof SyntaxError || error instanceof RangeError ? "the file is damaged or not a GLB" : messageOf(error, "it could not be decoded");
+      return turn === loadTurnRef.current ? fail(`${file.name} did not load: ${why}`) : `${file.name}: ${why}`;
     } finally {
+      if (turn === loadTurnRef.current) setLoading(false);
       draco.dispose();
       ktx2.dispose();
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
     }
-  }, [placePiece, loadSVGText]);
-  useEffect(() => { loadFilesRef.current = loadFiles; }, [loadFiles]);
+  }, [dropUnwrapped, placePiece, loadSVGText]);
+
+  const loadLibraryItem = useCallback(async (item: LibraryItem): Promise<string | null> => {
+    const turn = ++loadTurnRef.current, before = libraryKey;
+    setLoading(true);
+    setNotice(`Fetching ${item.label}…`);
+    setLibraryKey(item.key);
+    try {
+      const bytes = await fetchPiece(item.url);
+      if (turn !== loadTurnRef.current) return null;
+      return await loadFiles([new File([bytes], `${item.key}.glb`, { type: "model/gltf-binary" })], {
+        name: item.label, info: [item.source, item.license, item.credit !== item.source ? item.credit : ""].filter(Boolean).join(" · "), source: { kind: "library", key: item.key },
+      });
+    } catch (error) {
+      const problem = `${item.label} did not load: ${messageOf(error, "the network failed")}`;
+      if (turn === loadTurnRef.current) { setLibraryKey(before); setLoading(false); setNotice(problem); }
+      return problem;
+    }
+  }, [libraryKey, loadFiles]);
+
+  // Put a saved project's piece back when it can be made again.
+  const restorePiece = useCallback(async (piece: PieceSource | undefined, options: ForgeOptions, manifest: LibraryManifest | null) => {
+    if (!piece) return false;
+    if (piece.kind === "library") {
+      const item = [...(manifest?.museum ?? []), ...(manifest?.wrapped ?? [])].find((i) => i.key === piece.key);
+      return !!item && !(await loadLibraryItem(item));
+    }
+    forgeSourceRef.current = piece;
+    if (piece.kind === "text") { setTypeText(piece.text); if (piece.font) setTypeFont(piece.font); }
+    return !forgeNow(options, piece, piece.kind === "text" ? piece.font : undefined);
+  }, [forgeNow, loadLibraryItem]);
+
+  const openProjectFile = async (file: File) => {
+    try {
+      const project = applyProject(JSON.parse(await file.text()));
+      if (!project) throw new Error("not a project");
+      await restorePiece(project.piece, project.forge, library);
+      setNotice(`${file.name} opened`);
+    } catch { setNotice("That project file could not be opened"); }
+  };
+
+  // First run: the example piece at once, then the last session over it.
+  const startRef = useRef(false);
+  useEffect(() => {
+    if (!engine.current) return;
+    if (!engine.current.asset.children.length) loadExample("Crystal");
+    if (startRef.current) return;
+    startRef.current = true;
+    (async () => {
+      const turn = loadTurnRef.current;
+      const [manifest, project] = await Promise.all([loadManifest(), loadLocalProject().then(applyProject).catch(() => null)]);
+      if (project && turn === loadTurnRef.current && await restorePiece(project.piece, project.forge, manifest)) setNotice("Picked up where you left off");
+      hydratedRef.current = true;
+      setPieceStamp((n) => n + 1);
+    })();
+  }, [applyProject, loadExample, loadManifest, restorePiece]);
 
   // --- Batch automation hook (additive; the UI never touches this) -------------
   // Published so a headless Electron runner can drive the real studio engine:
@@ -1063,7 +1153,7 @@ export function Studio() {
   useEffect(() => {
     const api = {
       get ready() { return !!engine.current && !!stepFrameRef.current; },
-      setScene: (name: SceneName) => setSceneName(name),
+      setScene: (name: SceneName) => { if (!Object.hasOwn(sceneMeta, name)) throw new Error(`no world called ${name}`); setSceneName(name); },
       setBrand: (on: boolean) => setBrand(!!on),
       // V5 look controls, all live.
       setLook: (value: Look) => { if (value in lookMeta) setLook(value); },
@@ -1105,18 +1195,23 @@ export function Studio() {
         };
       },
       // V6: forge, wrap, FX, library, GLB out.
-      loadSVG: (svg: string, options: Partial<ForgeOptions> = {}, name = "forge.svg") => loadSVGText(svg, name, options),
-      loadText: (text: string, options: Partial<ForgeOptions> = {}, font?: string) => loadType(text, options, font),
-      wrap: async (dataUrl: string, options: Partial<WrapOptions> = {}) => { const blob = await (await fetch(dataUrl)).blob(); await loadArt(blob, "art"); const next = { ...WRAP_DEFAULTS, ...options }; setWrapOptions(next); wrapNow(next); },
+      loadSVG: (svg: string, options: Partial<ForgeOptions> = {}, name = "forge.svg") => mustPass(loadSVGText(svg, name, { ...FORGE_DEFAULTS, ...options })),
+      loadText: (text: string, options: Partial<ForgeOptions> = {}, font?: string) => mustPass(loadType(text, { ...FORGE_DEFAULTS, ...options }, font)),
+      wrap: async (dataUrl: string, options: Partial<WrapOptions> = {}) => { const blob = await (await fetch(dataUrl)).blob(); mustPass(await loadArt(blob, "art")); const next = { ...WRAP_DEFAULTS, ...options }; setWrapOptions(next); mustPass(wrapNow(next)); },
       unwrap: () => unwrapNow(),
       setFX: (list: FxInstance[]) => setFx((list ?? []).filter((f) => fxById(f.id)).map((f) => ({ id: f.id, params: { ...fxDefaults(fxById(f.id)!), ...(f.params ?? {}) }, target: f.target === "piece" ? "piece" : "frame" }))),
       fx: () => FX.map((f) => ({ id: f.id, name: f.name, stage: f.stage, params: f.params })),
-      exportGLB: async () => { const bytes = await exportPieceGLB(); let binary = ""; const view = new Uint8Array(bytes); for (let i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]); return { base64: btoa(binary), bytes: bytes.byteLength }; },
-      decimate: (target: number) => (engine.current ? decimateGroup(engine.current.asset, target) : null),
+      tip: (axis: "x" | "y" | "z", quarters = 1) => tipPiece(axis, quarters),
+      exportGLB: async () => { const bytes = await exportPieceGLB(); return { base64: toBase64(new Uint8Array(bytes)), bytes: bytes.byteLength }; },
+      decimate: async (target: number, bare = false) => { await simplifierReady(); boundsRef.current = null; return engine.current ? decimateGroup(engine.current.asset, target, bare) : null; },
       library: () => library,
-      loadLibrary: async (key: string) => { const all = [...(library?.museum ?? []), ...(library?.wrapped ?? [])]; const item = all.find((i) => i.key === key || `wrapped:${i.key}` === key); if (!item) throw new Error(`no library item ${key}`); await loadLibraryItem(item); },
+      loadLibrary: async (key: string) => { const all = [...(library?.museum ?? []), ...(library?.wrapped ?? [])]; const item = all.find((i) => i.key === key || `wrapped:${i.key}` === key); if (!item) throw new Error(`no library item ${key}`); mustPass(await loadLibraryItem(item)); },
       // A poster frame at `scale` times the stage, PNG, base64 only across the bridge.
-      poster: (phase = 0, scale = 2) => { const p = renderPoster(phase, scale); return { base64: p.dataUrl.split(",")[1], width: p.width, height: p.height }; },
+      poster: async (phase = 0, scale = 2) => {
+        const canvas = engine.current!.renderer.domElement;
+        const p = await renderPoster(phase, [Math.round(canvas.width * scale), Math.round(canvas.height * scale)]);
+        return { base64: toBase64(new Uint8Array(await p.blob.arrayBuffer())), width: p.width, height: p.height };
+      },
       eggSlots: () => (engine.current ? eggCapacity(engine.current.world) : 0),
       // Batch: photo eggs as data URLs, and where they hang.
       setPhotos: async (photos: PhotoEgg[], mode: EggMode = "both") => {
@@ -1142,9 +1237,9 @@ export function Studio() {
         host.style.height = `${height}px`;
       },
       loadGLB: async (bytes: ArrayBuffer, name: string) => {
-        await loadFiles([new File([bytes], name, { type: "model/gltf-binary" })]);
+        mustPass(await loadFiles([new File([bytes], name, { type: "model/gltf-binary" })]));
       },
-      autoFrame: (fill: number, elevation: number, forMove?: CameraMove) => frameAsset(fill, elevation, forMove),
+      autoFrame: (fill: number, elevation: number, forMove?: CameraMove) => { fillRef.current = fill; elevationRef.current = elevation; zoomRef.current = 1; return frameAsset(fill, elevation, forMove); },
       setMove: (kind: CameraMove) => { if (kind in moveMeta) { moveRef.current = kind; setMove(kind); } },
       setStartAngle: (radians: number) => { orbitRef.current.angle = radians; orbitRef.current.view = radians; },
       scenes: () => Object.keys(sceneMeta),
@@ -1159,8 +1254,14 @@ export function Studio() {
       // executeJavaScript try to clone a megabyte of typed array and hang.
       renderClip: async (options: ClipOptions) => {
         const clip = await renderClip(options);
-        return { base64: clip.base64, width: clip.width, height: clip.height, frames: clip.frames };
+        return { base64: toBase64(clip.bytes), width: clip.width, height: clip.height, frames: clip.frames };
       },
+      renderVideo: async (options: VideoClipOptions) => {
+        const clip = await renderVideo(options);
+        return { base64: toBase64(new Uint8Array(await clip.blob.arrayBuffer())), ext: clip.ext, exact: clip.exact, width: clip.width, height: clip.height, frames: clip.frames };
+      },
+      /** The world on the stage now: React applies setScene a beat after the call. */
+      sceneOnStage: () => engine.current?.world.userData.sceneName ?? null,
       assetTone: () => assetTone(),
       state: () => ({
         assetName,
@@ -1174,126 +1275,89 @@ export function Studio() {
       }),
     };
     (window as unknown as { __spinlab?: typeof api }).__spinlab = api;
-  }, [assetInfo, assetName, assetTone, frameAsset, loadFiles, notice, renderClip, renderPoster, loadSVGText, loadType, loadArt, wrapNow, unwrapNow, exportPieceGLB, library, loadLibraryItem]);
+  }, [assetInfo, assetName, assetTone, frameAsset, loadFiles, notice, renderClip, renderVideo, renderPoster, loadSVGText, loadType, loadArt, wrapNow, unwrapNow, exportPieceGLB, library, loadLibraryItem, tipPiece]);
 
-  // Video, frame by frame. V4 recorded the live preview on the wall clock, so the loop
-  // did not close and a slow frame became a stutter. Now each frame is rendered on the
-  // synthetic clock and handed to the recorder explicitly, at 30 fps, full stage size.
-  // MP4 when the recorder can write it, WebM otherwise.
-  const exportVideo = async () => {
-    const current = engine.current, step = stepFrameRef.current;
-    if (!current || !step) return;
-    const canvas = current.renderer.domElement;
-    setExporting(true);
-    setProgress(0);
-    setNotice("Recording a closed loop, frame by frame…");
-    const mp4 = ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m));
-    const mime = mp4 ?? (MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm");
-    const stream = canvas.captureStream(0);
-    const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
-    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16_000_000 });
-    const chunks: Blob[] = [];
-    recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
-    const finished = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
-    const videoFps = 30, frames = Math.round(duration * videoFps), span = (Math.PI * 2) / 0.7;
-    const wasPlaying = playingRef.current;
-    playingRef.current = false;
-    frameAsset(fillRef.current, elevationRef.current);
-    const startAngle = orbitRef.current.angle;
-    recorder.start();
-    const tick = () => new Promise((resolve) => window.setTimeout(resolve, 1000 / videoFps));
-    for (let frame = 0; frame < frames; frame++) {
-      const progress = frame / frames;
-      orbitRef.current.angle = startAngle + progress * Math.PI * 2;
-      step(0, progress * span, false);
-      track.requestFrame?.();
-      setProgress(((frame + 1) / frames) * 100);
-      await tick();
-    }
-    await tick();
-    recorder.stop();
-    await finished;
-    stream.getTracks().forEach((t) => t.stop());
-    orbitRef.current.angle = startAngle;
-    playingRef.current = wasPlaying;
-    const blob = new Blob(chunks, { type: mime.split(";")[0] });
-    download(blob, `${assetName}-${sceneNameRef.current.toLowerCase().replace(/ /g, "-")}-${moveRef.current}.${mp4 ? "mp4" : "webm"}`);
-    setProgress(100);
-    setNotice(`${mp4 ? "MP4" : "WebM"} downloaded · ${frames} frames · closed loop`);
-    setExporting(false);
-  };
-
+  // Export at a set size, whatever the window is doing: the GIF at up to twice its size
+  // and scaled down, which is the cheapest antialiasing there is.
   const clipOptionsNow = (): ClipOptions => ({
-    frames: Math.round(duration * fps),
-    fps,
-    turns: 1,
-    bobCycles: 1,
-    maxSize: size,
-    colors: 128,
-    onProgress: (fraction) => setProgress(fraction * 100),
+    frames: Math.round(duration * fps), fps, turns: 1, bobCycles: 1, maxSize: size, colors: 256,
+    render: outputSize(ratio, Math.min(size * 2, 1600)),
   });
 
-  const exportGif = async () => {
-    if (!engine.current) return;
+  const makeClip = async (name: string, signal: AbortSignal) => {
+    const onProgress = (fraction: number) => setProgress(fraction * 100);
+    frameAsset(fillRef.current, elevationRef.current);
+    if (format === "GIF") {
+      const clip = await renderClip({ ...clipOptionsNow(), onProgress, signal });
+      download(new Blob([clip.bytes as BlobPart], { type: "image/gif" }), exportName(name, sceneNameRef.current, moveRef.current, "gif"));
+      return `GIF saved · ${clip.width}×${clip.height} · ${clip.frames} frames · ${(clip.bytes.length / 1048576).toFixed(1)} MB`;
+    }
+    const [width, height] = outputSize(ratio, videoSize);
+    const clip = await renderVideo({ width, height, fps: videoFps, seconds: duration, onProgress, signal });
+    download(clip.blob, exportName(name, sceneNameRef.current, moveRef.current, clip.ext));
+    return `${clip.ext.toUpperCase()} saved · ${clip.width}×${clip.height} · ${duration} s · ${(clip.blob.size / 1048576).toFixed(1)} MB`;
+  };
+
+  /** Run an export with the progress bar, the cancel button and one place for errors. */
+  const runExport = async (work: (signal: AbortSignal) => Promise<string>) => {
+    if (busyRef.current || exporting) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
     setExporting(true);
     setProgress(0);
-    setNotice("Building a closed loop, frame by frame…");
-    try {
-      frameAsset(fillRef.current, elevationRef.current);
-      const clip = await renderClip(clipOptionsNow());
-      download(new Blob([clip.bytes.slice().buffer as ArrayBuffer], { type: "image/gif" }), gifName(assetName, sceneNameRef.current, moveRef.current));
-      setNotice(`GIF downloaded · ${clip.width}×${clip.height} · ${clip.frames} frames`);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message.slice(0, 64) : "Export failed");
-    } finally {
-      setExporting(false);
-    }
+    try { setNotice(await work(controller.signal)); }
+    catch (error) { setNotice(controller.signal.aborted ? "Export cancelled" : messageOf(error, "The export failed")); }
+    finally { abortRef.current = null; setExporting(false); setProgress(0); }
   };
 
-  const exportPoster = () => {
-    try {
-      frameAsset(fillRef.current, elevationRef.current);
-      const poster = renderPoster(0, 2);
-      const bytes = atob(poster.dataUrl.split(",")[1]);
-      const buffer = new Uint8Array(bytes.length);
-      for (let i = 0; i < bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
-      download(new Blob([buffer], { type: "image/png" }), gifName(assetName, sceneNameRef.current, moveRef.current).replace(/\.gif$/, "__poster.png"));
-      setNotice(`Poster downloaded · ${poster.width}×${poster.height} PNG`);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message.slice(0, 64) : "Poster failed");
-    }
-  };
-
-  // Batch upload: walk every queued GLB through load, auto-frame and export.
-  const exportQueue = async () => {
-    if (!queue.length) { setNotice("Queue is empty"); return; }
-    setExporting(true);
-    try {
-      for (const [index, file] of queue.entries()) {
-        setNotice(`Batch ${index + 1} of ${queue.length} · ${file.name}`);
-        setProgress(0);
-        await loadFiles([file]);
-        await new Promise((resolve) => window.setTimeout(resolve, 260));
-        frameAsset(fillRef.current, elevationRef.current);
-        const clip = await renderClip(clipOptionsNow());
-        download(new Blob([clip.bytes.slice().buffer as ArrayBuffer], { type: "image/gif" }), gifName(file.name.replace(/\.glb$/i, ""), sceneNameRef.current, moveRef.current));
+  const startExport = () => runExport(async (signal) => {
+    if (!queue.length) { setNotice(`Rendering the ${format === "GIF" ? "GIF" : "video"}…`); return makeClip(assetName, signal); }
+    // The queue: a file that fails is reported and left in the queue, and the rest go on.
+    const failed: File[] = [], reasons: string[] = [];
+    for (const [index, file] of queue.entries()) {
+      signal.throwIfAborted();
+      setProgress(0);
+      let problem = await loadFiles([file]);
+      if (!problem) {
+        setNotice(`Rendering ${index + 1} of ${queue.length} · ${file.name}`);
+        try { await makeClip(file.name.replace(/\.(glb|gltf)$/i, ""), signal); }
+        catch (error) { signal.throwIfAborted(); problem = messageOf(error, "it did not render"); }
       }
-      setNotice(`Batch done · ${queue.length} loops`);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message.slice(0, 64) : "Batch failed");
-    } finally {
-      setExporting(false);
+      if (problem) { failed.push(file); reasons.push(problem); }
     }
-  };
+    setQueue(failed);
+    const done = queue.length - failed.length;
+    return failed.length ? `${done} of ${queue.length} saved · still queued: ${reasons[0]}${failed.length > 1 ? ` and ${failed.length - 1} more` : ""}` : `${done} clip${done === 1 ? "" : "s"} saved`;
+  });
 
-  const startExport = () => (queue.length ? exportQueue() : format === "GIF" ? exportGif() : exportVideo());
+  const exportPoster = () => runExport(async () => {
+    frameAsset(fillRef.current, elevationRef.current);
+    const poster = await renderPoster(0, outputSize(ratio, 2880));
+    download(poster.blob, exportName(assetName, sceneNameRef.current, moveRef.current, "png").replace(/\.png$/, "__poster.png"));
+    return `Poster saved · ${poster.width}×${poster.height}`;
+  });
 
   const changePlaying = () => {
     const next = !playingRef.current;
     playingRef.current = next;
     setPlaying(next);
-    setNotice(next ? "Spin playing" : "Spin paused");
   };
+
+  const resetView = () => {
+    orbitRef.current.angle = 0.55; orbitRef.current.view = 0.55; zoomRef.current = 1;
+    frameAsset(fillRef.current, elevationRef.current);
+    setNotice("View reset");
+  };
+  const turnView = (radians: number) => {
+    if (moveRef.current === "turntable") orbitRef.current.view += radians; else orbitRef.current.angle += radians;
+    dirtyRef.current = true;
+  };
+  const zoomView = (factor: number) => {
+    zoomRef.current = Math.max(0.6, Math.min(1.6, zoomRef.current * factor));
+    orbitRef.current.radius = frameRef.current.distance * zoomRef.current;
+    dirtyRef.current = true;
+  };
+  const updateFx = (index: number, change: Partial<FxInstance>) => setFx(fx.map((f, i) => (i === index ? { ...f, ...change } : f)));
 
   const stepWorld = useCallback((delta: number) => {
     const list = shownWorlds.length ? shownWorlds : worldNames;
@@ -1310,241 +1374,283 @@ export function Studio() {
     setNotice(`Surprise: ${next}`);
   }, [shownWorlds, worldNames]);
 
-  // Keyboard: space plays, R resets, [ and ] step worlds, E exports, P posters.
+  // Shortcuts. They stay out of the way of typing, of menus and of system shortcuts such
+  // as Cmd+R, and SPACE still presses a focused button.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key === " ") { e.preventDefault(); changePlaying(); }
-      else if (e.key === "r" || e.key === "R") { orbitRef.current.angle = 0; orbitRef.current.view = 0.55; setNotice("View reset"); }
-      else if (e.key === "[") stepWorld(-1);
-      else if (e.key === "]") stepWorld(1);
-      else if ((e.key === "e" || e.key === "E") && !exporting) startExport();
-      else if (e.key === "p" || e.key === "P") exportPoster();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape" && abortRef.current) { abortRef.current.abort(); return; }
+      const target = e.target as HTMLElement;
+      if (target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.key === " " && target.closest?.("button, a, summary")) return;
+      const key = e.key.toLowerCase();
+      if (key === " ") { e.preventDefault(); changePlaying(); }
+      else if (exporting || e.repeat) return;
+      else if (key === "r") resetView();
+      else if (key === "[") stepWorld(-1);
+      else if (key === "]") stepWorld(1);
+      else if (key === "e") startExport();
+      else if (key === "p") exportPoster();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // A file dropped anywhere loads. Without this, a near miss made the window open the
+  // file itself and the session was gone.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+    const enter = (e: DragEvent) => { if (hasFiles(e)) { depth++; setDraggingFile(true); } };
+    const leave = () => { depth = Math.max(0, depth - 1); if (!depth) setDraggingFile(false); };
+    const over = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
+    const drop = (e: DragEvent) => {
+      depth = 0; setDraggingFile(false);
+      if (!hasFiles(e)) return;
+      const taken = e.defaultPrevented; e.preventDefault();
+      if (taken || busyRef.current) return;
+      const files = Array.from(e.dataTransfer?.files ?? []);
+      const models = files.filter((f) => /\.glb$/i.test(f.name)), images = files.filter((f) => f.type.startsWith("image/") && !/\.svg$/i.test(f.name));
+      const project = files.find((f) => /\.json$/i.test(f.name));
+      if (models.length > 1) { setQueue((q) => [...q, ...models]); setNotice(`${models.length} GLBs queued`); }
+      else if (project) openProjectFile(project);
+      else if (images.length && images.length === files.length) { setTool("wrap"); loadArt(images[0], images[0].name.replace(/\.[a-z0-9]+$/i, "")); }
+      else if (files.length) loadFiles(files);
+    };
+    window.addEventListener("dragenter", enter); window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", over); window.addEventListener("drop", drop);
+    return () => { window.removeEventListener("dragenter", enter); window.removeEventListener("dragleave", leave); window.removeEventListener("dragover", over); window.removeEventListener("drop", drop); };
+  });
+
+  const TOOLS: Array<[Tool, string]> = [["worlds", "Worlds"], ["library", "Library"], ["forge", "Forge"], ["wrap", "Wrap"], ["fx", "FX"]];
+  const libraryItems = library?.[libraryTab] ?? [], find = librarySearch.trim().toLowerCase();
+  const shownItems = find ? libraryItems.filter((i) => `${i.label} ${i.source} ${i.credit}`.toLowerCase().includes(find)) : libraryItems;
+  const wrapSet = (change: Partial<WrapOptions>) => { const next = { ...wrapOptions, ...change }; setWrapOptions(next); if (wrapped) wrapNow(next); };
+  const [outWidth, outHeight] = outputSize(ratio, format === "GIF" ? size : videoSize);
+  const chooseWorld = (name: SceneName) => { setSceneName(name); setNotice(`${name} · ${sceneMeta[name].kicker}`); };
+
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="Spinlab home"><span className="brand-mark">S</span><span>SPINLAB</span><em>V6 · DESKTOP</em></a>
-        <div className="top-actions">
-          <span className="status-dot"><i /> {notice}</span>
-          <button className="ghost-button" onClick={() => fileRef.current?.click()}>{pillIcon("upload")} Load GLB</button>
-          <button className="export-top" onClick={startExport} disabled={exporting}>{exporting ? `${Math.round(progress)}%` : "Export"}</button>
-        </div>
+        <h1 className="brand"><span className="brand-mark" aria-hidden>S</span><span>SPINLAB</span><em>V6 · DESKTOP</em></h1>
+        <p className={`status ${loading || exporting ? "working" : ""}`} role="status"><i aria-hidden />{notice}</p>
+        <ActionButton onClick={() => fileRef.current?.click()} disabled={exporting}>Load a piece</ActionButton>
       </header>
+      <input ref={fileRef} hidden multiple type="file" aria-label="Load a piece" accept=".glb,.gltf,.svg,.bin,.png,.jpg,.jpeg,.webp,.ktx2,model/gltf-binary,image/*" onChange={(e) => { if (e.target.files?.length) loadFiles(e.target.files); e.target.value = ""; }} />
+      <input ref={queueRef} hidden multiple type="file" aria-label="Add GLBs to the queue" accept=".glb,model/gltf-binary" onChange={(e) => {
+        const chosen = Array.from(e.target.files ?? []).filter((item) => /\.glb$/i.test(item.name));
+        e.target.value = "";
+        if (chosen.length) { setQueue((q) => [...q, ...chosen]); setNotice(`${chosen.length} GLB${chosen.length === 1 ? "" : "s"} queued`); }
+      }} />
 
-      <section className="workspace">
-        <aside className="sidebar left-panel">
-          <div className="panel-heading"><span>01</span><div><b>YOUR ASSET</b><small>GLB · UP TO 100 MB</small></div></div>
-          <button
-            className={`dropzone ${draggingFile ? "active" : ""}`}
-            onClick={() => fileRef.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setDraggingFile(true); }}
-            onDragLeave={() => setDraggingFile(false)}
-            onDrop={(e) => { e.preventDefault(); setDraggingFile(false); if (e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); }}
-          >
-            <span className="drop-icon">↗</span><b>DROP YOUR GLB</b><small>or click to browse</small>
-          </button>
-          <input ref={fileRef} hidden multiple type="file" accept=".glb,.bin,.png,.jpg,.jpeg,.webp,.ktx2,model/gltf-binary,image/*" onChange={(e) => e.target.files?.length && loadFiles(e.target.files)} />
-          <div className="asset-card"><span className="asset-thumb">◆</span><div><b>{assetName}</b><small>{assetInfo}</small></div><i className="ready-check">✓</i></div>
-          <div className="queue-card">
-            <div><b>{queue.length ? `${queue.length} IN BATCH QUEUE` : "BATCH QUEUE EMPTY"}</b><small>Every GLB exports with the current world and move</small></div>
-            <div className="queue-buttons">
-              <button onClick={() => queueRef.current?.click()}>+ ADD GLBs</button>
-              <button onClick={() => { setQueue([]); setNotice("Queue cleared"); }} disabled={!queue.length}>CLEAR</button>
-            </div>
+      <section className="workspace" inert={!!fatal}>
+        <aside className="sidebar left-panel" aria-label="Piece and world">
+          <div className="piece-card">
+            <div className="piece-name"><small>On the plinth<span className="tip-tools"><button onClick={() => tipPiece("x")} disabled={exporting} title="Lying down? Tip it a quarter turn">Tip forward</button><button onClick={() => tipPiece("z")} disabled={exporting} title="Lying down? Tip it a quarter turn">Tip sideways</button></span></small><b title={assetName}>{assetName}</b><span title={assetInfo}>{assetInfo}</span></div>
+            {heavy > 0 && <div className="heavy"><span>{countLabel(heavy)} triangles will render slowly.</span><button onClick={lighten} disabled={exporting}>Lighten</button></div>}
+            <DropTarget label="Drop a GLB or SVG, or browse" onPick={() => fileRef.current?.click()} onFiles={(files) => loadFiles(files)} disabled={exporting} />
+            <div className="examples" role="group" aria-label="Built-in examples">{(["Crystal", "Ring", "Relic", "Bloom"] as const).map((item) => <button key={item} onClick={() => loadExample(item)} disabled={exporting}>{item}</button>)}</div>
           </div>
-          <input ref={queueRef} hidden multiple type="file" accept=".glb,model/gltf-binary" onChange={(e) => {
-            const chosen = Array.from(e.target.files ?? []).filter((item) => item.name.toLowerCase().endsWith(".glb"));
-            if (!chosen.length) return;
-            setQueue((current) => [...current, ...chosen]);
-            setNotice(`${chosen.length} queued for batch`);
-          }} />
-          <label className="control-label example-label">QUICK EXAMPLES</label>
-          <div className="example-grid">{(["Crystal", "Ring", "Relic", "Bloom"] as const).map((item) => <button key={item} onClick={() => loadExample(item)}><i>{item === "Crystal" ? "◆" : item === "Ring" ? "◉" : item === "Relic" ? "▰" : "✿"}</i><span>{item}</span></button>)}</div>
 
-          <div className="tabs">
-            {([["worlds", "WORLDS"], ["library", "LIBRARY"], ["forge", "FORGE"], ["wrap", "WRAP"], ["fx", "FX"]] as Array<[Tool, string]>).map(([k, label]) => <button key={k} className={tool === k ? "active" : ""} onClick={() => setTool(k)}>{label}{k === "fx" && fx.length ? ` · ${fx.length}` : ""}</button>)}
+          <div className="tabs" role="tablist" aria-label="Tools" onKeyDown={(e) => {
+            const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (!step) return;
+            const next = TOOLS[(TOOLS.findIndex(([k]) => k === tool) + step + TOOLS.length) % TOOLS.length][0];
+            setTool(next); document.getElementById(`tab-${next}`)?.focus();
+          }}>
+            {TOOLS.map(([k, label]) => <button key={k} id={`tab-${k}`} role="tab" aria-selected={tool === k} aria-controls="tool-panel" tabIndex={tool === k ? 0 : -1} onClick={() => setTool(k)}>{label}{k === "fx" && fx.length ? <sup>{fx.length}</sup> : null}</button>)}
           </div>
-          {tool === "library" && <div>
-            <div className="panel-heading"><span>02</span><div><b>THE LIBRARY</b><small>{library ? `${library.museum.length} MUSEUM SCANS · ${library.wrapped.length} WRAPPED PIECES` : "LOADING…"}</small></div></div>
-            <div className="segmented" style={{ marginBottom: 8 }}><button className={libraryTab === "museum" ? "active" : ""} onClick={() => setLibraryTab("museum")}>CC0 MUSEUMS</button><button className={libraryTab === "wrapped" ? "active" : ""} onClick={() => setLibraryTab("wrapped")}>WRAPPED · IPFS</button></div>
-            <div className="world-tools"><input value={librarySearch} onChange={(e) => setLibrarySearch(e.target.value)} placeholder="Find a piece…" aria-label="Find a piece" /><button onClick={() => { const list = (library?.[libraryTab] ?? []); if (list.length) loadLibraryItem(list[Math.floor(Math.random() * list.length)]); }}>SURPRISE</button></div>
-            <div className="lib-grid">
-              {(library?.[libraryTab] ?? []).filter((i) => !librarySearch.trim() || `${i.label} ${i.source} ${i.credit}`.toLowerCase().includes(librarySearch.trim().toLowerCase())).map((item) => (
-                <button key={item.key} className={libraryKey === item.key ? "selected" : ""} title={`${item.label} · ${item.source} · ${item.license}`} onClick={() => loadLibraryItem(item)}>
-                  <img src={item.thumb} alt="" loading="lazy" /><span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-            <p className="lib-note">{libraryTab === "museum" ? "Scans from Three D Scans, Smithsonian Open Access and Wikimedia Commons, all CC0 or public domain, decimated for the plinth. Credits travel with each piece." : "MLow's WRAPPED pieces, streamed from their IPFS pins. The art is MLow's; the objects underneath are CC0."}</p>
-          </div>}
-          {tool === "forge" && <div>
-            <div className="panel-heading"><span>02</span><div><b>FORGE A PIECE</b><small>SVG FORGE 3D · TYPE · MAKE GLBS</small></div></div>
-            <div className="tool-card">
-              <div className={`tool-drop ${draggingTool === "svg" ? "active" : ""}`} onClick={() => svgRef.current?.click()} onDragOver={(e) => { e.preventDefault(); setDraggingTool("svg"); }} onDragLeave={() => setDraggingTool("")} onDrop={async (e) => { e.preventDefault(); setDraggingTool(""); const f = e.dataTransfer.files?.[0]; if (f) loadSVGText(await f.text(), f.name); }}>DROP AN SVG · EXTRUDE IT</div>
-              <input ref={svgRef} hidden type="file" accept=".svg,image/svg+xml" onChange={async (e) => { const f = e.target.files?.[0]; if (f) loadSVGText(await f.text(), f.name); }} />
-              <small>Fills and strokes become bevelled solids with their colours kept. The SVG Forge 3D pipeline, inside Spinlab.</small>
-            </div>
-            <div className="tool-card">
-              <textarea value={typeText} onChange={(e) => setTypeText(e.target.value)} spellCheck={false} aria-label="Type to forge" />
-              <div className="row"><span>FONT</span><select value={typeFont} onChange={(e) => setTypeFont(e.target.value)} style={{ height: 26, background: "#141418", color: "#f2f0e9", border: "1px solid #2d2d33", borderRadius: 3, fontSize: 9, fontWeight: 900 }}>
-                {[["Helvetica Neue, Helvetica, Arial, sans-serif", "HELVETICA"], ["Impact, Haettenschweiler, sans-serif", "IMPACT"], ["Georgia, Times New Roman, serif", "GEORGIA"], ["Courier New, monospace", "COURIER"], ["Arial Black, Arial, sans-serif", "ARIAL BLACK"], ["Futura, Avenir Next, sans-serif", "FUTURA"], ["Brush Script MT, cursive", "BRUSH"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select></div>
-              <div className="tool-actions"><button className="primary" onClick={() => loadType(typeText, undefined, typeFont)}>↗ FORGE TYPE</button><button onClick={() => { setTypeText("MLOW\n317"); }}>MLOW 317</button></div>
-            </div>
-            <div className="tool-card">
-              <div className="row"><span>DEPTH</span><input type="range" min={0.2} max={3} step={0.05} value={forge.depth} onChange={(e) => { const next = { ...forge, depth: Number(e.target.value) }; setForge(next); forgeNow(next); }} /></div>
-              <div className="row"><span>BEVEL</span><input type="range" min={0} max={1} step={0.05} value={forge.bevel} onChange={(e) => { const next = { ...forge, bevel: Number(e.target.value) }; setForge(next); forgeNow(next); }} /></div>
-              <div className="row"><span>FINISH</span><div className="segmented" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>{(Object.keys(FORGE_MATERIALS) as Array<keyof typeof FORGE_MATERIALS>).map((m) => <button key={m} className={forge.material === m ? "active" : ""} onClick={() => { const next = { ...forge, material: m }; setForge(next); forgeNow(next); }}>{m.toUpperCase()}</button>)}</div></div>
-              <div className="row"><span>COLOUR</span><div style={{ display: "flex", gap: 6, alignItems: "center" }}><input type="color" value={forge.color} onChange={(e) => { const next = { ...forge, color: e.target.value }; setForge(next); forgeNow(next); }} style={{ width: 36, height: 26, border: "1px solid #2d2d33", background: "#141418", borderRadius: 3 }} /><button className={forge.preserveColors ? "active" : ""} style={{ flex: 1, height: 26, fontSize: 8, fontWeight: 900, border: "1px solid #2d2d33", background: forge.preserveColors ? "#282a21" : "#141418", color: forge.preserveColors ? "#c9ff35" : "#77777e", borderRadius: 3, cursor: "pointer" }} onClick={() => { const next = { ...forge, preserveColors: !forge.preserveColors }; setForge(next); forgeNow(next); }}>{forge.preserveColors ? "SVG COLOURS" : "ONE COLOUR"}</button></div></div>
-              <small>Sliders re-forge the last SVG or type live. Save the result as a GLB with the button under MAKE, then wrap it, spin it, or load it anywhere.</small>
-            </div>
-          </div>}
-          {tool === "wrap" && <div>
-            <div className="panel-heading"><span>02</span><div><b>WRAP IN A PAINTING</b><small>~M.TEXTURE~ · SKIN · DRAPE · DISSOLVE</small></div></div>
-            <div className="tool-card">
-              <div className={`tool-drop ${draggingTool === "art" ? "active" : ""}`} onClick={() => artFileRef.current?.click()} onDragOver={(e) => { e.preventDefault(); setDraggingTool("art"); }} onDragLeave={() => setDraggingTool("")} onDrop={(e) => { e.preventDefault(); setDraggingTool(""); const f = e.dataTransfer.files?.[0]; if (f) loadArt(f, f.name.replace(/\.[a-z0-9]+$/i, "")); }}>{artName ? `ART: ${artName.toUpperCase()}` : "DROP A PAINTING · JPG / PNG"}</div>
-              <input ref={artFileRef} hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) loadArt(f, f.name.replace(/\.[a-z0-9]+$/i, "")); }} />
-              <div className="row"><span>MAP</span><div className="segmented five">{(["native", "box", "sphere", "cylinder", "planar"] as WrapOptions["mode"][]).map((m) => <button key={m} className={wrapOptions.mode === m ? "active" : ""} onClick={() => setWrapOptions({ ...wrapOptions, mode: m })}>{m.toUpperCase()}</button>)}</div></div>
-              <div className="row"><span>TILES</span><input type="range" min={1} max={8} step={1} value={wrapOptions.tiles} onChange={(e) => setWrapOptions({ ...wrapOptions, tiles: Number(e.target.value) })} /></div>
-              <div className="row"><span>TREAT</span><div className="segmented">{(["skin", "drape", "dissolve"] as WrapOptions["treatment"][]).map((t) => <button key={t} className={wrapOptions.treatment === t ? "active" : ""} onClick={() => setWrapOptions({ ...wrapOptions, treatment: t })}>{t.toUpperCase()}</button>)}</div></div>
-              {wrapOptions.treatment !== "skin" && <div className="row"><span>AMOUNT</span><input type="range" min={0.2} max={2} step={0.1} value={wrapOptions.amount} onChange={(e) => setWrapOptions({ ...wrapOptions, amount: Number(e.target.value) })} /></div>}
-              <div className="tool-actions"><button className="primary" disabled={!artName} onClick={() => wrapNow(wrapOptions)}>↗ WRAP THE PIECE</button><button disabled={!wrapped} onClick={unwrapNow}>UNWRAP</button></div>
-              <small>Skin lays the painting on. Drape inflates and smooths the form like cloth, with cords. Dissolve erodes it by the painting's own dark passages. All baked, so the GLB carries it.</small>
-            </div>
-          </div>}
-          {tool === "fx" && <div>
-            <div className="panel-heading"><span>02</span><div><b>MOSH LAB FX</b><small>{FX.length} EFFECTS · STACK THEM · FRAME OR PIECE</small></div></div>
-            <div className="tool-card">
-              <div className="fx-add">
-                <select value={fxPick} onChange={(e) => setFxPick(e.target.value)} aria-label="Pick an effect">
-                  {[1, 2, 3, 4, 5].map((stage) => <optgroup key={stage} label={STAGE_NAMES[stage]}>{FX.filter((f) => f.stage === stage).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}
-                </select>
-                <button onClick={() => { const def = fxById(fxPick); if (def) setFx([...fx, { id: def.id, params: fxDefaults(def), target: "frame" }]); }}>+ ADD</button>
-              </div>
-              <div className="tool-actions"><button onClick={() => { const picks = [...FX].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).sort((a, b) => a.stage - b.stage); setFx(picks.map((def) => ({ id: def.id, params: fxRandom(def), target: Math.random() > 0.5 ? "piece" : "frame" }))); setNotice("Moshed"); }}>🎲 SURPRISE MOSH</button><button disabled={!fx.length} onClick={() => setFx([])}>CLEAR ALL</button></div>
-            </div>
-            {fx.map((instance, index) => { const def = fxById(instance.id)!; return (
-              <div className="fx-chip" key={`${instance.id}-${index}`}>
-                <header><b>{def.name}</b><span>
-                  <button className={instance.target === "piece" ? "on" : ""} title="Only the piece" onClick={() => setFx(fx.map((f, i) => i === index ? { ...f, target: f.target === "piece" ? "frame" : "piece" } : f))}>{instance.target === "piece" ? "PIECE" : "FRAME"}</button>
-                  <button title="Dice" onClick={() => setFx(fx.map((f, i) => i === index ? { ...f, params: fxRandom(def) } : f))}>🎲</button>
-                  <button title="Remove" onClick={() => setFx(fx.filter((_, i) => i !== index))}>×</button>
-                </span></header>
-                {def.params.map((p) => (
-                  <div className="fx-param" key={p.k}>
-                    <label title={p.label}>{p.label.toUpperCase()}</label>
-                    {p.type === "select" ? <select value={Number(instance.params[p.k] ?? p.def)} onChange={(e) => setFx(fx.map((f, i) => i === index ? { ...f, params: { ...f.params, [p.k]: Number(e.target.value) } } : f))}>{(p.options ?? []).map((o, k) => <option key={o} value={k}>{o}</option>)}</select>
-                      : p.type === "color" ? <input type="color" value={String(instance.params[p.k] ?? p.def)} onChange={(e) => setFx(fx.map((f, i) => i === index ? { ...f, params: { ...f.params, [p.k]: e.target.value } } : f))} />
-                      : <input type="range" min={p.min} max={p.max} step={p.step} value={Number(instance.params[p.k] ?? p.def)} onChange={(e) => setFx(fx.map((f, i) => i === index ? { ...f, params: { ...f.params, [p.k]: Number(e.target.value) } } : f))} />}
-                    <output>{p.type === "select" ? "" : p.type === "color" ? "" : Number(instance.params[p.k] ?? p.def).toFixed(p.int ? 0 : 2)}</output>
-                  </div>
+          <div id="tool-panel" role="tabpanel" aria-labelledby={`tab-${tool}`} className="tool-panel">
+            {tool === "worlds" && <>
+              <div className="finder"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Find one of ${worldNames.length} worlds`} aria-label="Find a world" /><button onClick={surpriseWorld}>Surprise</button></div>
+              <div className="chips" role="group" aria-label="Filter worlds">{(["All", "Rooms", "Voids", "Arsham", "Hadid", "Wright", "Abloh"] as const).map((v) => <button key={v} aria-pressed={voice === v} onClick={() => setVoice(v)}>{v}</button>)}</div>
+              <div className="card-grid worlds">
+                {shownWorlds.map((name) => (
+                  <button key={name} aria-pressed={sceneName === name} title={`${name} · ${sceneMeta[name].kicker} · after ${sceneMeta[name].lead}`} onClick={() => chooseWorld(name)}>
+                    <img src={`./worlds/${slug(name)}.jpg`} alt="" loading="lazy" style={{ background: `linear-gradient(145deg,${sceneMeta[name].colors[0]},${sceneMeta[name].colors[1]})` }} />
+                    <b>{name}</b><small>{sceneMeta[name].kicker}</small>
+                  </button>
                 ))}
-              </div>); })}
-            <p className="lib-note">Every effect is MOSH LAB's own GLSL, run as a pass on the 3D frame, keyed to the loop so it closes. FRAME moshes everything; PIECE masks it to the thing on the plinth.</p>
-          </div>}
-          {tool === "worlds" && <div>
-          <div className="panel-heading scene-title" style={{ marginTop: 0 }}><span>02</span><div><b>CHOOSE A WORLD</b><small>{worldNames.length} WORLDS · {roomCount} ROTUNDAS · EVERY ANGLE BUILT</small></div></div>
-          <div className="world-tools">
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a world…" aria-label="Find a world" />
-            <button onClick={surpriseWorld} title="A random world">SURPRISE</button>
+              </div>
+              {!shownWorlds.length && <p className="empty">No world matches. <button onClick={() => { setSearch(""); setVoice("All"); }}>Show all</button></p>}
+            </>}
+
+            {tool === "library" && <>
+              <Segmented label="Collection" value={libraryTab} onChange={setLibraryTab} options={[["museum", `Museum scans${library ? ` · ${library.museum.length}` : ""}`], ["wrapped", `WRAPPED${library ? ` · ${library.wrapped.length}` : ""}`]]} />
+              <div className="finder"><input type="search" value={librarySearch} onChange={(e) => setLibrarySearch(e.target.value)} placeholder="Find a piece" aria-label="Find a piece" /><button disabled={!shownItems.length || exporting} onClick={() => loadLibraryItem(shownItems[Math.floor(Math.random() * shownItems.length)])}>Surprise</button></div>
+              {libraryError && <p className="empty">The library did not load. <button onClick={() => loadManifest()}>Try again</button></p>}
+              {!library && !libraryError && <p className="empty">Loading the library…</p>}
+              <div className="card-grid pieces">
+                {shownItems.map((item) => (
+                  <button key={item.key} aria-pressed={libraryKey === item.key} title={`${item.label} · ${item.source} · ${item.license}`} disabled={exporting} onClick={() => loadLibraryItem(item)}>
+                    <img src={item.thumb} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /><b>{item.label}</b>
+                  </button>
+                ))}
+              </div>
+              {library && !shownItems.length && <p className="empty">No piece matches. <button onClick={() => setLibrarySearch("")}>Show all</button></p>}
+              <p className="note">{libraryTab === "museum" ? "Three D Scans, Smithsonian Open Access and Wikimedia Commons. All CC0 or public domain, lightened for the plinth." : "MLow's WRAPPED pieces, streamed from IPFS. The art is MLow's; the objects underneath are CC0."}</p>
+            </>}
+
+            {tool === "forge" && <>
+              <Section title="From type">
+                <textarea value={typeText} onChange={(e) => setTypeText(e.target.value)} spellCheck={false} maxLength={400} aria-label="Words to forge" />
+                <label className="field"><span>Font</span><select value={typeFont} onChange={(e) => { setTypeFont(e.target.value); if (forgeSourceRef.current?.kind === "text") forgeNow(forge, undefined, e.target.value); }}>
+                  {[["Helvetica Neue, Helvetica, Arial, sans-serif", "Helvetica"], ["Impact, Haettenschweiler, sans-serif", "Impact"], ["Georgia, Times New Roman, serif", "Georgia"], ["Courier New, monospace", "Courier"], ["Arial Black, Arial, sans-serif", "Arial Black"], ["Futura, Avenir Next, sans-serif", "Futura"], ["Brush Script MT, cursive", "Brush Script"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select></label>
+                <ActionButton primary disabled={exporting || !typeText.trim()} onClick={() => loadType(typeText, undefined, typeFont)}>Forge type</ActionButton>
+              </Section>
+              <Section title="From an SVG">
+                <DropTarget label="Drop an SVG, or browse" onPick={() => svgRef.current?.click()} onFiles={(files) => loadFiles(files)} disabled={exporting} />
+                <input ref={svgRef} hidden type="file" aria-label="SVG to forge" accept=".svg,image/svg+xml" onChange={(e) => { if (e.target.files?.length) loadFiles(e.target.files); e.target.value = ""; }} />
+              </Section>
+              <Section title="Shape and finish" note="Changes re-forge the last SVG or type.">
+                <Slider label="Depth" min={0.2} max={3} step={0.05} value={forge.depth} onChange={(depth) => reforge({ ...forge, depth })} />
+                <Slider label="Bevel" min={0} max={1} step={0.05} value={forge.bevel} onChange={(bevel) => reforge({ ...forge, bevel })} />
+                <Segmented label="Finish" columns={3} value={forge.material} onChange={(material) => reforge({ ...forge, material })} options={(Object.keys(FORGE_MATERIALS) as Array<keyof typeof FORGE_MATERIALS>).map((m) => [m, m === "holographic" ? "Holo" : m[0].toUpperCase() + m.slice(1)])} />
+                <Segmented label="Colour" value={forge.preserveColors ? "svg" : "one"} onChange={(v) => reforge({ ...forge, preserveColors: v === "svg" })} options={[["svg", "SVG colours"], ["one", "One colour"]]} />
+                <label className="field"><span>Paint</span><input type="color" value={forge.color} onChange={(e) => reforge({ ...forge, color: e.target.value })} /></label>
+              </Section>
+            </>}
+
+            {tool === "wrap" && <Section title="Wrap the piece in a painting" note="Skin lays the painting on. Drape turns the form to cloth, tied with cords. Dissolve eats it away where the painting is dark. All three save into the GLB.">
+              <DropTarget label={artName ? `${artName} · drop another` : "Drop a painting, or browse"} onPick={() => artFileRef.current?.click()} onFiles={(files) => { if (files[0]) loadArt(files[0], files[0].name.replace(/\.[a-z0-9]+$/i, "")); }} disabled={exporting} />
+              <input ref={artFileRef} hidden type="file" aria-label="Painting to wrap with" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) loadArt(f, f.name.replace(/\.[a-z0-9]+$/i, "")); e.target.value = ""; }} />
+              <Segmented label="Treatment" columns={3} value={wrapOptions.treatment} onChange={(treatment) => wrapSet({ treatment })} options={[["skin", "Skin"], ["drape", "Drape"], ["dissolve", "Dissolve"]]} />
+              <Segmented label="Projection" columns={3} value={wrapOptions.mode} onChange={(mode) => wrapSet({ mode })} options={[["box", "Box"], ["sphere", "Sphere"], ["cylinder", "Cylinder"], ["planar", "Planar"], ["native", "Its own UVs"]]} />
+              <Slider label="Tiles" min={1} max={8} step={1} value={wrapOptions.tiles} onChange={(tiles) => setWrapOptions({ ...wrapOptions, tiles })} onCommit={(tiles) => wrapSet({ tiles })} />
+              {wrapOptions.treatment !== "skin" && <Slider label="Amount" min={0.2} max={2} step={0.1} value={wrapOptions.amount} onChange={(amount) => setWrapOptions({ ...wrapOptions, amount })} onCommit={(amount) => wrapSet({ amount })} />}
+              <div className="pair"><ActionButton primary disabled={!artName || exporting} onClick={() => wrapNow(wrapOptions)}>{wrapped ? "Wrap again" : "Wrap the piece"}</ActionButton><ActionButton disabled={!wrapped || exporting} onClick={unwrapNow}>Unwrap</ActionButton></div>
+            </Section>}
+
+            {tool === "fx" && <>
+              <Section title={`${FX.length} effects from MOSH LAB`} note="Stack them. Each one closes with the loop, on the whole frame or on the piece alone.">
+                <div className="finder"><select value={fxPick} onChange={(e) => setFxPick(e.target.value)} aria-label="Effect to add">
+                  {[1, 2, 3, 4, 5].map((stage) => <optgroup key={stage} label={STAGE_NAMES[stage]}>{FX.filter((f) => f.stage === stage).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}
+                </select><button disabled={fx.length >= 12} onClick={() => { const def = fxById(fxPick); if (def) setFx([...fx, { id: def.id, params: fxDefaults(def), target: "frame" }]); }}>Add</button></div>
+                <div className="pair"><ActionButton onClick={() => { const picks = [...FX].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)).sort((a, b) => a.stage - b.stage); setFx(picks.map((def) => ({ id: def.id, params: fxRandom(def), target: Math.random() > 0.5 ? "piece" : "frame" }))); setNotice(picks.map((p) => p.name).join(" + ")); }}>Surprise mosh</ActionButton><ActionButton disabled={!fx.length} onClick={() => setFx([])}>Clear all</ActionButton></div>
+              </Section>
+              {fx.map((instance, index) => { const def = fxById(instance.id)!; return (
+                <Section key={`${instance.id}-${index}`} title={def.name}>
+                  <div className="fx-tools">
+                    <Segmented label={`${def.name} applies to`} hideLabel value={instance.target ?? "frame"} onChange={(target) => updateFx(index, { target })} options={[["frame", "Frame"], ["piece", "Piece"]]} />
+                    <button onClick={() => updateFx(index, { params: fxRandom(def) })}>Dice</button>
+                    <button aria-label={`Remove ${def.name}`} onClick={() => setFx(fx.filter((_, i) => i !== index))}>Remove</button>
+                  </div>
+                  {def.params.map((p) => { const value = instance.params[p.k] ?? p.def, change = (v: number | string) => updateFx(index, { params: { ...instance.params, [p.k]: v } });
+                    return p.type === "select" ? <label className="field" key={p.k}><span>{p.label}</span><select value={Number(value)} onChange={(e) => change(Number(e.target.value))}>{(p.options ?? []).map((o, k) => <option key={o} value={k}>{o}</option>)}</select></label>
+                      : p.type === "color" ? <label className="field" key={p.k}><span>{p.label}</span><input type="color" value={String(value)} onChange={(e) => change(e.target.value)} /></label>
+                      : <Slider key={p.k} label={p.label} min={p.min ?? 0} max={p.max ?? 1} step={p.step ?? 0.01} digits={p.int ? 0 : 2} value={Number(value)} onChange={change} />; })}
+                </Section>); })}
+            </>}
           </div>
-          <div className="chip-row">
-            {(["All", "Rooms", "Voids", "Arsham", "Hadid", "Wright", "Abloh"] as const).map((v) => <button key={v} className={voice === v ? "active" : ""} onClick={() => setVoice(v)}>{v.toUpperCase()}</button>)}
-          </div>
-          <div className="scene-list">
-            {shownWorlds.map((name) => (
-              <button key={name} className={sceneName === name ? "scene-card selected" : "scene-card"} onClick={() => { setSceneName(name); setNotice(`${sceneMeta[name].kicker} loaded`); }}>
-                <span className={`scene-art art-${name.toLowerCase().replaceAll(" ", "-")}`} style={{ "--scene-a": sceneMeta[name].colors[0], "--scene-b": sceneMeta[name].colors[1] } as React.CSSProperties}><strong>{sceneMeta[name].icon}</strong><i /><i /></span>
-                <span><b>{name}</b><small>{sceneMeta[name].kicker} · {sceneMeta[name].lead}</small></span>
-                <em>{String(worldNames.indexOf(name) + 1).padStart(2, "0")}</em>
-              </button>
-            ))}
-            {!shownWorlds.length && <div className="keys">No world matches</div>}
-          </div>
-          </div>}
         </aside>
 
-        <section className="stage-column">
-          <div className={`stage-wrap ratio-${ratio.replace(":", "-")}`}>
-            <div
-              className={`render-stage ${draggingFile ? "file-hover" : ""}`}
-              ref={mountRef}
-              onPointerDown={(e) => { orbitRef.current.dragging = true; orbitRef.current.x = e.clientX; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-              onPointerMove={(e) => { if (!orbitRef.current.dragging) return; const dx = e.clientX - orbitRef.current.x; if (moveRef.current === "turntable") orbitRef.current.view -= dx * 0.008; else orbitRef.current.angle -= dx * 0.008; orbitRef.current.x = e.clientX; }}
-              onPointerUp={() => { orbitRef.current.dragging = false; }}
-              onWheel={(e) => { const d = frameRef.current.distance; orbitRef.current.radius = Math.max(d * 0.7, Math.min(d * 1.5, orbitRef.current.radius + e.deltaY * 0.006)); }}
-              onDragOver={(e) => { e.preventDefault(); setDraggingFile(true); }}
-              onDragLeave={() => setDraggingFile(false)}
-              onDrop={(e) => { e.preventDefault(); setDraggingFile(false); if (e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); }}
-              aria-label="Interactive 3D preview. Drag to orbit and scroll to zoom."
-            />
-            <div className="stage-label"><span>LIVE</span><b>{sceneMeta[sceneName].room ? "ROOM" : "WORLD"} · {sceneName.toUpperCase()} / {move.toUpperCase()} · {look.toUpperCase()} · {lens.toUpperCase()}</b></div>
-            <div className="stage-tip">SAFE 360 · AUTO-HIDES BLOCKERS · DRAG TO ORBIT · [ ] WORLDS · SPACE PLAYS</div>
-            <div className="corner corner-a" /><div className="corner corner-b" />
+        <section className="stage-column" aria-label="Stage">
+          <div className="stage-fit">
+            <div className="stage-wrap" style={{ "--ratio": ratio.replace(":", " / "), "--ratio-n": outWidth / outHeight } as React.CSSProperties}>
+              <div
+                className="render-stage" ref={mountRef} tabIndex={0} role="application"
+                aria-label="3D preview. Arrow keys turn the view, plus and minus zoom, space plays or pauses."
+                onKeyDown={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.altKey) return;
+                  if (e.key === "ArrowLeft") turnView(-0.08); else if (e.key === "ArrowRight") turnView(0.08);
+                  else if (e.key === "+" || e.key === "=") zoomView(0.95); else if (e.key === "-") zoomView(1.05); else return;
+                  e.preventDefault();
+                }}
+                onPointerDown={(e) => { if (e.button) return; orbitRef.current.dragging = true; orbitRef.current.x = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
+                onPointerMove={(e) => { if (!orbitRef.current.dragging) return; turnView((orbitRef.current.x - e.clientX) * 0.008); orbitRef.current.x = e.clientX; }}
+                onLostPointerCapture={() => { orbitRef.current.dragging = false; }}
+                onWheel={(e) => zoomView(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0015))}
+              />
+              {draggingFile && <div className="drop-veil">Drop to load</div>}
+              {exporting && <div className="render-veil">Rendering {Math.round(progress)}%</div>}
+            </div>
           </div>
-
           <div className="transport">
-            <button className="play-button" onClick={changePlaying} aria-label={playing ? "Pause preview" : "Play preview"}>{pillIcon(playing ? "pause" : "play")}</button>
-            <div className="timeline"><div className="time-labels"><b>00:00</b><span>{moveMeta[move].label.toUpperCase()} · CLOSED LOOP</span><b>00:0{duration}</b></div><div className={`track ${playing ? "running" : ""}`} style={{ "--loop-duration": `${duration}s` } as React.CSSProperties}><i /></div></div>
-            <button className="mini-button" onClick={() => { orbitRef.current.angle = 0; orbitRef.current.view = 0.55; setNotice("View reset"); }}>↻</button>
+            <button className="play-button" onClick={changePlaying} disabled={exporting} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
+            <span ref={scrubTimeRef} className="time">0.0 s</span>
+            <input ref={scrubRef} className="scrub" type="range" min={0} max={1} step={0.001} defaultValue={0} disabled={exporting} aria-label="Position in the loop" onChange={(e) => { if (playingRef.current) changePlaying(); orbitRef.current.angle = Number(e.target.value) * Math.PI * 2; dirtyRef.current = true; }} />
+            <span className="time">{duration.toFixed(1)} s</span>
+            <button className="text-button" onClick={resetView} disabled={exporting}>Reset view</button>
           </div>
+          <p className="stage-caption"><b>{sceneName}</b> {sceneMeta[sceneName].kicker}<span className="keys"><kbd>Space</kbd> play <kbd>[</kbd> <kbd>]</kbd> worlds <kbd>E</kbd> export <kbd>P</kbd> poster <kbd>R</kbd> reset</span></p>
         </section>
 
-        <aside className="sidebar right-panel">
-          <div className="panel-heading"><span>03</span><div><b>DIRECT THE SHOT</b><small>OUTPUT CONTROLS</small></div></div>
-          <label className="control-label">FORMAT</label>
-          <div className="segmented"><button className={format === "GIF" ? "active" : ""} onClick={() => setFormat("GIF")}>GIF</button><button className={format === "VIDEO" ? "active" : ""} onClick={() => setFormat("VIDEO")}>VIDEO · MP4</button></div>
-          <label className="control-label">ASPECT RATIO</label>
-          <div className="ratio-grid">{(["1:1", "9:16", "16:9"] as Ratio[]).map((r) => <button key={r} className={ratio === r ? "active" : ""} onClick={() => setRatio(r)}><i className={`shape shape-${r.replace(":", "-")}`} />{r}</button>)}</div>
-          <label className="control-label">DURATION · ONE FULL TURN</label>
-          <div className="duration-row">{[3, 4, 5, 6, 8].map((value) => <button key={value} className={duration === value ? "active" : ""} onClick={() => setDuration(value)}>{value}S</button>)}</div>
-          <label className="control-label">CAMERA MOVE</label>
-          <div className="move-grid">
-            {(Object.keys(moveMeta) as CameraMove[]).map((kind) => (
-              <button key={kind} className={move === kind ? "move-card active" : "move-card"} onClick={() => { setMove(kind); setNotice(`${moveMeta[kind].label} armed`); }}>
-                <span className="orbit-symbol">{moveMeta[kind].icon}</span>
-                <div><b>{moveMeta[kind].label}</b><small>{moveMeta[kind].blurb}</small></div>
-              </button>
-            ))}
+        <aside className="sidebar right-panel" aria-label="Shot and export">
+          <div className="right-scroll">
+            <Section title="Shot">
+              <Group label="Camera move"><div className="move-grid">
+                {(Object.keys(moveMeta) as CameraMove[]).map((kind) => <button key={kind} aria-pressed={move === kind} onClick={() => setMove(kind)}><b>{moveMeta[kind].label}</b><small>{moveMeta[kind].blurb}</small></button>)}
+              </div></Group>
+              <Segmented label="Shape" columns={3} value={ratio} onChange={setRatio} options={[["1:1", "1:1"], ["9:16", "9:16"], ["16:9", "16:9"]]} />
+              <Segmented label="Length, one full turn" columns={5} value={duration} onChange={setDuration} options={[3, 4, 5, 6, 8].map((v) => [v, `${v} s`])} />
+            </Section>
+            <Section title="Look">
+              <Segmented label="Film" hint={lookMeta[look].blurb} columns={3} value={look} onChange={setLook} options={[["AgX", "AgX"], ["ACES", "ACES"], ["Neutral", "Neutral"]]} />
+              <Segmented label="Lens" hint={lensMeta[lens].blurb} columns={3} value={lens} onChange={setLens} options={[["deep", "f/16"], ["portrait", "f/2.8"], ["macro", "f/1.4"]]} />
+              <Segmented label="Grain" columns={3} value={grain} onChange={setGrain} options={[[0, "Clean"], [1, "Fine"], [2, "Film"]]} />
+              <div className="switches">
+                <label><input type="checkbox" checked={ao} onChange={(e) => setAo(e.target.checked)} /> Soft contact shadows</label>
+                <label><input type="checkbox" checked={float} onChange={(e) => setFloat(e.target.checked)} /> Piece floats</label>
+                <label><input type="checkbox" checked={spin || move === "turntable"} disabled={move === "turntable"} onChange={(e) => setSpin(e.target.checked)} /> Piece spins</label>
+                <label><input type="checkbox" checked={brand} onChange={(e) => setBrand(e.target.checked)} /> MLOW house marks</label>
+              </div>
+            </Section>
+            <details className="fold"><summary>Photos in the room <span>{photoEggs.length ? `${photoEggs.length} of ${EGG_LIMIT}` : "none"}</span></summary>
+              <p className="note">{eggMode === "plinth" ? "Photos stand round the piece on the plinth." : `This world has ${eggSlots} frame${eggSlots === 1 ? "" : "s"}. ${eggMode === "both" ? "The rest stand round the plinth." : "Extra photos stay out."}`}</p>
+              <Segmented label="Hang them" columns={3} value={eggMode} onChange={setEggMode} options={[["both", "Both"], ["room", "Room"], ["plinth", "Plinth"]]} />
+              {photoEggs.length > 0 && <div className="egg-thumbs">{photoEggs.map((egg, index) => <button key={`${egg.name}-${index}`} aria-label={`Remove ${egg.name}`} title={`Remove ${egg.name}`} onClick={() => setPhotoEggs((list) => list.filter((_, k) => k !== index))}><img src={egg.dataUrl} alt="" /><i aria-hidden>×</i></button>)}</div>}
+              <div className="pair"><ActionButton onClick={() => photoRef.current?.click()} disabled={photoEggs.length >= EGG_LIMIT}>Add photos</ActionButton><ActionButton onClick={() => setPhotoEggs([])} disabled={!photoEggs.length}>Clear</ActionButton></div>
+              <input ref={photoRef} hidden multiple type="file" aria-label="Photos to hang" accept="image/*" onChange={(e) => { if (e.target.files?.length) addPhotoEggs(e.target.files); e.target.value = ""; }} />
+            </details>
+            <details className="fold" open={queue.length > 0 || undefined}><summary>Batch queue <span>{queue.length || "empty"}</span></summary>
+              <p className="note">Every GLB in the queue renders with this world, move and format.</p>
+              {queue.length > 0 && <ul className="queue">{queue.map((file, index) => <li key={`${file.name}-${index}`}><span>{file.name}</span><button aria-label={`Remove ${file.name}`} disabled={exporting} onClick={() => setQueue((q) => q.filter((_, i) => i !== index))}>×</button></li>)}</ul>}
+              <div className="pair"><ActionButton disabled={exporting} onClick={() => queueRef.current?.click()}>Add GLBs</ActionButton><ActionButton disabled={!queue.length || exporting} onClick={() => setQueue([])}>Clear</ActionButton></div>
+            </details>
+            <details className="fold"><summary>Project file <span>{saved === "failed" ? "autosave failed" : saved === "saved" ? "autosaved" : ""}</span></summary>
+              <p className="note">{saved === "failed" ? "This device refused the autosave, so save a file to keep your work." : "Settings, photos and effects save on this device as you work. Library and forged pieces come back too; load your own GLB again."}</p>
+              <div className="pair"><ActionButton onClick={saveProjectFile}>Save a file</ActionButton><ActionButton onClick={() => projectRef.current?.click()} disabled={exporting}>Open</ActionButton></div>
+              <input ref={projectRef} hidden type="file" aria-label="Project file to open" accept=".json" onChange={(e) => { if (e.target.files?.[0]) openProjectFile(e.target.files[0]); e.target.value = ""; }} />
+            </details>
           </div>
-          <label className="control-label">THE LOOK · {lookMeta[look].blurb.toUpperCase()}</label>
-          <div className="realism">
-            <div className="realism-row"><span>FILM</span><div className="segmented">{(Object.keys(lookMeta) as Look[]).map((k) => <button key={k} className={look === k ? "active" : ""} onClick={() => setLook(k)}>{k.toUpperCase()}</button>)}</div></div>
-            <div className="realism-row"><span>LENS</span><div className="segmented">{(Object.keys(lensMeta) as Lens[]).map((k) => <button key={k} className={lens === k ? "active" : ""} title={lensMeta[k].blurb} onClick={() => setLens(k)}>{k === "deep" ? "F/16" : k === "portrait" ? "F/2.8" : "F/1.4"}</button>)}</div></div>
-            <div className="realism-row"><span>SHADOWS</span><div className="segmented two"><button className={ao ? "active" : ""} onClick={() => setAo(true)}>AMBIENT OCCLUSION</button><button className={!ao ? "active" : ""} onClick={() => setAo(false)}>OFF</button></div></div>
-            <div className="realism-row"><span>GRAIN</span><div className="segmented">{[0, 1, 2].map((g) => <button key={g} className={grain === g ? "active" : ""} onClick={() => setGrain(g)}>{g === 0 ? "CLEAN" : g === 1 ? "FINE" : "FILM"}</button>)}</div></div>
-            <div className="realism-row"><span>PIECE</span><div className="segmented two"><button className={float ? "active" : ""} onClick={() => setFloat(!float)}>{float ? "FLOATING" : "STILL"}</button><button className={spin ? "active" : ""} onClick={() => setSpin(!spin)}>{spin ? "SPINNING" : "FIXED"}</button></div></div>
+          <div className="export-dock">
+            <Segmented label="Format" hideLabel value={format} onChange={setFormat} options={[["GIF", "GIF"], ["VIDEO", "Video"]]} disabled={exporting} />
+            {format === "GIF" ? <>
+              <Segmented label="Size" inline columns={4} value={size} onChange={setSize} options={[360, 480, 640, 800].map((v) => [v, String(v)])} disabled={exporting} />
+              <Segmented label="Frames / s" inline columns={4} value={fps} onChange={setFps} options={[12, 18, 24, 30].map((v) => [v, String(v)])} disabled={exporting} />
+            </> : <>
+              <Segmented label="Size" inline columns={3} value={videoSize} onChange={setVideoSize} options={[720, 1080, 1440].map((v) => [v, String(v)])} disabled={exporting} />
+              <Segmented label="Frames / s" inline columns={3} value={videoFps} onChange={setVideoFps} options={[24, 30, 60].map((v) => [v, String(v)])} disabled={exporting} />
+            </>}
+            {exporting
+              ? <button className="make-button cancel" onClick={() => abortRef.current?.abort()}><span>Cancel · {Math.round(progress)}%</span><em style={{ width: `${progress}%` }} /></button>
+              : <button className="make-button" onClick={startExport} disabled={loading}><span>{queue.length ? `Export ${queue.length} ${format === "GIF" ? "GIF" : "video"}${queue.length === 1 ? "" : "s"}` : `Export ${format === "GIF" ? "GIF" : "video"}`}</span><small>{outWidth}×{outHeight} · {duration} s</small></button>}
+            <div className="pair"><ActionButton onClick={exportPoster} disabled={exporting || loading}>Poster PNG</ActionButton><ActionButton onClick={saveGLB} disabled={exporting || loading}>Piece as GLB</ActionButton></div>
           </div>
-          <label className="control-label">QUALITY</label>
-          <div className="duration-row">{[360, 480, 640, 800].map((value) => <button key={value} className={size === value ? "active" : ""} onClick={() => setSize(value)}>{value}P</button>)}</div>
-          <div className="duration-row">{[12, 18, 24, 30].map((value) => <button key={value} className={fps === value ? "active" : ""} onClick={() => setFps(value)}>{value} FPS</button>)}</div>
-          <label className="control-label">HOUSE MARKS</label>
-          <div className="segmented"><button className={brand ? "active" : ""} onClick={() => { setBrand(true); setNotice("MLOW eye and “PLINTH” strap on"); }}>ON</button><button className={!brand ? "active" : ""} onClick={() => { setBrand(false); setNotice("House marks off, orange strap stays"); }}>OFF</button></div>
-          <label className="control-label">PHOTO EASTER EGGS</label>
-          <div className="egg-card"><div><b>{photoEggs.length}/{EGG_LIMIT} PHOTOS</b><small>{eggMode === "plinth" ? "Standing round the piece on the plinth" : eggMode === "room" ? `${Math.min(photoEggs.length, eggSlots)} of this world's ${eggSlots} frames` : `${Math.min(photoEggs.length, eggSlots)} in the room's frames, the rest round the plinth`}</small></div><button onClick={() => photoRef.current?.click()} disabled={photoEggs.length >= EGG_LIMIT}>+ ADD</button></div>
-          <div className="segmented">{(["both", "room", "plinth"] as EggMode[]).map((m) => <button key={m} className={eggMode === m ? "active" : ""} onClick={() => setEggMode(m)}>{m === "both" ? "ROOM + PLINTH" : m.toUpperCase()}</button>)}</div>
-          {photoEggs.length > 0 && <div className="egg-thumbs">{photoEggs.map((egg, index) => <button key={`${egg.name}-${index}`} title={`Remove ${egg.name}`} onClick={() => setPhotoEggs((list) => list.filter((_, k) => k !== index))}><img src={egg.dataUrl} alt={egg.name} /><i>×</i></button>)}<button className="egg-clear" onClick={() => setPhotoEggs([])}>CLEAR</button></div>}
-          <input ref={photoRef} hidden multiple type="file" accept="image/*" onChange={(e) => e.target.files?.length && addPhotoEggs(e.target.files)} />
-          <label className="control-label">PERMANENT PROJECT</label>
-          <div className="project-buttons"><button onClick={saveProjectFile}>↓ SAVE NEW FILE</button><button onClick={() => projectRef.current?.click()}>↗ OPEN</button></div>
-          <input ref={projectRef} hidden type="file" accept=".json,.spinlab.json" onChange={(e) => e.target.files?.[0] && openProjectFile(e.target.files[0])} />
-          <div className="autosave-line"><i /> AUTO-SAVED ON THIS DEVICE</div>
-          <div className="quality-note"><b>{format === "GIF" ? `${size}P CLOSED LOOP` : "FRAME-EXACT MP4 / WEBM"}</b><span>{format === "GIF" ? `${fps} FPS · ${Math.round(duration * fps)} FRAMES` : `30 FPS · ${duration * 30} FRAMES · 16 MBPS`}</span></div>
-          <button className="make-button" onClick={startExport} disabled={exporting}><span>{exporting ? `RENDERING ${Math.round(progress)}%` : queue.length ? `MAKE ${queue.length} GIFS` : `MAKE ${format === "GIF" ? "GIF" : "VIDEO"}`}</span><i>↗</i><em style={{ width: `${progress}%` }} /></button>
-          <div className="poster-row"><button onClick={exportPoster} disabled={exporting}>↓ POSTER PNG · 2×</button><button onClick={saveGLB} disabled={exporting}>↓ SAVE PIECE AS GLB</button></div>
-          <div className="keys"><b>SPACE</b> play · <b>[ ]</b> worlds · <b>E</b> export · <b>P</b> poster · <b>R</b> reset</div>
-          <p className="privacy">Models, settings, and photo easter eggs stay on this device. Every manual save creates a new timestamped project file.</p>
         </aside>
       </section>
-      <footer><span>SPINLAB V6 / HYPE ENGINE</span><span>{worldNames.length} WORLDS · FORGE · WRAP · {FX.length} MOSH FX · LIBRARY · CLOSED LOOPS · HEADLESS BATCH</span></footer>
+      {fatal && <div className="fatal" role="alert"><p>{fatal}</p><ActionButton primary onClick={() => window.location.reload()}>Reload</ActionButton></div>}
     </main>
   );
+}
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const countLabel = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
+
+/** Fetch a piece. An IPFS one tries a second gateway when the first is slow or refuses. */
+async function fetchPiece(url: string) {
+  const cid = url.match(/\/ipfs\/(.+)$/)?.[1];
+  const sources = cid ? [url, `https://ipfs.io/ipfs/${cid}`, `https://dweb.link/ipfs/${cid}`] : [url];
+  let last: unknown;
+  for (const source of sources) {
+    try {
+      const response = await fetch(source, { signal: AbortSignal.timeout(cid ? 30_000 : 60_000) });
+      if (!response.ok) throw new Error(`the server answered ${response.status}`);
+      return await response.arrayBuffer();
+    } catch (error) { last = error; }
+  }
+  throw last instanceof DOMException ? new Error("the server took too long") : last instanceof TypeError ? new Error("no connection") : last;
 }
 
 /** Shrink a photo to 1024 px on its longest side, JPEG. Keeps 36 eggs light. */
@@ -1560,9 +1666,17 @@ async function shrinkPhoto(dataUrl: string, max = 1024) {
   return c.toDataURL("image/jpeg", 0.86);
 }
 
-function gifName(asset: string, scene: string, move: CameraMove) {
+/** The site build replaces this with MLow's mark. The desktop app leaves frames clean. */
+function stampFrame(ctx: CanvasRenderingContext2D, width: number, height: number) { void ctx; void width; void height; }
+
+const messageOf = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message.slice(0, 120) : fallback);
+
+/** Batch: a step that failed must stop its job, or the clip shows the piece before it. */
+function mustPass(problem: string | null) { if (problem) throw new Error(problem); }
+
+function exportName(asset: string, scene: string, move: CameraMove, ext: string) {
   const clean = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `${clean(asset) || "asset"}__${clean(scene)}__${move}.gif`;
+  return `${clean(asset) || "asset"}__${clean(scene)}__${move}.${ext}`;
 }
 
 function download(blob: Blob, filename: string) {

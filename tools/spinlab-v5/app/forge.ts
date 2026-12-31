@@ -9,7 +9,9 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
-import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { MeshoptSimplifier } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
+import { bakeMatrix, flipWinding, isMesh, plainGeometry, triangles } from "./pieces";
 
 export const FORGE_MATERIALS = {
   plastic: { metalness: 0, roughness: 0.28, transmission: 0, clearcoat: 0.6 },
@@ -123,20 +125,24 @@ function extrudeEntries(entries: Entry[], options: ForgeOptions, name: string) {
     depth, bevelEnabled: options.bevel > 0, bevelThickness: bevelSize * 0.85, bevelSize, bevelOffset: 0,
     bevelSegments: Math.max(1, Math.round(1 + options.bevel * 5)), curveSegments: Math.max(4, Math.round(options.quality)), steps: 1,
   };
-  const raw = entries.map((entry) => { const g = new THREE.ExtrudeGeometry(entry.shape, settings); g.computeVertexNormals(); return { geometry: g, entry }; });
-  const merged = mergeGeometries(raw.map((r) => r.geometry.clone()), false);
-  if (!merged) throw new Error("The paths could not be merged into a solid");
-  merged.computeBoundingBox();
-  const center = merged.boundingBox!.getCenter(new THREE.Vector3()), size = merged.boundingBox!.getSize(new THREE.Vector3());
+  const raw = entries.map((entry) => ({ geometry: new THREE.ExtrudeGeometry(entry.shape, settings), entry }));
+  const bounds = new THREE.Box3();
+  raw.forEach(({ geometry }) => { geometry.computeBoundingBox(); bounds.union(geometry.boundingBox!); });
+  const center = bounds.getCenter(new THREE.Vector3()), size = bounds.getSize(new THREE.Vector3());
   const k = 4 / Math.max(size.x, size.y, size.z, 0.0001);
-  merged.dispose();
+  // Later SVG paths are drawn over earlier ones. Give each a hair more depth, front and
+  // back, or overlapping shapes share one plane and flicker.
+  const lift = Math.min(0.02, 0.3 / entries.length);
   const group = new THREE.Group();
   group.name = name;
   raw.forEach(({ geometry, entry }, i) => {
     geometry.translate(-center.x, -center.y, -center.z);
-    geometry.scale(k, -k, k);
-    geometry.computeBoundingBox(); geometry.computeBoundingSphere(); geometry.computeVertexNormals();
-    const mesh = new THREE.Mesh(geometry, forgeMaterial(options, entry.color, entry.opacity));
+    // SVG's y runs down. Mirroring it turns the solid inside out, so turn it back.
+    geometry.scale(k, -k, k * (1 + i * lift));
+    const solid = toCreasedNormals(flipWinding(geometry), 0.6);
+    if (solid !== geometry) geometry.dispose();
+    solid.computeBoundingBox(); solid.computeBoundingSphere();
+    const mesh = new THREE.Mesh(solid, forgeMaterial(options, entry.color, entry.opacity));
     mesh.name = `${name}_${String(i + 1).padStart(3, "0")}`;
     mesh.castShadow = true; mesh.receiveShadow = true;
     group.add(mesh);
@@ -217,8 +223,11 @@ export function textToGroup(text: string, incoming: Partial<TypeOptions> = {}) {
   const options = { ...TYPE_DEFAULTS, ...incoming };
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   if (!lines.length) throw new Error("Type something first");
-  const size = 220, pad = 40;
-  const probe = document.createElement("canvas").getContext("2d")!;
+  if (text.length > 400) throw new Error("Keep the type under 400 characters");
+  const pad = 40, probe = document.createElement("canvas").getContext("2d")!;
+  // 220 px letters, smaller for a long line so the tracing canvas stays within bounds.
+  probe.font = `${options.weight} 220px ${options.font}`;
+  const size = Math.max(24, Math.min(220, Math.floor((220 * 6000) / Math.max(1, ...lines.map((l) => probe.measureText(l).width))), Math.floor(6000 / lines.length)));
   probe.font = `${options.weight} ${size}px ${options.font}`;
   const width = Math.ceil(Math.max(...lines.map((l) => probe.measureText(l).width))) + pad * 2;
   const height = Math.ceil(lines.length * size * options.lineHeight) + pad * 2;
@@ -231,16 +240,17 @@ export function textToGroup(text: string, incoming: Partial<TypeOptions> = {}) {
   const mask = new Uint8Array(width * height);
   for (let i = 0; i < width * height; i++) mask[i] = data[i * 4] > 127 ? 1 : 0;
   const contours = traceContours(mask, width, height).map((pts) => smooth(simplify(pts, 1.6), 1));
-  // Outer contours and holes: a contour is a hole if its first point sits inside another.
+  // The tracer walks a solid one way round and a hole the other, so the sign of the area
+  // tells them apart. A hole belongs to the smallest solid round it: the dot inside an @ or
+  // a © is its own solid, not a hole in a hole.
   const area = (pts: Array<[number, number]>) => { let a = 0; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; a += x1 * y2 - x2 * y1; } return a / 2; };
   const containsPoint = (poly: Array<[number, number]>, [px, py]: [number, number]) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit; } return hit; };
-  const sorted = contours.map((pts) => ({ pts, area: Math.abs(area(pts)) })).sort((a, b) => b.area - a.area);
-  const shapes: Array<{ shape: THREE.Shape; holes: THREE.Path[] }> = [];
-  for (const { pts } of sorted) {
-    const owner = shapes.find((s) => containsPoint(s.shape.getPoints(1).map((p) => [p.x, p.y] as [number, number]), pts[0]));
-    if (owner) { const hole = new THREE.Path(pts.map(([x, y]) => new THREE.Vector2(x, y))); owner.holes.push(hole); owner.shape.holes.push(hole); }
-    else { const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); shapes.push({ shape, holes: [] }); }
+  const traced = contours.filter((pts) => pts.length > 2).map((pts) => ({ pts, area: area(pts) }));
+  const shapes = traced.filter((c) => c.area > 0).sort((a, b) => a.area - b.area).map((c) => ({ ...c, shape: new THREE.Shape(c.pts.map(([x, y]) => new THREE.Vector2(x, y))) }));
+  for (const hole of traced.filter((c) => c.area < 0)) {
+    shapes.find((s) => s.area > -hole.area && containsPoint(s.pts, hole.pts[0]))?.shape.holes.push(new THREE.Path(hole.pts.map(([x, y]) => new THREE.Vector2(x, y))));
   }
+  if (!shapes.length) throw new Error("That text has no shapes to forge");
   const entries: Entry[] = shapes.map(({ shape }) => ({ shape, color: options.color, opacity: 1 }));
   return extrudeEntries(entries, { ...options, quality: 6 }, "Type");
 }
@@ -252,8 +262,8 @@ export async function groupToGLB(root: THREE.Object3D): Promise<ArrayBuffer> {
   const out = new THREE.Group(); out.name = "Spinlab_Piece";
   root.updateWorldMatrix(true, true);
   root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || !o.visible) return;
-    const geometry = o.geometry.clone(); geometry.applyMatrix4(o.matrixWorld);
+    if (!isMesh(o) || !o.visible) return;
+    const geometry = bakeMatrix(plainGeometry(o), o.matrixWorld);
     const materials = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => { const c = m.clone(); for (const t of ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap"] as const) { const tex = (c as unknown as Record<string, THREE.Texture | null>)[t]; if (tex && !tex.userData.mimeType) tex.userData.mimeType = "image/jpeg"; } return c; });
     const mesh = new THREE.Mesh(geometry, materials.length === 1 ? materials[0] : materials);
     mesh.name = o.name || "Spinlab_Mesh";
@@ -269,88 +279,92 @@ export async function groupToGLB(root: THREE.Object3D): Promise<ArrayBuffer> {
 
 // --- Decimation ---------------------------------------------------------------
 
+/** The simplifier is a small WASM module. Await this once before thinning anything. */
+export const simplifierReady = () => MeshoptSimplifier.ready;
+
 /**
- * Vertex clustering: snap vertices to a grid, merge the ones that land together,
- * drop the triangles that collapse. Linear time, so 150k-triangle museum scans come
- * down to a budget in a second. The grid is searched for the size that lands near the
- * target. Normals are recomputed; UVs are averaged per cell.
+ * Thin a mesh by collapsing edges, meshoptimizer's quadric method. The first version
+ * averaged vertices on a grid, which folded the two walls of a thin bone into one and
+ * left the skulls full of black holes. Texture coordinates and colours weigh in, so a
+ * seam stays put; if a mesh is too broken to reach the budget, it is left heavier.
  */
 export function decimateGeometry(geometry: THREE.BufferGeometry, targetTriangles: number) {
-  const src = geometry.index ? geometry : mergeVertices(geometry, 1e-6);
-  const pos = src.attributes.position as THREE.BufferAttribute;
-  const uv = src.attributes.uv as THREE.BufferAttribute | undefined;
-  // Every other per-vertex attribute (vertex colours above all: a scan with COLOR_0 and a
-  // vertexColors material renders black without it) is averaged per cell too.
-  const extras = Object.entries(src.attributes).filter(([name]) => !["position", "normal", "uv"].includes(name)).map(([name, attr]) => ({ name, attr: attr as THREE.BufferAttribute }));
-  const index = src.index!;
-  const triCount = index.count / 3;
-  if (triCount <= targetTriangles) return geometry;
-  src.computeBoundingBox();
-  const bb = src.boundingBox!, size = bb.getSize(new THREE.Vector3());
-  const maxSide = Math.max(size.x, size.y, size.z) || 1;
-  const build = (cells: number) => {
-    const cell = maxSide / cells;
-    const ids = new Int32Array(pos.count);
-    const map = new Map<string, number>();
-    const sums: number[] = [], counts: number[] = [], uvs: number[] = [];
-    const extraSums = extras.map(() => [] as number[]);
-    for (let i = 0; i < pos.count; i++) {
-      const kx = Math.floor((pos.getX(i) - bb.min.x) / cell), ky = Math.floor((pos.getY(i) - bb.min.y) / cell), kz = Math.floor((pos.getZ(i) - bb.min.z) / cell);
-      const key = `${kx},${ky},${kz}`;
-      let id = map.get(key);
-      if (id === undefined) { id = counts.length; map.set(key, id); sums.push(0, 0, 0); counts.push(0); uvs.push(0, 0); extras.forEach((e, k) => { for (let c = 0; c < e.attr.itemSize; c++) extraSums[k].push(0); }); }
-      ids[i] = id;
-      sums[id * 3] += pos.getX(i); sums[id * 3 + 1] += pos.getY(i); sums[id * 3 + 2] += pos.getZ(i); counts[id]++;
-      if (uv) { uvs[id * 2] += uv.getX(i); uvs[id * 2 + 1] += uv.getY(i); }
-      extras.forEach((e, k) => { const n = e.attr.itemSize; for (let c = 0; c < n; c++) extraSums[k][id * n + c] += e.attr.getComponent(i, c); });
-    }
-    const tris: number[] = [];
-    for (let t = 0; t < triCount; t++) {
-      const a = ids[index.getX(t * 3)], b = ids[index.getX(t * 3 + 1)], c = ids[index.getX(t * 3 + 2)];
-      if (a !== b && b !== c && a !== c) tris.push(a, b, c);
-    }
-    return { ids, sums, counts, uvs, tris, extraSums };
-  };
-  // Binary search the grid for the target.
-  let lo = 8, hi = 512, best = build(64);
-  for (let k = 0; k < 7; k++) {
-    const mid = Math.round((lo + hi) / 2);
-    const r = build(mid);
-    if (r.tris.length / 3 > targetTriangles) hi = mid; else lo = mid;
-    if (Math.abs(r.tris.length / 3 - targetTriangles) < Math.abs(best.tris.length / 3 - targetTriangles)) best = r;
+  if (triangles(geometry) <= targetTriangles) return geometry;
+  const loose = geometry.clone();
+  // Normals split every facet's corners. They are made again below, so weld without them.
+  loose.deleteAttribute("normal"); loose.deleteAttribute("tangent");
+  const src = mergeVertices(loose, 1e-6);
+  loose.dispose();
+  const pos = src.attributes.position as THREE.BufferAttribute, count = pos.count;
+  const flat = (a: THREE.BufferAttribute) => { const out = new Float32Array(count * a.itemSize); for (let i = 0; i < count; i++) for (let c = 0; c < a.itemSize; c++) out[i * a.itemSize + c] = a.getComponent(i, c); return out; };
+  const positions = flat(pos), index = Uint32Array.from(src.index!.array).subarray(0, Math.floor(src.index!.count / 3) * 3);
+  const soft = (["uv", "color"] as const).filter((n) => src.attributes[n]).map((n) => ({ data: flat(src.attributes[n] as THREE.BufferAttribute), size: src.attributes[n].itemSize, weight: n === "uv" ? 1 : 0.5 }));
+  const stride = soft.reduce((a, x) => a + x.size, 0), target = Math.max(1, Math.floor(targetTriangles)) * 3;
+  let packed: Float32Array | null = null, weights: number[] = [];
+  if (stride) {
+    packed = new Float32Array(count * stride); weights = soft.flatMap((x) => Array<number>(x.size).fill(x.weight));
+    for (let i = 0; i < count; i++) { let at = i * stride; for (const x of soft) for (let c = 0; c < x.size; c++) packed[at++] = x.data[i * x.size + c]; }
   }
-  const n = best.counts.length;
-  const outPos = new Float32Array(n * 3), outUv = uv ? new Float32Array(n * 2) : null;
-  for (let i = 0; i < n; i++) {
-    outPos[i * 3] = best.sums[i * 3] / best.counts[i]; outPos[i * 3 + 1] = best.sums[i * 3 + 1] / best.counts[i]; outPos[i * 3 + 2] = best.sums[i * 3 + 2] / best.counts[i];
-    if (outUv) { outUv[i * 2] = best.uvs[i * 2] / best.counts[i]; outUv[i * 2 + 1] = best.uvs[i * 2 + 1] / best.counts[i]; }
-  }
+  const thin = (flags: Array<"Prune">) => (packed ? MeshoptSimplifier.simplifyWithAttributes(index, positions, 3, packed, stride, weights, null, target, 1, flags) : MeshoptSimplifier.simplify(index, positions, 3, target, 1, flags))[0];
+  // Pruning drops loose crumbs. Some CT scans are nothing but crumbs, and it would drop
+  // the whole skull, so when it takes far more than asked, thin again without it.
+  let result = thin(["Prune"]);
+  if (result.length < target * 0.6) result = thin([]);
+  if (!result.length) { src.dispose(); return geometry; }
+  // Keep only the vertices still in use.
+  const remap = new Int32Array(count).fill(-1), kept: number[] = [], next = new Uint32Array(result.length);
+  for (let i = 0; i < result.length; i++) { const v = result[i]; if (remap[v] < 0) { remap[v] = kept.length; kept.push(v); } next[i] = remap[v]; }
   const out = new THREE.BufferGeometry();
-  out.setAttribute("position", new THREE.BufferAttribute(outPos, 3));
-  if (outUv) out.setAttribute("uv", new THREE.BufferAttribute(outUv, 2));
-  extras.forEach((e, k) => {
-    const n = e.attr.itemSize, arr = new Float32Array(best.counts.length * n);
-    for (let i = 0; i < best.counts.length; i++) for (let c = 0; c < n; c++) arr[i * n + c] = best.extraSums[k][i * n + c] / best.counts[i];
-    out.setAttribute(e.name, new THREE.BufferAttribute(arr, n));
-  });
-  out.setIndex(best.tris);
+  for (const [name, attribute] of Object.entries(src.attributes)) {
+    const a = attribute as THREE.BufferAttribute, data = new Float32Array(kept.length * a.itemSize);
+    kept.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) data[i * a.itemSize + c] = a.getComponent(v, c); });
+    out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize));
+  }
+  out.setIndex(new THREE.BufferAttribute(next, 1));
   out.computeVertexNormals();
+  smoothSeams(out);
   out.computeBoundingBox(); out.computeBoundingSphere();
+  src.dispose();
   return out;
 }
 
-export function decimateGroup(root: THREE.Object3D, targetTriangles: number) {
-  let total = 0;
-  root.traverse((o) => { if (o instanceof THREE.Mesh) total += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; });
-  if (total <= targetTriangles) return { before: total, after: total };
-  let after = 0;
-  root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    const mine = o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
-    const share = Math.max(200, Math.round(targetTriangles * (mine / total)));
-    const next = decimateGeometry(o.geometry, share);
-    if (next !== o.geometry) { o.geometry.dispose(); o.geometry = next; }
-    after += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+/** Share one normal between vertices that sit on the same point, or texture seams show as creases. */
+function smoothSeams(geometry: THREE.BufferGeometry) {
+  const p = geometry.attributes.position as THREE.BufferAttribute, n = geometry.attributes.normal as THREE.BufferAttribute;
+  const groups = new Map<string, number[]>();
+  for (let i = 0; i < p.count; i++) { const key = `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`, g = groups.get(key); if (g) g.push(i); else groups.set(key, [i]); }
+  const v = new THREE.Vector3();
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    v.set(0, 0, 0); for (const i of g) v.add(new THREE.Vector3(n.getX(i), n.getY(i), n.getZ(i)));
+    if (v.lengthSq() < 1e-8) continue;
+    v.normalize(); for (const i of g) n.setXYZ(i, v.x, v.y, v.z);
+  }
+}
+
+export function decimateGroup(root: THREE.Object3D, targetTriangles: number, bare = false) {
+  // `bare` is for the library builder. A CT scan's detail maps sit on an atlas cut into
+  // thousands of islands, and every cut is an edge that cannot collapse. With no colour
+  // to lose, drop the maps and the atlas and the bone thins as one skin.
+  if (bare) root.traverse((o) => {
+    if (!isMesh(o)) return;
+    const materials = (Array.isArray(o.material) ? o.material : [o.material]) as THREE.MeshStandardMaterial[];
+    if (materials.some((m) => m.map)) return;
+    for (const m of materials) { m.normalMap?.dispose(); m.aoMap?.dispose(); m.normalMap = null; m.aoMap = null; m.needsUpdate = true; }
+    o.geometry.deleteAttribute("uv");
   });
+  // Skinned and morphed meshes keep their geometry: averaging bone indices tears them.
+  const meshes: THREE.Mesh[] = []; let total = 0;
+  root.traverse((o) => { if (isMesh(o)) { total += triangles(o.geometry); if (!(o as unknown as THREE.SkinnedMesh).isSkinnedMesh && !o.geometry.morphAttributes.position?.length) meshes.push(o); } });
+  if (total <= targetTriangles) return { before: total, after: total };
+  // Meshes can share one geometry; thin it once, and free the original once.
+  const done = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+  for (const mesh of meshes) {
+    const from = mesh.geometry;
+    if (!done.has(from)) done.set(from, decimateGeometry(from, Math.max(200, Math.round(targetTriangles * (triangles(from) / total)))));
+    mesh.geometry = done.get(from)!;
+  }
+  done.forEach((to, from) => { if (to !== from) from.dispose(); });
+  let after = 0; root.traverse((o) => { if (isMesh(o)) after += triangles(o.geometry); });
   return { before: total, after };
 }

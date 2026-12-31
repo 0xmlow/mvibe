@@ -7,6 +7,7 @@
 // texture so the result survives a GLB export.
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { isMesh, plainGeometry } from "./pieces";
 import { drape, dissolveGeometry, bakeDissolveTexture, cords } from "./wraplab.js";
 
 export type WrapMode = "native" | "box" | "sphere" | "cylinder" | "planar";
@@ -112,6 +113,21 @@ export async function artTexture(file: File | Blob, max = 4096) {
 export function wrapGroup(source: THREE.Object3D, art: { tex: THREE.Texture; canvas: HTMLCanvasElement }, incoming: Partial<WrapOptions> = {}) {
   const o = { ...WRAP_DEFAULTS, ...incoming };
   const root = source.clone(true);
+  // Freeze each mesh in its current pose from the original: a cloned skinned mesh would
+  // still follow the original's bones.
+  const originals: THREE.Mesh[] = [], copies: THREE.Mesh[] = [];
+  source.updateWorldMatrix(true, true);
+  source.traverse((x) => { if (isMesh(x)) originals.push(x); });
+  root.traverse((x) => { if (isMesh(x)) copies.push(x); });
+  const plain = new Map(copies.map((copy, i) => [copy as THREE.Object3D, plainGeometry(originals[i])]));
+  copies.forEach((copy) => {
+    if (!(copy as unknown as THREE.SkinnedMesh).isSkinnedMesh) return;
+    const still = new THREE.Mesh(copy.geometry, copy.material); still.name = copy.name;
+    still.position.copy(copy.position); still.quaternion.copy(copy.quaternion); still.scale.copy(copy.scale);
+    still.add(...copy.children.slice());
+    copy.parent?.add(still); copy.removeFromParent();
+    plain.set(still, plain.get(copy)!);
+  });
   const draped: THREE.Mesh[] = [];
   let dissolveTex: THREE.Texture | null = null;
   if (o.treatment === "dissolve") {
@@ -121,8 +137,9 @@ export function wrapGroup(source: THREE.Object3D, art: { tex: THREE.Texture; can
     dissolveTex.wrapS = dissolveTex.wrapT = THREE.RepeatWrapping; dissolveTex.anisotropy = 8;
   }
   root.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh)) return;
-    let geo = obj.geometry.clone();
+    if (!isMesh(obj)) return;
+    let geo = plain.get(obj) ?? obj.geometry.clone();
+    if (!geo.attributes.normal) geo.computeVertexNormals();
     if (o.treatment === "drape") geo = drape(geo, o.amount);
     else if (o.treatment === "dissolve") geo = dissolveGeometry(geo, o.amount);
     if (o.mode === "box") geo = boxProjectUV(geo);

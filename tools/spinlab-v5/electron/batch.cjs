@@ -1,7 +1,7 @@
 // Spinlab V6 headless batch renderer.
 //
 //   npx electron electron/batch.cjs jobs.json
-//   "/Applications/Spinlab V5.app/Contents/MacOS/Spinlab V5" --batch jobs.json
+//   "/Applications/Spinlab V6.app/Contents/MacOS/Spinlab V6" --batch jobs.json
 //
 // V5 job keys (all optional, all also valid in "defaults"):
 //   look   "AgX" | "ACES" | "Neutral"      tone curve (AgX is the default film look)
@@ -21,6 +21,11 @@
 //   wrap    { art: "/path/to.jpg", mode, tiles, treatment, amount }   M.Texture wrap of the piece
 //   fx      [ { id: "vhs", params: {...}, target: "frame" | "piece" } ]   MOSH LAB effects
 //   saveGlb true                             also write the finished piece as <name>.glb
+//   format  "gif" | "video"                  video is an MP4, "seconds" long at "videoFps"
+//   supersample 2                            render this many times larger, then scale down
+//
+// A job that cannot load its piece fails; it never renders the piece before it. The
+// process exits 1 when any job failed.
 //
 // Drives the real studio engine offscreen through window.__spinlab, so headless
 // output and hand export come off the same pipeline.
@@ -72,12 +77,14 @@ function pickScene(tone, used, allowed) {
 async function runBatch(app, BrowserWindow, jobsPath) {
   log("runBatch entered");
   const config = JSON.parse(fs.readFileSync(jobsPath, "utf8"));
+  if (!Array.isArray(config.jobs) || !config.jobs.length) throw new Error("the jobs file has no jobs");
   const defaults = {
     scene: "auto", move: "hero", width: 720, height: 720,
     frames: 90, fps: 18, turns: 1, bobCycles: 1,
     maxSize: 480, colors: 128, startAngle: 0.55,
     fill: 1.0, elevation: 0.22, settleMs: 1100, brand: true,
     look: "AgX", lens: "portrait", ao: true, grain: 1, spin: false, float: true, poster: false,
+    format: "gif", seconds: 5, videoFps: 30, supersample: 2,
     ...(config.defaults || {}),
   };
   const outDir = path.resolve(path.dirname(path.resolve(jobsPath)), config.outDir || "out");
@@ -90,7 +97,8 @@ async function runBatch(app, BrowserWindow, jobsPath) {
   log("window created, loading renderer");
   await window.loadFile(path.join(__dirname, "..", "desktop-dist", "index.html"));
   log("renderer loaded, waiting for studio");
-  const evaluate = (code) => window.webContents.executeJavaScript(code, true);
+  // Wrapped in a promise, so an error arrives with its message instead of "script failed".
+  const evaluate = (code) => window.webContents.executeJavaScript(`(async () => (${code}))()`, true);
 
   for (let attempt = 0; attempt < 80; attempt++) {
     if (await evaluate("!!(window.__spinlab && window.__spinlab.ready)")) break;
@@ -151,7 +159,11 @@ async function runBatch(app, BrowserWindow, jobsPath) {
         scene = pickScene(tone, used, config.scenePool);
       }
       await evaluate(`window.__spinlab.setScene(${JSON.stringify(scene)})`);
-      await wait(320);
+      // React applies the world a beat later. Wait for the one asked for, not a guess.
+      let onStage = null;
+      for (let k = 0; k < 100 && (onStage = await evaluate("window.__spinlab.sceneOnStage()")) !== scene; k++) await wait(50);
+      if (onStage !== scene) throw new Error(`no world called ${scene}`);
+      await wait(60);
       // Photographed textures load from disk; never encode a frame while one is missing.
       for (let k = 0; k < 60 && (await evaluate("window.__spinlab.texturesPending ? window.__spinlab.texturesPending() : 0")) > 0; k++) await wait(100);
       // Photo eggs: "photos" is a list of image paths, "eggMode" both | room | plinth.
@@ -166,32 +178,40 @@ async function runBatch(app, BrowserWindow, jobsPath) {
 
       await evaluate(`window.__spinlab.setStartAngle(${settings.startAngle})`);
       const framing = await evaluate(`window.__spinlab.autoFrame(${settings.fill}, ${settings.elevation}, ${JSON.stringify(settings.move)})`);
-      const clip = await evaluate(`window.__spinlab.renderClip(${JSON.stringify({
-        frames: settings.frames, fps: settings.fps, turns: settings.turns,
-        bobCycles: settings.bobCycles, maxSize: settings.maxSize, colors: settings.colors,
-      })})`);
+      const even = (value) => Math.round(value / 2) * 2;
+      const video = settings.format === "video";
+      const clip = video
+        ? await evaluate(`window.__spinlab.renderVideo(${JSON.stringify({ width: even(settings.width), height: even(settings.height), fps: settings.videoFps, seconds: settings.seconds })})`)
+        : await evaluate(`window.__spinlab.renderClip(${JSON.stringify({
+          frames: settings.frames, fps: settings.fps, turns: settings.turns,
+          bobCycles: settings.bobCycles, maxSize: settings.maxSize, colors: settings.colors,
+          render: [even(settings.width * settings.supersample), even(settings.height * settings.supersample)],
+        })})`);
 
-      const name = settings.out || `${path.basename(settings.glb, ".glb")}__${scene.toLowerCase().replace(/ /g, "-")}__${settings.move}.gif`;
+      const from = settings.glb || settings.svg || settings.library || settings.text || "piece";
+      const stem = path.basename(String(from)).replace(/\.(glb|gltf|svg)$/i, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+      const name = settings.out || `${stem}__${scene.toLowerCase().replace(/ /g, "-")}__${settings.move}.${video ? clip.ext : "gif"}`;
       const target = path.join(outDir, name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, Buffer.from(clip.base64, "base64"));
       const size = fs.statSync(target).size;
       let posterFile = null;
       if (settings.poster) {
         const poster = await evaluate(`window.__spinlab.poster(0, ${typeof settings.poster === "number" ? settings.poster : 2})`);
-        posterFile = target.replace(/\.gif$/i, "") + "__poster.png";
+        posterFile = target.replace(/\.(gif|mp4|webm)$/i, "") + "__poster.png";
         fs.writeFileSync(posterFile, Buffer.from(poster.base64, "base64"));
       }
       let glbFile = null;
       if (settings.saveGlb) {
         const glb = await evaluate("window.__spinlab.exportGLB()");
-        glbFile = target.replace(/\.gif$/i, "") + ".glb";
+        glbFile = target.replace(/\.(gif|mp4|webm)$/i, "") + ".glb";
         fs.writeFileSync(glbFile, Buffer.from(glb.base64, "base64"));
       }
       log(`${index + 1}/${config.jobs.length} ${name} · ${scene} · ${settings.move} · ${settings.look}/${settings.lens} · ${(size / 1e6).toFixed(2)} MB${posterFile ? " · poster" : ""}${glbFile ? " · glb" : ""}${(settings.fx || []).length ? ` · fx ${settings.fx.map((f) => f.id).join("+")}` : ""}`);
       report.push({ ...settings, scene, file: target, bytes: size, width: clip.width, height: clip.height, tone, framing, poster: posterFile, glb: glbFile });
     } catch (error) {
       const why = error && error.message ? error.message : String(error);
-      log(`${index + 1}/${config.jobs.length} FAILED ${settings.out || settings.glb} · ${why.slice(0, 90)}`);
+      log(`${index + 1}/${config.jobs.length} FAILED ${settings.out || settings.glb || settings.svg || settings.library || settings.text || "job"} · ${why.slice(0, 90)}`);
       failures.push({ job: settings, error: why });
     }
   }
@@ -199,9 +219,20 @@ async function runBatch(app, BrowserWindow, jobsPath) {
   fs.writeFileSync(path.join(outDir, "batch-report.json"), JSON.stringify({ report, failures }, null, 2));
   log(`done · ${report.length} rendered · ${failures.length} failed · ${outDir}`);
   window.destroy();
+  return { rendered: report.length, failed: failures.length };
 }
 
-module.exports = { runBatch, pickScene, SCENE_TONE };
+/**
+ * Give a headless run its own storage. In the app's folder it would open on the artist's
+ * autosaved photos and effects, then save over them, and two runs would lock each other out.
+ */
+function ownStorage(app) {
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "spinlab-run-"));
+  app.setPath("userData", dir);
+  app.on("quit", () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} });
+}
+
+module.exports = { runBatch, ownStorage, pickScene, SCENE_TONE };
 
 // Electron loads the entry script through its own loader, so `require.main === module`
 // is false here and a plain module-main guard silently never runs. Detect the direct
@@ -211,10 +242,11 @@ if (invokedDirectly) {
   const { app, BrowserWindow } = require("electron");
   // Without a software-GL fallback the offscreen window can block forever on WebGL init.
   app.commandLine.appendSwitch("enable-unsafe-swiftshader");
+  ownStorage(app);
   const jobsPath = process.argv.find((arg) => arg.endsWith(".json"));
   if (!jobsPath) { console.error("usage: electron electron/batch.cjs jobs.json"); process.exit(2); }
   app.whenReady()
     .then(() => runBatch(app, BrowserWindow, jobsPath))
-    .then(() => app.exit(0))
+    .then(({ failed }) => app.exit(failed ? 1 : 0))
     .catch((error) => { console.error("[spinlab] failed:", error); app.exit(1); });
 }

@@ -9,6 +9,8 @@ V3 fixed the camera. V4 built the world around it. V5 photographed it. V6 puts M
 other tools on the same plinth: SVG Forge 3D, ~M.Texture~ and MOSH LAB are inside Spinlab,
 and the 131 CC0 museum scans and the 600 WRAPPED pieces are one click away.
 
+See `CHANGELOG.md` for 6.1 (the audit release) and `AUDIT.md` for how it was checked.
+
 ## What is new in 6.0 (2026-10-29, night)
 
 **FORGE: make a piece instead of loading one.**
@@ -19,7 +21,7 @@ and the 131 CC0 museum scans and the 600 WRAPPED pieces are one click away.
 - Type words and forge them. Text is drawn with the machine's own font (seven to pick
   from), traced to contours (marching squares, simplified), holes and all, and extruded. No
   typeface files to ship.
-- `SAVE PIECE AS GLB` writes whatever is on the plinth (forged, wrapped, decimated or just
+- `Piece as GLB` writes whatever is on the plinth (forged, wrapped, decimated or just
   loaded) as a GLB with transforms baked and textures as JPEG.
 
 **WRAP: ~M.Texture~ inside the studio.** Drop a painting, pick a projection (native, box,
@@ -38,8 +40,8 @@ limits it). The effect library is one file shared with MOSH LAB (`app/mosh-effec
 
 **LIBRARY: premade pieces.**
 - `CC0 MUSEUMS`: 131 scans from Three D Scans, Smithsonian Open Access and Wikimedia
-  Commons, each decimated by vertex clustering to about 28k triangles (vertex colours
-  and textures kept) and shipped in `public/library` with a thumbnail, at about 74 MB in
+  Commons, each thinned to about 28k triangles and stood upright (colours
+  and textures kept) and shipped in `public/library` with a thumbnail, at about 22 MB in
   all. Credits and licences travel with every entry and show on the asset card.
 - `WRAPPED · IPFS`: the 600 WRAPPED pieces, streamed from their IPFS pins (`wrapped-mint/
   pins.json`) with their plates as thumbnails. Nothing copied.

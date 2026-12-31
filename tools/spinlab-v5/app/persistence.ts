@@ -1,10 +1,14 @@
 import type { EggMode, PhotoEgg, SceneName } from "./worlds";
+import type { FxInstance } from "./mosh";
+import type { ForgeOptions } from "./forge";
+import type { PieceSource } from "./project";
 
 export type Look = "ACES" | "AgX" | "Neutral";
 export type Lens = "deep" | "portrait" | "macro";
 export type SavedProject = {
-  /** 2 is a V2/V3 project (photos only); 3 adds the V4 egg placement; 4 adds the V5 look. All open. */
-  version: 2 | 3 | 4;
+  /** 2 is a V2/V3 project (photos only); 3 adds the V4 egg placement; 4 adds the V5 look;
+   *  5 adds FX, video size, house marks and a piece that can be made again. All open. */
+  version: 2 | 3 | 4 | 5;
   eggMode?: EggMode;
   /** V5: the camera move, the look (tone curve), the lens (depth of field), AO, grain, piece motion. */
   move?: string;
@@ -16,6 +20,13 @@ export type SavedProject = {
   float?: boolean;
   fps?: number;
   size?: number;
+  videoSize?: number;
+  videoFps?: number;
+  brand?: boolean;
+  fx?: FxInstance[];
+  /** Where the piece came from, when it can be made again: the library, an SVG or type. */
+  piece?: PieceSource;
+  forge?: Partial<ForgeOptions>;
   savedAt: string;
   sceneName: SceneName;
   ratio: "1:1" | "9:16" | "16:9";
@@ -38,20 +49,20 @@ function database(): Promise<IDBDatabase> {
 
 export async function saveLocalProject(project: SavedProject) {
   const db = await database();
-  await new Promise<void>((resolve, reject) => {
+  try { await new Promise<void>((resolve, reject) => {
     const transaction = db.transaction(STORE, "readwrite");
+    transaction.onabort = () => reject(transaction.error);
     transaction.objectStore(STORE).put(project, "autosave");
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
-  });
-  db.close();
+  }); } finally { db.close(); }
 }
 
-export async function loadLocalProject(): Promise<SavedProject | null> {
+export async function loadLocalProject(): Promise<unknown> {
   const db = await database();
-  const result = await new Promise<SavedProject | null>((resolve, reject) => {
+  const result = await new Promise<unknown>((resolve, reject) => {
     const request = db.transaction(STORE, "readonly").objectStore(STORE).get("autosave");
-    request.onsuccess = () => resolve((request.result as SavedProject | undefined) ?? null);
+    request.onsuccess = () => resolve(request.result ?? null);
     request.onerror = () => reject(request.error);
   });
   db.close();

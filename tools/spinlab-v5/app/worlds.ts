@@ -12,6 +12,7 @@ import {
   pbr, poseWorld, rotunda, skyDome, softBox, stars, surface, tube, type Rig,
   motes, neonSign, skyline, waterTower, stringLights, rakedSand, seeded,
 } from "./kit";
+import { disposeTree } from "./pieces";
 
 export type SceneName = "Chrome" | "Neon" | "Trophy" | "Orbit" | "Gallery" | "Cathedral" | "Ryokan" | "Desert" | "Underwater" | "Arcade" | "Aurora" | "Moroccan" | "Garden" | "Bauhaus" | "Castle" | "Opera" | "Santorini" | "Parisian" | "Forest" | "Miami" | "Space Station" | "Infinity" | "Thai Palace" | "Florence"
   | "Guggenheim" | "Palm House" | "Library" | "City Hall" | "Disco" | "Brutalist" | "Ice Cave" | "Hammam"
@@ -179,6 +180,9 @@ function standard(ctx: WorldContext, top: THREE.Material, style: Parameters<type
   const band = brand
     ? new THREE.MeshStandardMaterial({ map: stripLabel(), roughness: 0.6 })
     : mat(ORANGE, { rough: 0.55 });
+  // A near-mirror top turned each coloured practical into a burnt-out disc beside the
+  // piece. Satin metal still carries the room's colour, without the hole in the picture.
+  if (top instanceof THREE.MeshStandardMaterial && top.roughness < 0.42) { top = top.clone(); (top as THREE.MeshStandardMaterial).roughness = 0.42; }
   return plinth(ctx, top, band, style);
 }
 
@@ -1648,8 +1652,8 @@ const builders: Record<SceneName, Builder> = {
       hallmark(ctx, 11.3, 6.4, Math.PI * 0.5);
     }
     // Well clear of the mirror balls (same specular-spike trap as Chrome).
-    ctx.point({ color: "#ff2e9a", intensity: 30, position: [0, 3, 8.5] });
-    ctx.point({ color: "#36f5ff", intensity: 30, position: [0, 3, -8.5] });
+    ctx.point({ color: "#ff2e9a", intensity: 20, position: [0, 6, 8.5] });
+    ctx.point({ color: "#36f5ff", intensity: 20, position: [0, 6, -8.5] });
   },
 
   // Arsham on Kahn: board-formed concrete, a waffle slab, deep fins and a single line
@@ -2738,15 +2742,12 @@ const builders: Record<SceneName, Builder> = {
 
 export type PhotoEgg = { name: string; dataUrl: string };
 
-export function disposeWorld(root: THREE.Object3D) {
-  root.traverse((node) => {
-    if (!(node instanceof THREE.Mesh || node instanceof THREE.Points || node instanceof THREE.Line)) return;
-    node.geometry?.dispose();
-    // Canvas textures from the kit cache are shared across worlds and stay alive.
-    const materials = Array.isArray(node.material) ? node.material : [node.material];
-    materials.forEach((material) => material?.dispose());
-  });
-}
+/**
+ * Free a world. Its textures go too: every build clones and paints new ones, and leaving
+ * them cost about 20 textures a visit. The cached ones only lose their GPU copy, which
+ * comes back on the next use.
+ */
+export const disposeWorld = (root: THREE.Object3D) => disposeTree(root);
 
 export function buildWorld(name: SceneName, world: THREE.Group, scene: THREE.Scene, options: WorldOptions = {}): WorldSetup {
   disposeWorld(world);

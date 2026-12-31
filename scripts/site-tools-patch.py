@@ -109,41 +109,13 @@ function mvibeStream(source: HTMLCanvasElement): MediaStream {
 }
 '''
 
-# V5 renders video frame by frame and asks the track for each frame. The wrapper draws
-# the WebGL frame onto a 2D canvas, marks it, then forwards the request.
-SPINLAB_HELPERS_V5 = r'''
-
-// ---- mvibe web build (added by scripts/site-tools-patch.py, not in the desktop app) ----
-type MvibeApi = { mark: (ctx: CanvasRenderingContext2D, width: number, height: number) => void };
+# V5 draws every exported frame, GIF and video, through one function: stampFrame. The
+# desktop app leaves it empty; the site fills it with the eye.
+SPINLAB_STAMP_V5 = r'''// ---- mvibe web build (added by scripts/site-tools-patch.py, not in the desktop app) ----
 const MVIBE_DEMO = "../../assets/demo/mlow-helmet.glb";
-function mvibeApi(): MvibeApi | undefined {
-  return (window as unknown as { MVIBE?: MvibeApi }).MVIBE;
-}
-// The small eye goes into every GIF frame before it is quantised.
-function mvibeMark(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  mvibeApi()?.mark(ctx, width, height);
-}
-// Video: a 2D canvas stands in for the WebGL one. Each requestFrame copies the frame
-// over, adds the eye, then hands it to the recorder.
-function mvibeStream(source: HTMLCanvasElement): MediaStream {
-  const api = mvibeApi();
-  if (!api) return source.captureStream(0);
-  const out = document.createElement("canvas");
-  out.width = source.width;
-  out.height = source.height;
-  const ctx = out.getContext("2d");
-  if (!ctx) return source.captureStream(0);
-  const stream = out.captureStream(0);
-  const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
-  const native = track.requestFrame?.bind(track);
-  track.requestFrame = () => {
-    ctx.drawImage(source, 0, 0, out.width, out.height);
-    api.mark(ctx, out.width, out.height);
-    native?.();
-  };
-  return stream;
-}
-'''
+function stampFrame(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  (window as unknown as { MVIBE?: { mark: (c: CanvasRenderingContext2D, w: number, h: number) => void } }).MVIBE?.mark(ctx, width, height);
+}'''
 
 SPINLAB_DEMO_EFFECT = r'''
   // mvibe web build: open a small demo model so the page is alive on first load.
@@ -162,21 +134,28 @@ SPINLAB_DEMO_EFFECT = r'''
 '''
 
 
+# V5 restores the last session's piece, so the demo waits and only fills an empty stage.
+SPINLAB_DEMO_EFFECT_V5 = SPINLAB_DEMO_EFFECT.replace("!engine.current; i++", "!hydratedRef.current; i++").replace(
+    "      const response = await", "      if (pieceSourceRef.current || loadTurnRef.current > 1) return;\n      const response = await")
+
+
 def cmd_spinlab(a):
     d = Path(a.dir)
     sp = d / "app/studio.tsx"
     s = sp.read_text()
     if "mvibe web build" in s:
         fail(f"{sp} is already patched; patch a fresh copy")
-    # GitHub Pages serves the tool from a subfolder, so the decoders sit next to the page
-    s = replace_once(s, 'const rootPath = window.location.protocol === "file:" ? "./" : "/";',
-                     'const rootPath = "./";', sp)
-    s = replace_once(s, "ctx.drawImage(canvas, 0, 0, width, height);",
-                     "ctx.drawImage(canvas, 0, 0, width, height);\n      mvibeMark(ctx, width, height);", sp)
-    v5 = "canvas.captureStream(0)" in s
+    v5 = "function stampFrame(" in s
     if v5:
-        s = replace_once(s, "const stream = canvas.captureStream(0);", "const stream = mvibeStream(canvas);", sp)
+        s, n = re.subn(r"function stampFrame\([^\n]*\n", lambda m: SPINLAB_STAMP_V5 + "\n", s)
+        if n != 1:
+            fail(f"{sp}: expected 1 stampFrame, found {n}")
     else:
+        # GitHub Pages serves the tool from a subfolder, so the decoders sit next to the page
+        s = replace_once(s, 'const rootPath = window.location.protocol === "file:" ? "./" : "/";',
+                         'const rootPath = "./";', sp)
+        s = replace_once(s, "ctx.drawImage(canvas, 0, 0, width, height);",
+                         "ctx.drawImage(canvas, 0, 0, width, height);\n      mvibeMark(ctx, width, height);", sp)
         s = replace_once(s, "const stream = canvas.captureStream(60);", "const stream = mvibeStream(canvas);", sp)
         s = replace_once(s, "    recorder.stop();\n",
                          "    recorder.stop();\n    stream.getTracks().forEach((track) => track.stop());\n", sp)
@@ -190,8 +169,9 @@ def cmd_spinlab(a):
     close = re.compile(r"\n  \}, \[[^\]]*\]\);\n").search(s, start)
     if not close:
         fail(f"{sp}: end of loadFiles not found")
-    s = s[: close.end()] + SPINLAB_DEMO_EFFECT + s[close.end():]
-    s = s.rstrip("\n") + "\n" + (SPINLAB_HELPERS_V5 if v5 else SPINLAB_HELPERS)
+    s = s[: close.end()] + (SPINLAB_DEMO_EFFECT_V5 if v5 else SPINLAB_DEMO_EFFECT) + s[close.end():]
+    if not v5:
+        s = s.rstrip("\n") + "\n" + SPINLAB_HELPERS
     sp.write_text(s)
 
     ip = d / "desktop/index.html"

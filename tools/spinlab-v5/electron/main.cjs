@@ -23,6 +23,8 @@ function createWindow() {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: "deny" };
   });
+  // The window only ever shows the studio. A file dropped on it must not replace the page.
+  window.webContents.on("will-navigate", (event, url) => { if (url !== window.webContents.getURL()) event.preventDefault(); });
   const devUrl = process.env.SPINLAB_DEV_URL;
   if (devUrl) window.loadURL(devUrl);
   else window.loadFile(path.join(__dirname, "..", "desktop-dist", "index.html"));
@@ -32,11 +34,13 @@ function createWindow() {
 const batchIndex = process.argv.indexOf("--batch");
 const batchJobs = batchIndex >= 0 ? process.argv[batchIndex + 1] : null;
 
+if (batchJobs) require("./batch.cjs").ownStorage(app);
+
 app.whenReady().then(() => {
   if (batchJobs) {
     const { runBatch } = require("./batch.cjs");
     runBatch(app, BrowserWindow, batchJobs)
-      .then(() => app.exit(0))
+      .then(({ failed }) => app.exit(failed ? 1 : 0))
       .catch((error) => { console.error("[spinlab] failed:", error); app.exit(1); });
     return;
   }

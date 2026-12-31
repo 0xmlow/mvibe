@@ -15,6 +15,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { app, BrowserWindow } = require("electron");
 app.commandLine.appendSwitch("enable-unsafe-swiftshader");
+require("./batch.cjs").ownStorage(app);
 
 const args = process.argv.slice(process.argv.findIndex((a) => a.endsWith("meter.cjs")) + 1);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
