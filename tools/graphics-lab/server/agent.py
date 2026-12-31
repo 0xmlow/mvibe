@@ -3,7 +3,7 @@
 The studio draws in a browser, so one hidden browser is kept open here and handed one job at a time.
 Nothing here opens an address it is given, sends a post or a payment, or stores a key.
 """
-import asyncio, atexit, base64, itertools, json, os, secrets, shutil, signal, tempfile, time
+import asyncio, atexit, base64, itertools, json, os, re, secrets, shutil, signal, tempfile, time
 from pathlib import Path
 
 import websockets
@@ -164,6 +164,7 @@ def shut():
     if browser.dir:
         time.sleep(.3)
         shutil.rmtree(browser.dir, ignore_errors=True)
+STASH = []  # set by app.py in the cloud: (save, load)
 kept = {}   # finished files waiting to be collected: name: (time, type, filename, bytes)
 
 
@@ -185,6 +186,8 @@ def keep(request, f):
         del kept[next(iter(kept))]
     k = secrets.token_urlsafe(24)
     kept[k] = (now, f["type"], f["name"], data)
+    if STASH:   # two copies of the site can be running, and the link may land on the other one
+        STASH[0](k, f["type"], f["name"], data)
     scheme = "https" if CLOUD else request.url.scheme
     return f"{scheme}://{request.headers['host']}/api/agent/file/{k}"
 
@@ -215,14 +218,17 @@ async def agent(request):
 
 
 async def file(request):
-    v = kept.get(request.path_params["key"])
+    k = request.path_params["key"]
+    v = kept.get(k)
+    if not v and STASH and re.fullmatch(r"[\w-]{20,60}", k):
+        v = await asyncio.to_thread(STASH[1], k)
     if not v or time.time() - v[0] > 3600:
         return JSONResponse({"error": "That file has gone. Files are kept for an hour."}, 404)
     safe = "".join(c for c in v[2] if c.isascii() and (c.isalnum() or c in " .-_"))
     return Response(v[3], media_type=v[1], headers={"Content-Disposition": f'inline; filename="{safe}"', "Content-Security-Policy": "sandbox"})
 
 
-KINDS = ["designs", "presets", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments", "memes", "blank memes", "emojis", "stickers", "teams", "free art"]
+KINDS = ["posters", "poster styles", "designs", "presets", "looks", "effects", "cutouts", "art", "mockups", "memories", "fonts", "formats", "drawings", "quotes", "patterns", "objects", "collage", "treatments", "workflows", "community", "memes", "blank memes", "emojis", "stickers", "teams", "free art"]
 S = lambda d, **k: {"type": "string", "description": d, **k}
 L = lambda d, t="string": {"type": "array", "items": {"type": t}, "description": d}
 LAYER = {"type": "object", "required": ["t", "x", "y", "w", "h"], "properties": {
@@ -230,8 +236,10 @@ LAYER = {"type": "object", "required": ["t", "x", "y", "w", "h"], "properties": 
     "text": S("Words, for t, o and s"), "small": S("Small words on a sticker"), "shape": S("Sticker shape for s, from list stickers"), "trim": S("Second sticker colour, #rrggbb"), "f": S("Font name for t, object font for o"), "ink": S("Letter colour, #rrggbb"), "al": S("l for left, r for right. Leave out for centre"), "src": S("Picture name from the lab or a data URI, for i"),
     "name": S("Cutout name for c, emoji name for e"), "fill": S("Block colour, #rrggbb"), "round": {"type": "number", "description": "Round corners, 0 to 100"}, "type": S("Drawing name, for g"), "colors": L("Drawing colours"), "rot": {"type": "number"}, "id": S("Pattern name, for p"), "c": L("Pattern colours, #rrggbb"), "set": {"type": "object", "description": "Extra settings. For o: curve, bend, tilt, bounce, mix, spacing, shadow. For p: zoom, turn, k, rough, repeat"}}}
 MAKE = {"type": "object", "properties": {
+    "workflow": S("A finished job by id, from list workflows. The quickest way to a good result. Send words with it"), "community": S("Id of a design shared by another member, from list community"), "big": S("The words in letters made of things, for a design or workflow that has them"),
     "design": S("Name or id of a design from list"), "words": {"description": "New words for the design: a list in order, null to keep one, or an object of old words to new words", "anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": "object", "additionalProperties": {"type": "string"}}]},
     "layers": {"type": "array", "items": LAYER, "description": "Draw from nothing instead of using a design"},
+    "poster": {"type": "object", "required": ["system"], "description": "A poster built from separate inks, every part on its own layer. List posters and poster styles first. Put the words in words, in the order the list shows", "properties": {"system": S("Poster system id, from list posters"), "inks": S("Ink set, from list poster styles"), "voice": S("Lettering, from list poster styles"), "finish": S("Paper, from list poster styles. None for clean"), "picture": S("Cutout or art name, or a data URI"), "worn": {"type": "boolean", "description": "Uneven, worn ink"}}},
     "quote": {"type": "object", "description": "A quote card", "properties": {k: S(d) for k, d in {"words": "What they said, exactly", "name": "Their name", "role": "What they do", "show": "Show or place", "style": "Card style from list quotes", "colour": "Colour from list quotes", "portrait": "Picture name or data URI"}.items()}},
     "meme": {"type": "object", "description": "A meme: put words on a popular picture or on one of the lab's own blank formats", "properties": {"name": S("Name from list memes or list blank memes"), "words": L("The words, one for each spot, in reading order"), "style": S("How the words look", enum=["Classic", "Bar on top", "Subtitle", "Label", "Marker", "N3W"])}},
     "collage": {"type": "object", "description": "Lay out cutouts by their real outlines, keeping clear of the words", "properties": {"from": S("Set of pieces, from list collage or a cutout group"), "how": S("Arrangement, from list collage"), "room": S("Space for words: top, bottom, left or right"), "count": {"type": "integer"}, "air": {"type": "number", "description": "0 to 1"}, "tilt": {"type": "number", "description": "Degrees"}, "contrast": {"type": "number", "description": "Big against small, 0 to 1"}, "pick": {"type": "integer", "description": "Different pieces"}, "seed": {"type": "integer", "description": "Different places"}, "match": {"type": "boolean", "description": "Pieces close in colour"}}},
@@ -240,12 +248,22 @@ MAKE = {"type": "object", "properties": {
     "board": {"type": "object", "description": "An editable board from an earlier answer"}, "board_back": {"type": "boolean", "description": "Also return the editable board"},
     "pictures": L("Pictures to use: names from the lab, or data URIs. Web addresses are not opened"), "cutouts": L("Cutout names to use"), "look": S("A look for the main picture"), "mockup": S("Also show it on this mock-up"),
     "social": {"description": "all, or a list of format ids. The design is laid out again for each one", "anyOf": [{"type": "string", "enum": ["all"]}, L("Format ids")]}, "mode": S("How to fit each format", enum=["Re-arrange", "Fill", "Whole"]),
-    "size": S("Board size, such as Story 9:16, ig-story or 1080 x 1350"), "ground": S("Ground colour, #rrggbb"), "format": S("File type", enum=["png", "jpg", "webp", "pdf", "tiff", "gif", "mp4"]), "scale": {"type": "number", "description": "0.25 to 3"}, "name": S("Name for the files"),
+    "size": S("Board size, such as Story 9:16, ig-story or 1080 x 1350"), "ground": S("Ground colour, #rrggbb"), "format": S("File type", enum=["png", "jpg", "webp", "pdf", "tiff", "gif", "mp4", "psd", "svg", "films", "parts"]), "scale": {"type": "number", "description": "0.25 to 3"}, "name": S("Name for the files"),
     "onchain": {"type": "object", "description": "Pack a folder for ABX. Nothing is sent or minted", "properties": {k: S(k) for k in ("name", "symbol", "description", "creator", "license")}}}}
 LIST = {"type": "object", "required": ["kind"], "properties": {"kind": S("What to list", enum=KINDS), "q": S("Words to look for"), "limit": {"type": "integer", "minimum": 1, "maximum": 400}}}
 TOOLS = [{"name": "guide", "title": "How to use the lab", "description": "A short guide to making good designs here. Read it once before the first make.", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"readOnlyHint": True}},
-         {"name": "list", "title": "Find designs, cutouts and more", "description": "Search the lab's designs, looks, effects, cutouts, art, mock-ups, Memories designs, fonts, formats, drawings and quote styles. Kind free art searches open museum collections for CC0 pictures.", "inputSchema": LIST, "annotations": {"readOnlyHint": True}},
-         {"name": "make", "title": "Make a design", "description": "Make a finished design and return the files. Start from a design, a meme, a quote, a Memories design, pictures, or your own layers. Can also lay it out again for every social size.", "inputSchema": MAKE, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
+         {"name": "list", "title": "Find designs, cutouts and more", "description": "Search the lab's workflows, designs, looks, effects, cutouts, art, mock-ups, Memories designs, fonts, formats, drawings and quote styles. Kind free art searches open museum collections for CC0 pictures.", "inputSchema": LIST, "annotations": {"readOnlyHint": True}},
+         {"name": "make", "title": "Make a design", "description": "Make a finished design and return the files. Start from a workflow if one fits. Or start from a poster system, a design, a meme, a quote, a Memories design, pictures, or your own layers. Can also lay it out again for every social size.", "inputSchema": MAKE, "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}}]
+
+
+async def do(what, s):
+    """One job, with shared designs filled in on the way."""
+    import community
+    if what == "list" and s.get("kind") == "community":
+        return await asyncio.to_thread(community.find_, s.get("q", ""), s.get("limit", 60))
+    if what == "make":
+        s, _ = await asyncio.to_thread(community.expand, dict(s))
+    return await browser.job({**s, "do": what})
 
 
 async def openapi(request):
@@ -267,7 +285,7 @@ async def named(request):
         return JSONResponse({"error": "Use guide, list or make"}, 404)
     try:
         s = json.loads(await request.body() or b"{}")
-        r = await browser.job({**s, "do": what})
+        r = await do(what, s)
     except (ValueError, TypeError) as e:
         return JSONResponse({"error": str(e)}, 400)
     except RuntimeError as e:
@@ -284,7 +302,7 @@ async def call(request, name, args):
         raise LookupError(name)
     if name == "make":
         args = {"format": "jpg", **args}
-    r = await browser.job({**args, "do": name})
+    r = await do(name, args)
     if name == "guide":
         return [{"type": "text", "text": r["guide"]}]
     show, room = [], 3_000_000
@@ -318,7 +336,7 @@ async def mcp(request):
     if k == "initialize":
         v = p.get("protocolVersion")
         return say(i, result={"protocolVersion": v if v in ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25") else "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "mlow-graphics-lab", "title": "MLow Graphics Lab", "version": VERSION},
-                              "instructions": "Makes finished designs. Call guide once, use list to find a design, then make."})
+                              "instructions": "Makes finished designs. Fastest: list {kind: workflows, q: one or two plain words}, then make {workflow: id, words: [their words in order]}. Show the picture, then ask what to change. Never guess ids. Call guide for everything else."})
     if k == "ping":
         return say(i, result={})
     if k == "tools/list":

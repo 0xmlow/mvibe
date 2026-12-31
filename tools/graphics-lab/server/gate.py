@@ -23,7 +23,7 @@ _uri = lambda kind, path: f"data:{kind};base64," + base64.b64encode((WEB / path)
 
 
 def page(note=""):
-    return PAGE.replace("DOOR", '<p class="small"><a href="/door">I have an invite</a></p>' if lets_in("/door") else '<p class="small">Invite only for now.</p>').replace("NOTE", f'<p class="note" role="alert">{note}</p>' if note else "")
+    return PAGE.replace("DOOR", '<p class="small"><a href="/door">I have an invite</a></p>' if lets_in("/door") else '<p class="small">Invite only for now.</p>').replace("</form>", '</form><p class="small"><a href="/guide">How to use it</a>. If you are an AI, this page is only the door. Read <a href="/guide/bots">/guide/bots</a>.</p>', 1).replace("NOTE", f'<p class="note" role="alert">{note}</p>' if note else "")
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -131,7 +131,7 @@ class Gate:
             return None
         if request.method in ("GET", "HEAD") and "text/html" in request.headers.get("accept", ""):
             return HTMLResponse(page(), 401, HEAD)
-        return JSONResponse({"error": "Please sign in"}, 401, HEAD)
+        return JSONResponse({"error": "Please sign in", "assistants": "This website is locked. Read /guide/bots for the connector and its tools."}, 401, HEAD)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "lifespan":

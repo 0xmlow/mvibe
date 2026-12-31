@@ -9,6 +9,7 @@
   graphicslab show on [name] | off     be on that list, or not (you start off it)
 
   graphicslab list designs party       find designs, memes, cutouts, fonts, looks and more
+  graphicslab workflow roof-party "ROOF PARTY" "SATURDAY"   a finished job with your words. list workflows shows all
   graphicslab design "NAME" "words"    a finished design with your words, in order
   graphicslab meme "NAME" "words"      a meme with your words, in order
   graphicslab picture "a red bicycle"  an AI picture. Uses one of yours
@@ -151,7 +152,7 @@ def join(a, new=True):
         print(f"\nWelcome back, {bold(m['name'])}.")
         return status(m)
     print(f"\n{bold('You are in, ' + m['name'] + '.')} You have {many(m['pictures'], 'AI picture')} to start.")
-    print("\nMake your first design:\n  graphicslab meme \"Drake Hotline Bling\" \"Doing it later\" \"Doing it now\"")
+    print("\nMake your first design:\n  graphicslab workflow roof-party \"ROOF PARTY\" \"SATURDAY\" \"COME EARLY\"")
     if r["friend"]:
         print(f"\nWhen it is done, you and {r['friend']} each get {w['bonus']} more pictures.")
 
@@ -270,6 +271,8 @@ def main(argv):
         return print(ask("guide", {})["guide"])
     if do == "design" and a:
         return make({"design": a[0], "words": a[1:] or None}, o)
+    if do == "workflow" and a:
+        return make({"workflow": a[0], **({"words": a[1:]} if a[1:] else {})}, o)
     if do == "meme" and a:
         return make({"meme": {"name": a[0], "words": a[1:]}}, o)
     if do == "make" and a:
@@ -304,7 +307,7 @@ def main(argv):
         ask("leave", {})
         KEY.unlink(missing_ok=True)
         return print("Your account is deleted. Thank you for making things here.")
-    raise Stop(f"That needs a little more. Run: graphicslab help" if do in ("list", "design", "meme", "make", "picture", "claim", "show") else f"There is no {do}. Run: graphicslab help")
+    raise Stop(f"That needs a little more. Run: graphicslab help" if do in ("list", "workflow", "design", "meme", "make", "picture", "claim", "show") else f"There is no {do}. Run: graphicslab help")
 
 
 if __name__ == "__main__":

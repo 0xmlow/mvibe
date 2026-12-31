@@ -49,6 +49,12 @@ try:
         size(f.read())
     code, r = ask("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "make", "arguments": {"design": "Exhibition poster", "look": "Rainbow echo", "format": "mp4", "scale": .5}}})
     assert code == 200 and not r["result"]["isError"], r
+    # Layered posters: a Photoshop file, an SVG and one film for each ink.
+    P = {"poster": {"system": "split", "words": ["LUNCH", "DINNER", "SAME SOUP"], "inks": "Forest and rose", "picture": "Winking Soup Cup"}}
+    for fmt, head in (("psd", b"8BPS"), ("svg", b"<"), ("films", b"PK")):
+        code, r = ask("/api/agent", {**P, "format": fmt})
+        assert code == 200 and base64.b64decode(r["files"][0]["data"]).startswith(head) and len(r["layers"]) == 9, (fmt, code, str(r)[:300])
+    assert ask("/api/agent", {"poster": {"system": "no such thing"}})[0] == 400
     assert ask("/api/agent", {"do": "guide"}, Host="evil.example")[0] == 403, "another host was let in"
     assert ask("/mcp", {}, Origin="http://evil.example")[0] == 403, "another site was let in"
     assert ask("/api/agent", {"pictures": ["https://example.com/a.png"]})[0] == 400, "a web address was opened"

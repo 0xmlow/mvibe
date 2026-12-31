@@ -14,7 +14,7 @@ from find import Bad
 
 HOME = M.SITE + "/connect"
 DAYS = 90
-BACK = re.compile(r"https://claude\.(ai|com)/api/mcp/auth_callback|https://chatgpt\.com/connector/oauth/[\w-]{1,80}|https://chatgpt\.com/connector_platform_oauth_redirect|http://(localhost|127\.0\.0\.1)(:\d{1,5})?/[\w/-]{0,80}")
+BACK = re.compile(r"https://claude\.(ai|com)/api/mcp/auth_callback|https://chatgpt\.com/connector/oauth/[\w-]{1,80}|https://chatgpt\.com/connector_platform_oauth_redirect|https://([a-z0-9-]+\.)?(grok\.com|x\.ai|meta\.ai|cursor\.com|vscode\.dev)/[\w./-]{1,160}|http://(localhost|127\.0\.0\.1)(:\d{1,5})?/[\w/-]{0,80}")
 OPEN = re.compile(r"/(connect|oauth/(register|authorize|token)|\.well-known/oauth-(protected-resource|authorization-server)(/connect)?|api/agent/file/[\w-]{20,60})")
 NO = {"cache-control": "no-store"}
 b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
@@ -137,6 +137,8 @@ async def use(request, p, name, a):
         return [{"type": "text", "text": json.dumps({"url": agent.keep(request, f), "pictures_left": r["me"]["pictures"]})}, {"type": "image", "data": r["data"], "mimeType": r["type"]}]
     if name == "guide":
         return [{"type": "text", "text": (await agent.browser.job({"do": "guide"}))["guide"]}]
+    if name == "list" and a.get("kind") == "community":
+        return [{"type": "text", "text": json.dumps(await M.off(M.community.find_, a.get("q", ""), a.get("limit", 60)), ensure_ascii=False)}]
     if name == "list":
         return [{"type": "text", "text": json.dumps(await agent.browser.job({**{k: a[k] for k in ("kind", "q", "limit") if k in a}, "do": "list"}), ensure_ascii=False)}]
     if name == "make":
@@ -169,7 +171,7 @@ async def mcp(request):
     if k == "initialize":
         v = q.get("protocolVersion")
         return say(i, result={"protocolVersion": v if v in ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25") else "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "mlow-graphics-lab", "title": "MLow Graphics Lab", "version": agent.VERSION},
-                              "instructions": "Makes finished designs with MLow's art, fonts and presets. Call guide once, use list to find something, then make or preset. Tell the person before using their AI pictures."})
+                              "instructions": "Makes finished designs with MLow's art, fonts and presets. Fastest: list {kind: workflows, q: one or two plain words}, then make {workflow: id, words: [their words in order]}. Show the picture, then ask what to change. Never guess ids. Tell the person before using their AI pictures; workflows and designs are free."})
     if k in ("ping", "tools/list"):
         return say(i, result={"tools": TOOLS} if k == "tools/list" else {})
     if k == "tools/call":

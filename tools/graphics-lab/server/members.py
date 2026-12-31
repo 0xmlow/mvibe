@@ -198,7 +198,8 @@ def rank(p):
 
 def extras(p):
     n = len(p["friends"])
-    return {"letters": n >= LETTERS, "print": n >= PRINT, "art": n >= ART}
+    star = (p.get("shelf") or {}).get("uses", 0) >= community.REGULAR   # makers whose designs people use open these too
+    return {"letters": n >= LETTERS or star, "print": n >= PRINT or star, "art": n >= ART}
 
 
 def card(p):
@@ -459,6 +460,7 @@ async def leave(request):
                 drop(n)
         known.clear()
         market.forget(p["id"])
+        community.forget(p["id"])
         forget(p["id"])
     await off(go)
     return {"ok": True}
@@ -468,6 +470,8 @@ async def leave(request):
 async def listing(request):
     p, d = await off(who, request, True), await body(request, 4096)
     slow("list", p["id"], 300, 3600)
+    if d.get("kind") == "community":
+        return await off(community.find_, str(d.get("q", ""))[:200], d.get("limit") or 60)
     return await agent.browser.job({"do": "list", "member": True, "kind": str(d.get("kind", "designs")), "q": str(d.get("q", ""))[:200], "limit": max(1, min(400, int(d.get("limit") or 200)))})
 
 
@@ -477,21 +481,23 @@ async def guide(request):
     return await agent.browser.job({"do": "guide"})
 
 
-MAY = {"design", "words", "layers", "quote", "meme", "collage", "treatment", "tune", "memory", "settings", "pictures", "cutouts", "look", "mockup", "social", "mode", "size", "ground", "format", "scale", "name"}
+MAY = {"design", "words", "layers", "quote", "meme", "collage", "treatment", "tune", "memory", "settings", "pictures", "cutouts", "look", "mockup", "social", "mode", "size", "ground", "format", "scale", "name", "workflow", "big"}
 working = set()
 
 
 def job_of(d, p):
     """Only the plain making options, and only the extras this person has opened."""
     s, x = {k: v for k, v in d.items() if k in MAY}, extras(p)
+    base = guide_.BY.get(str(s.get("workflow")), {}).get("make", {})
     s |= {"do": "make", "member": True, "format": str(s.get("format") or "png")}
     if any(isinstance(a, dict) and a.get("t") == "o" for a in s.get("layers") or []) and not x["letters"]:
         raise Bad(f"Letters made of real things open at {LETTERS} friends. You have {len(p['friends'])}. Run: graphicslab invite")
-    if (s["format"] not in ("png", "jpg", "webp") or float(s.get("scale") or 1) > 1) and not x["print"]:
+    if (str(s["format"]) not in ("png", "jpg", "webp") or float(s.get("scale") or 1) > 1) and not x["print"]:
         raise Bad(f"Print, PDF and video files open at {PRINT} friends. You have {len(p['friends'])}. Run: graphicslab invite")
-    if s.get("social") in ("all", True) or isinstance(s.get("social"), list) and len(s["social"]) > 6:
+    v = {**base, **s}                      # a workflow can bring its own sizes, so the limits look at both
+    if v.get("social") in ("all", True) or isinstance(v.get("social"), list) and len(v["social"]) > 6:
         raise Bad("Pick up to six places at a time")
-    if isinstance(s.get("mockup"), list) and len(s["mockup"]) > 4:
+    if isinstance(v.get("mockup"), list) and len(v["mockup"]) > 4:
         raise Bad("Pick up to four mock-ups at a time")
     return s
 
@@ -513,7 +519,8 @@ async def make(request):
 
 
 async def one_design(p, d):
-    s = job_of(d, p)
+    d, shared = await off(community.expand, dict(d))
+    s = job_of(d, p) | ({"board": d["board"]} if shared else {})
     if p["id"] in working:
         raise Bad("Your last design is still being made. One at a time.")
     working.add(p["id"])
@@ -523,6 +530,8 @@ async def one_design(p, d):
         if sum(len(f["data"]) for f in r.get("files", [])) > 28_000_000:
             raise Bad("Those files are too large to send. Ask for fewer places, or jpg.")
         won = await off(reward, p["id"]) if r.get("files") else None
+        if shared and r.get("files"):
+            await off(community.used, shared, p["id"])
         return {**r, "won": won, "me": await off(card, await off(read, "p/" + p["id"]))}
     finally:
         working.discard(p["id"])
@@ -757,7 +766,7 @@ async def tool(request):
 
 def lets_in(path):
     """Paths the password gate leaves alone. Exact shapes only, so no ../ can ride along."""
-    return bool(MODE and (OPEN.fullmatch(path) or connect.OPEN.fullmatch(path)) or path == "/api/pay/shop" and (pay.shop_on() or market.on()) or market.on() and market.OPEN.fullmatch(path) or path == "/api/pay/moon" and pay.moon_on())
+    return bool(guide_.OPEN.fullmatch(path) or community.OPEN.fullmatch(path) or MODE and (OPEN.fullmatch(path) or connect.OPEN.fullmatch(path)) or path == "/api/pay/shop" and (pay.shop_on() or market.on()) or market.on() and market.OPEN.fullmatch(path) or path == "/api/pay/moon" and pay.moon_on())
 
 
 async def front(request):
@@ -765,16 +774,27 @@ async def front(request):
         return PlainTextResponse("Sign-ups are closed", 404)
     ways_ = "".join([f'<button data-way="github">Continue with GitHub</button>' if GITHUB else "", '<form id="mail"><label for="e">Email</label><input id="e" type="email" autocomplete="email" maxlength="120" required><button>Email me a code</button></form>' if MAIL and FROM else ""]) or "<p>Sign-ups open soon.</p>"
     need = '<label for="c">Invite code</label><input id="c" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20"><p class="small">Been here before? Leave it empty.</p>' if GITHUB or MAIL and FROM else ""
-    return HTMLResponse(sheet("Come on in", f'<h1>Come on in</h1><div id="first">{need}{ways_}</div><div id="then" hidden></div><p id="say" role="status"></p><p><a href="/sign-in">I have the password</a></p><script>{DOOR}</script>'), headers={**gate.HEAD, "content-security-policy": gate.HEAD["content-security-policy"] + f"; connect-src 'self'; script-src 'sha256-{base64.b64encode(hashlib.sha256(DOOR.encode()).digest()).decode()}'"})
+    c = clean_code(request.query_params.get("code")) if re.fullmatch(r"[A-Za-z0-9]{0,20}", request.query_params.get("code") or "") else ""
+    d = await off(read, "c/" + c) if c else None
+    asked = f'<p class="note">Your invite is in. You start with {START} AI pictures, and you and your friend each get {BONUS} more when you make a first design.</p>' if d and d["left"] > 0 else '<p class="note">That invite code is used up. Ask your friend for another one.</p>' if c else ""
+    show_ = "".join(f'<img src="/workflows/{w}.webp" alt="{guide_.BY[w]["name"]}">' for w in SAMPLES if w in guide_.BY)
+    inside = f"""<h1>Come on in</h1><div class="cols"><div><p>Pick a job, type your words, and it is made. It is free to start.</p>{asked}<div id="first">{need}{ways_}</div><div id="then" hidden></div><p id="say" role="status"></p><p class="small"><a href="/sign-in">I have the password</a></p></div>
+<div><div class="samples">{show_}</div><ol><li><b>Make something.</b> There are {len(guide_.FLOWS)} finished jobs to start from.</li><li><b>Share it.</b> If your design goes on the shelf you get {community.PASSED} AI pictures, and {community.USE} more for each new person who uses it.</li><li><b>Bring a friend.</b> You both get {BONUS} AI pictures when they make a first design.</li></ol><p class="small"><a href="/guide">See how it works first</a></p></div></div><script>{DOOR}</script>"""
+    style = "body{display:block;padding:32px 24px 72px}main{width:min(100%,980px);margin:auto}main>img{margin-bottom:48px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 64px;align-items:start}.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}.samples img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#d9dee3;border-radius:12px;margin:0}ol{margin:0;padding-left:22px}li{margin:0 0 10px}</style>"
+    policy = gate.HEAD["content-security-policy"].replace("img-src data:", "img-src 'self' data:") + f"; connect-src 'self'; script-src 'sha256-{base64.b64encode(hashlib.sha256(DOOR.encode()).digest()).decode()}'"
+    return HTMLResponse(sheet("Come on in", inside).replace("</style>", style), headers={**gate.HEAD, "content-security-policy": policy})
+
+
+SAMPLES = ["roof-party", "price-list", "animal-parade", "sea-collage", "film-night", "coming-soon"]
 
 
 DOOR = """
 const $=q=>document.querySelector(q),post=async(p,d)=>{const r=await fetch('/api/m/web/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}),q=await r.json().catch(()=>({}));if(!r.ok)throw Error(q.error||'That did not work. Try again.');return q};
-const q=new URLSearchParams(location.search),then=q.get('then')||'/',go=()=>{location.href=/^\\/oauth\\/authorize\\?/.test(then)?then:'/'},say=t=>$('#say').textContent=t,wait=s=>new Promise(r=>setTimeout(r,s*1000));
+const q=new URLSearchParams(location.search),then=q.get('then')||'/',go=n=>{location.href=/^\\/oauth\\/authorize\\?/.test(then)||/^\\/\\?(shared|workflow)=[a-z0-9-]{2,60}$/.test(then)?then:n?'/?hello':'/'},say=t=>$('#say').textContent=t,wait=s=>new Promise(r=>setTimeout(r,s*1000));
 if($('#c'))$('#c').value=(q.get('code')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 const code=()=>$('#c')?.value||'';
-$('[data-way=github]')?.addEventListener('click',async e=>{e.target.disabled=true;say('');try{const r=await post('start',{way:'github',code:code()});$('#first').hidden=true;const t=$('#then');t.hidden=false;const a=document.createElement('a'),b=document.createElement('b'),p=document.createElement('p');a.href=r.url;a.target='_blank';a.rel='noopener';a.textContent='Open GitHub';a.className='go';b.className='code';b.textContent=r.show;p.textContent='Type this code on GitHub. This page moves on by itself.';t.replaceChildren(p,b,a);let s=r.wait;for(;;){await wait(s);const f=await post('finish',{id:r.id});if(f.ok)return go();s=Math.max(5,f.wait||5)}}catch(x){say(x.message);$('#first').hidden=false;$('#then').hidden=true;e.target.disabled=false}});
-$('#mail')?.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;say('');try{const r=await post('start',{way:'email',email:$('#e').value,code:code()});$('#first').hidden=true;const t=$('#then');t.hidden=false;const f=document.createElement('form'),l=document.createElement('label'),i=document.createElement('input'),k=document.createElement('button');l.textContent='The six numbers we emailed you';l.htmlFor=i.id='d';i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8;k.textContent='Sign in';f.append(l,i,k);t.replaceChildren(f);i.focus();f.onsubmit=async v=>{v.preventDefault();try{if((await post('finish',{id:r.id,digits:i.value})).ok)go()}catch(x){say(x.message)}}}catch(x){say(x.message)}b.disabled=false});
+$('[data-way=github]')?.addEventListener('click',async e=>{e.target.disabled=true;say('');try{const r=await post('start',{way:'github',code:code()});$('#first').hidden=true;const t=$('#then');t.hidden=false;const a=document.createElement('a'),b=document.createElement('b'),p=document.createElement('p');a.href=r.url;a.target='_blank';a.rel='noopener';a.textContent='Open GitHub';a.className='go';b.className='code';b.textContent=r.show;p.textContent='Type this code on GitHub. This page moves on by itself.';t.replaceChildren(p,b,a);let s=r.wait;for(;;){await wait(s);const f=await post('finish',{id:r.id});if(f.ok)return go(f.new);s=Math.max(5,f.wait||5)}}catch(x){say(x.message);$('#first').hidden=false;$('#then').hidden=true;e.target.disabled=false}});
+$('#mail')?.addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;say('');try{const r=await post('start',{way:'email',email:$('#e').value,code:code()});$('#first').hidden=true;const t=$('#then');t.hidden=false;const f=document.createElement('form'),l=document.createElement('label'),i=document.createElement('input'),k=document.createElement('button');l.textContent='The six numbers we emailed you';l.htmlFor=i.id='d';i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8;k.textContent='Sign in';f.append(l,i,k);t.replaceChildren(f);i.focus();f.onsubmit=async v=>{v.preventDefault();try{const f=await post('finish',{id:r.id,digits:i.value});if(f.ok)go(f.new)}catch(x){say(x.message)}}}catch(x){say(x.message)}b.disabled=false});
 """
 
 
@@ -784,10 +804,11 @@ def sheet(title, inside):
 
 
 find.charge = lambda p, job: charge(p, job)
-import market, pay, connect   # down here because both of them use this file
+import market, pay, connect, community   # down here because they use this file
+import guide as guide_
 
 P = ["POST"]
-routes = [Route("/join", page), Route("/join/{code}", page), Route("/i", install), Route("/i/{code}", install), Route("/graphicslab.py", tool), Route("/api/m/ways", ways), Route("/api/m/me", me), Route("/api/m/top", top), *pay.routes, *connect.routes, *market.routes,
+routes = [Route("/join", page), Route("/join/{code}", page), Route("/i", install), Route("/i/{code}", install), Route("/graphicslab.py", tool), Route("/api/m/ways", ways), Route("/api/m/me", me), Route("/api/m/top", top), *pay.routes, *connect.routes, *market.routes, *community.routes, *guide_.routes,
           Route("/door", front), Route("/api/m/web/start", near(start_, False), methods=P), Route("/api/m/web/finish", near(web_finish, False), methods=P), Route("/api/m/web/me", near(web_me)), Route("/api/m/web/buy", near(web_buy), methods=P), Route("/api/m/web/key", near(web_key), methods=P), Route("/api/m/web/out", near(web_out), methods=P),
           *[Route("/api/m/" + n, f, methods=[*P, "OPTIONS"]) for n, f in dict(start=start, finish=finish, list=listing, guide=guide, make=make, picture=picture, buy=buy, show=show, claim=claim, logout=logout, leave=leave).items()]]
 

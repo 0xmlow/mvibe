@@ -34,7 +34,7 @@ OFL fonts cannot be sold by themselves as font files, and changed versions must 
 | Mock-ups, layouts, Publish | 14 scenes, 376 designs, 28 social sizes, print sheets, plates, repeats | Made for this lab |
 | Looks | 201 one-click looks and 151 effects (hand-painted manners, long shadow, engraving, stipple, oil sketch, stained glass, string art, coral growth) | MIT |
 | Make | 10 drawing generators | MIT |
-| Cutouts | 3,929 pieces: the ChatGPT, Codex and Firefly sets, 3D sculptures, sheets drawn in Dreamina, and 413 drawn by the lab in gold, marble, fur, glass and more | MLow, terms in ART-LICENSE.md |
+| Cutouts | 5,472 pieces: 1,285 from the 3D library, 222 flat shapes, the ChatGPT, Codex and Firefly sets, 3D sculptures, sheets drawn in Dreamina, and 413 drawn by the lab in gold, marble, fur, glass and more | MLow, terms in ART-LICENSE.md |
 | Object letters | 400 fonts made of things: 182 drawn in Dreamina, 218 drawn by the lab's own code | Made for this lab |
 | Patterns, collages | 348 repeats, 13 collage arrangements | Made for this lab |
 | Quote cards, Card Studio | Eight quote card styles, and the full MLow Show studio (private copy only) | Made by MLow |

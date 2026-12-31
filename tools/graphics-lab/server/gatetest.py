@@ -17,14 +17,14 @@ import app, gate
 HTML = {"accept": "text/html"}
 new = lambda ip="1.1.1.1": TestClient(app.app, base_url="https://lab.test", follow_redirects=False, headers={"x-forwarded-for": "9.9.9.9, " + ip})
 c, g = new(), gate.active
-inner = [r for r in app.app.app.routes]
+inner = [r for r in app.app.app.routes if not gate.lets_in(r.path)]   # the guides are open on purpose, and guidetest looks at those
 paths = [r.path.replace("{n:int}", "1").replace("{", "").replace("}", "") for r in inner] + ["/index.html", "/app.js", "/memes.json", "/art.json", "/cutouts.json", "/fonts/n3w-redacted.otf", "/logo.png", "/favicon.png", "/apps/moshlab/", "/apps/moshlab/index.html",
          "/sign-in/", "/sign-in/../app.js", "//app.js", "/%2e%2e/server/app.py", "/sign-out/../app.js", "/SIGN-IN", "/nothing-here"]
 assert len(paths) > 35
 for p in paths:
     for m in ("GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"):
         r = c.request(m, p)
-        assert r.status_code == 401 and (m == "HEAD" or r.json() == {"error": "Please sign in"}), (m, p, r.status_code)
+        assert r.status_code == 401 and (m == "HEAD" or r.json()["error"] == "Please sign in" and "/guide/bots" in r.json()["assistants"]), (m, p, r.status_code)
 r = c.get("/", headers=HTML)
 assert r.status_code == 401 and 'type="password"' in r.text and "app.js" not in r.text and r.headers["cache-control"] == "no-store"
 for bad in ("", "x", "9999999999.", "9999999999." + "0" * 64, "1." + g.sign(1), "9999999999.é", "².x", g.ticket()[:-1], g.ticket() + "0"):

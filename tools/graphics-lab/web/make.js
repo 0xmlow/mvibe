@@ -121,7 +121,7 @@ async function cutLayer(l){say('Cutting it out');const c=await cutOut(await X.bi
 $('#stage').addEventListener('scroll',quick);
 
 // ---------- where everything on the board came from
-const credits=()=>{const L=X.B.layers.filter(l=>!l.hide),free=[...new Map(L.filter(l=>l.credit).map(l=>[l.credit.page,l.credit])).values()],ai=L.filter(l=>l.made).length;return[...free.map(c=>`${c.title}${c.by?', '+c.by:''}. ${c.where}, ${c.license}. ${c.page}`),...(ai?[`${ai===1?'One piece':ai+' pieces'} made with Gemini (AI).`]:[])]};
+const credits=()=>{const L=X.B.layers.filter(l=>!l.hide),free=[...new Map(L.filter(l=>l.credit).map(l=>[l.credit.page,l.credit])).values()],ai=L.filter(l=>l.made).length;return[...free.map(c=>`${c.title}${c.by?', '+c.by:''}. ${c.where}, ${c.license}. ${c.page}`),...[...new Set(L.map(l=>/^cutouts\/(.+)$/.exec(l.src||'')?.[1]).filter(Boolean))].map(f=>X.CUTS.find(c=>c.file===f)).filter(c=>c?.by).map(c=>`${c.name}. ${c.by}`),...(ai?[`${ai===1?'One piece':ai+' pieces'} made with Gemini (AI).`]:[])]};
 const creditUI=()=>{const L=credits();return L.length?sec('What is in this board',...L.map(t=>note(t)),btn('Copy the credits',()=>{navigator.clipboard?.writeText(L.join('\n'));say('Credits copied')})):null};
 const AC=account({el,btn,note,sec,work,say,HEALTH,go:X.go,rail:X.rail});
 const SY=styles({price,said,el,btn,note,field,sec,work,say,send,place,money,HEALTH,mk,img,toURL,CUTS,shapeOf,tile,go:X.go,rail:X.rail,fresh:X.fresh,addImage:X.addImage,refresh:X.refresh,snap:X.snap,get B(){return X.B}});

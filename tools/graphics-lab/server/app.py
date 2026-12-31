@@ -462,6 +462,8 @@ async def boards(request):
     await asyncio.to_thread(store_put, i, str(d.get("name", "Untitled"))[:80], json.dumps(d).encode(), me)
     if me and d.get("layers"):   # a first saved design is what makes a friend count
         await asyncio.to_thread(members.reward, me)
+        if d.get("from"):
+            await asyncio.to_thread(members.community.used, str(d["from"]), me)
     return JSONResponse({"id": i})
 
 
@@ -565,6 +567,26 @@ def forget(who):
             (find.STORE / "made" / (r["id"] + e)).unlink(missing_ok=True)
 
 
+def stash(k, kind, name, data):
+    b = bucket().blob("agent/" + k)
+    b.metadata = {"name": name}
+    b.upload_from_string(data, kind)
+    if secrets.randbelow(20) == 0:             # now and then, clear the ones whose hour is up
+        for x in bucket().list_blobs(prefix="agent/", max_results=500):
+            if time.time() - x.time_created.timestamp() > 7200:
+                x.delete()
+
+
+def unstash(k):
+    b = bucket().get_blob("agent/" + k)
+    return (b.time_created.timestamp(), b.content_type, (b.metadata or {}).get("name", "file"), b.download_as_bytes()) if b else None
+
+
+if BUCKET:
+    agent.STASH[:] = [stash, unstash]
 members.forget, gate.visitor = forget, members.visitor
 gate.lets_in = members.lets_in   # the sign-up pages and the command line tool, only when LAB_JOIN is set
 app = gate.guard(app)   # outermost, so nothing gets past the password when there is one
+if os.environ.get("LAB_LIBRARY_FILES"):   # MLow's 3D library at /library, with its own password. See library.py
+    import library
+    app = library.beside(app)
