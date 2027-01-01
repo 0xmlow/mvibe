@@ -32,7 +32,7 @@ One studio for making art: drop in a photo, a RAW file, a PDF, a video or a GIF,
 - Poster Studio: 24 ways to build a poster in flat inks, 12 ink sets, print screens (dots, lines, waves, grain), printer's marks and a column grid. Every word, shape and ink stays its own layer. Split any picture into 1 to 4 inks. Save a Photoshop file with layers, a layered SVG, a black film for each ink, or every layer as PNG
 - 240 workflows: pick a job, type your words, and it is made. `/guide` explains them to people and `/guide/bots` to AI assistants
 - Shared designs: members put their own up, MLow looks at each one, and makers earn AI pictures when people use them. See `CONTRIBUTING.md`
-- 6,244 cutouts, prints, backgrounds and flat shapes with clear backgrounds, sorted and searchable. Most are by MLow (see the terms in `ART-LICENSE.md`); the rest are free to use, with a credit on each
+- 6,522 cutouts, prints, backgrounds and flat shapes with clear backgrounds, sorted and searchable. Most are by MLow (see the terms in `ART-LICENSE.md`); the rest are free to use, with a credit on each
 - Quote cards for guests, speakers and customers, in eight styles
 - Every size: one design laid out again for 28 places, from an Instagram story to a YouTube thumbnail, with nothing cut off
 - 14 mock-up scenes: gallery wall, subway, billboard, taxi, shirts, screens

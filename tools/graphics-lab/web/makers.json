@@ -3780,7 +3780,7 @@
  ],
  "picks": {
   "name": "Tools MLow uses",
-  "about": "MLow works with all three. Some links earn MLow money or credits, and the card says so.",
+  "about": "MLow uses all four. Some links earn MLow money or credits, and the card says so.",
   "tools": [
    {
     "name": "FLORA",
@@ -3788,6 +3788,13 @@
     "about": "Pictures, video, sound and 3D on one big canvas.",
     "url": "https://refer.flora.ai/m-low",
     "tag": "Referral link. MLow earns if you subscribe."
+   },
+   {
+    "name": "Claude",
+    "kind": "AI helper",
+    "about": "Writes, codes and runs other tools for you. Try Pro free for 7 days. It needs a card.",
+    "url": "https://claude.ai/",
+    "tag": "Guest pass, while they last. MLow gets $10 credit if you stay."
    },
    {
     "name": "Dreamina",

@@ -183,5 +183,6 @@ The Artists page lists 423 tools and 60 AI skills. Tools are links to their make
 
 ### Tools MLow uses
 - [FLORA](https://refer.flora.ai/m-low): Pictures, video, sound and 3D on one big canvas. Referral link. MLow earns if you subscribe.
+- [Claude](https://claude.ai/): Writes, codes and runs other tools for you. Try Pro free for 7 days. It needs a card. Guest pass, while they last. MLow gets $10 credit if you stay.
 - [Dreamina](https://dreamina.capcut.com/): Pictures and video from words or your own art. MLow gets free credits as a partner.
 - [Adobe Creative Cloud](https://www.adobe.com/creativecloud.html): Photoshop, Illustrator, Firefly and the rest. MLow is an Adobe ambassador.
