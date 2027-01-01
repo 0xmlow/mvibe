@@ -144,6 +144,96 @@
    ]
   },
   {
+   "id": "butcher",
+   "name": "Jack Butcher",
+   "site": "https://jack.art/about",
+   "about": "Founder of Visualize Value. Turns big ideas into simple black and white pictures.",
+   "tools": [
+    {
+     "name": "Visualize Value Draw",
+     "kind": "Paint and draw",
+     "about": "Type one line and get a simple drawing of the idea.",
+     "url": "https://visualizevalue.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Visualize Value Editor",
+     "kind": "Motion and video",
+     "about": "Change a drawing with sliders, animate it, save it as PNG, SVG or GIF.",
+     "url": "https://visualizevalue.com/draw",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Package",
+     "kind": "Grants and rights",
+     "about": "Paste your site and get clearer words for what you do.",
+     "url": "https://visualizevalue.com/package",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Target",
+     "kind": "Grants and rights",
+     "about": "Reads your site and tells you who it is for.",
+     "url": "https://visualizevalue.com/target"
+    },
+    {
+     "name": "Visualize Value School",
+     "kind": "Learn",
+     "about": "Six free courses, one of them on turning ideas into pictures.",
+     "url": "https://visualizevalue.com/school",
+     "tag": "Lessons"
+    },
+    {
+     "name": "Ratio",
+     "kind": "Learn",
+     "about": "A Mac app that shows how much you make and how much you scroll.",
+     "url": "https://ratio.visualizevalue.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Avvatars",
+     "kind": "Vectors and patterns",
+     "about": "Makes geometric profile pictures as SVGs.",
+     "url": "https://github.com/visualizevalue/avvatars",
+     "tag": "Some code"
+    },
+    {
+     "name": "Headshots",
+     "kind": "Learn",
+     "about": "18 AI made headshots for mock-ups, free to use under CC0.",
+     "url": "https://github.com/visualizevalue/headshots"
+    },
+    {
+     "name": "Context Score",
+     "kind": "Code",
+     "about": "Scores how well your website explains itself.",
+     "url": "https://github.com/visualizevalue/context-score",
+     "tag": "Some code"
+    },
+    {
+     "name": "Auction Anything",
+     "kind": "Onchain",
+     "about": "The code for running your own 48 hour auction. No chain needed.",
+     "url": "https://github.com/visualizevalue/auctionanything",
+     "tag": "Some code"
+    },
+    {
+     "name": "Check Signature",
+     "kind": "Onchain",
+     "about": "Sign a statement with your wallet so others can check it came from you.",
+     "url": "https://github.com/visualizevalue/check-signature",
+     "tag": "Some code"
+    },
+    {
+     "name": "Opepen",
+     "kind": "Onchain",
+     "about": "One symbol that any artist can remix and send in as a set.",
+     "url": "https://opepen.art/",
+     "tag": "Needs a wallet"
+    }
+   ]
+  },
+  {
    "id": "diid",
    "name": "DIID",
    "site": "https://diid.art/",
@@ -161,6 +251,718 @@
      "about": "Mints art fully onchain through a Manifold creator contract, for less.",
      "url": "https://efficax.diid.art/",
      "tag": "Needs a wallet"
+    },
+    {
+     "name": "Ghost Explorer",
+     "kind": "Glitch and texture",
+     "about": "Dither paintings by old masters your own way.",
+     "url": "https://mitg.diid.art/"
+    },
+    {
+     "name": "Face Studio",
+     "kind": "Vectors and patterns",
+     "about": "Builds a simple portrait, one trait at a time.",
+     "url": "https://diid.art/face/"
+    },
+    {
+     "name": "Hermit Studio",
+     "kind": "3D",
+     "about": "Dresses up a little hermit crab as a sticker or in 3D.",
+     "url": "https://diid.art/crabs/"
+    },
+    {
+     "name": "Snack Studio",
+     "kind": "3D",
+     "about": "Makes pretzel and cookie characters, and saves them as 3D files.",
+     "url": "https://diid.art/pretzels/"
+    },
+    {
+     "name": "Patron",
+     "kind": "Code",
+     "about": "Your AI agents earn coins for their work, and you spend them on public domain art.",
+     "url": "https://patron.diid.art/"
+    },
+    {
+     "name": "Runic",
+     "kind": "Games and stories",
+     "about": "A kit for building online role playing games with an AI helper.",
+     "url": "https://github.com/0xdiid/runic",
+     "tag": "Some code"
+    },
+    {
+     "name": "Buttcrack",
+     "kind": "Code",
+     "about": "Cracks old fashioned ciphers. Handy for puzzles hidden in art.",
+     "url": "https://github.com/0xdiid/buttcrack",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "jalil",
+   "name": "Jalil Wahdatehagh",
+   "site": "https://jalil.cc/",
+   "about": "Works on onchain art and the tools around it.",
+   "tools": [
+    {
+     "name": "Mint",
+     "kind": "Onchain",
+     "about": "Deploy your own contract and mint short open editions.",
+     "url": "https://mint.vv.xyz/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "networked.art",
+     "kind": "Onchain",
+     "about": "Show and auction your work. Describes itself as by artists, for artists.",
+     "url": "https://networked.art/"
+    },
+    {
+     "name": "Archivist",
+     "kind": "Onchain",
+     "about": "A Mac and Linux app that keeps copies of onchain art on your own computer.",
+     "url": "https://archivist.1001.digital/"
+    },
+    {
+     "name": "Batch Transfer",
+     "kind": "Onchain",
+     "about": "Sends many tokens to one wallet or to many, in one go.",
+     "url": "https://batchtransfer.eth.limo/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "evm.now",
+     "kind": "Onchain",
+     "about": "A clean way to look things up on Ethereum.",
+     "url": "https://evm.now/"
+    },
+    {
+     "name": "Explain Ethereum",
+     "kind": "Learn",
+     "about": "What Ethereum is, explained as a piece of art.",
+     "url": "https://explain.worldcomputer.art/"
+    },
+    {
+     "name": "ERC721 Extensions",
+     "kind": "Onchain",
+     "about": "Ready made parts for your own NFT contract.",
+     "url": "https://github.com/1001-digital/erc721-extensions",
+     "tag": "Some code"
+    },
+    {
+     "name": "IPFS Server",
+     "kind": "Onchain",
+     "about": "Sets up your own storage for onchain art.",
+     "url": "https://github.com/1001-digital/ipfs.server",
+     "tag": "Some code"
+    },
+    {
+     "name": "SVG Pixel Font",
+     "kind": "Type",
+     "about": "Writes words as pixel letters in an SVG.",
+     "url": "https://github.com/jwahdatehagh/svg-px-font",
+     "tag": "Some code"
+    },
+    {
+     "name": "1001 Layers",
+     "kind": "Code",
+     "about": "Design parts and styles for building onchain websites.",
+     "url": "https://github.com/1001-digital/layers",
+     "tag": "Some code"
+    },
+    {
+     "name": "Simple Indexer",
+     "kind": "Code",
+     "about": "Reads a contract's history right in the browser.",
+     "url": "https://github.com/1001-digital/simple-indexer",
+     "tag": "Some code"
+    },
+    {
+     "name": "dapp-query",
+     "kind": "Code",
+     "about": "Keeps an onchain website working when one data source fails.",
+     "url": "https://github.com/1001-digital/dapp-query",
+     "tag": "Some code"
+    },
+    {
+     "name": "dweb-fetch",
+     "kind": "Code",
+     "about": "Loads files from IPFS and Arweave, and checks them.",
+     "url": "https://github.com/1001-digital/dweb-fetch",
+     "tag": "Some code"
+    },
+    {
+     "name": "Ethereum Names",
+     "kind": "Code",
+     "about": "Turns wallet addresses into names, and back.",
+     "url": "https://github.com/1001-digital/ethereum-names",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "yigit",
+   "name": "Yigit Duman",
+   "site": "https://www.yigitduman.com/",
+   "about": "Makes art out of wallets, markets and contracts. Built Normies with serc.",
+   "tools": [
+    {
+     "name": "Normifier",
+     "kind": "Glitch and texture",
+     "about": "Turns any picture into a 40 by 40 black and white face.",
+     "url": "https://normifier.vercel.app/"
+    },
+    {
+     "name": "MURI Protocol",
+     "kind": "Onchain",
+     "about": "Gives one artwork many addresses, so it stays online when a link dies.",
+     "url": "https://muri.yigitduman.com/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "Off-Chain Art",
+     "kind": "Onchain",
+     "about": "An artwork and a method for keeping big files alive for years.",
+     "url": "https://github.com/ygtdmn/off-chain-art",
+     "tag": "Some code"
+    },
+    {
+     "name": "Normies API",
+     "kind": "Code",
+     "about": "Free access to 10,000 CC0 pixel faces for your own projects.",
+     "url": "https://api.normies.art/llms.txt",
+     "tag": "Some code"
+    },
+    {
+     "name": "Normies Multisend",
+     "kind": "Onchain",
+     "about": "Sends many Normies to many people.",
+     "url": "https://normies-multisend.vercel.app/",
+     "tag": "Needs a wallet"
+    }
+   ]
+  },
+  {
+   "id": "serc",
+   "name": "serc",
+   "site": "https://www.normies.art/",
+   "about": "A 3D, type and pixel artist. Created Normies, 10,000 CC0 faces stored onchain.",
+   "tools": [
+    {
+     "name": "Normies Canvas",
+     "kind": "Paint and draw",
+     "about": "Open any Normie by number and sketch on it. Saving it onchain needs your own.",
+     "url": "https://www.normies.art/lab/canvas",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "Normies Community Tools",
+     "kind": "Learn",
+     "about": "Dozens of free tools by the community: stencils, 3D, GIFs, pop art.",
+     "url": "https://www.normies.art/tools"
+    },
+    {
+     "name": "Normie Display",
+     "kind": "Print and make",
+     "about": "Shows a Normie, or any photo you dither, on a tiny paper-like screen.",
+     "url": "https://github.com/serc1n/epaper-normie-display",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "lyall",
+   "name": "Jordan Lyall",
+   "site": "https://github.com/jordanlyall",
+   "about": "Chief product officer at Art Blocks. Makes small, useful tools for artists and collectors.",
+   "tools": [
+    {
+     "name": "onview",
+     "kind": "Learn",
+     "about": "Turns any wallet of Art Blocks work into a clean gallery to share.",
+     "url": "https://onview.art/"
+    },
+    {
+     "name": "Toss",
+     "kind": "Onchain",
+     "about": "Send onchain art to someone with a link.",
+     "url": "https://toss.lol/"
+    },
+    {
+     "name": "Re-frame",
+     "kind": "Print and make",
+     "about": "Brings dead digital art frames back to life.",
+     "url": "https://github.com/jordanlyall/re-frame",
+     "tag": "Some code"
+    },
+    {
+     "name": "The Manings Starter Kit",
+     "kind": "Code",
+     "about": "1,337 CC0 pixel characters as plain files you can build with.",
+     "url": "https://github.com/jordanlyall/manings-abx-fs-starter",
+     "tag": "Some code"
+    },
+    {
+     "name": "Leak Report",
+     "kind": "Onchain",
+     "about": "Shows what your NFT trading has cost you. It only reads.",
+     "url": "https://github.com/jordanlyall/leakreport",
+     "tag": "Some code"
+    },
+    {
+     "name": "MCP Submit",
+     "kind": "Code",
+     "about": "Sends your AI connector to the big directories in one go.",
+     "url": "https://github.com/jordanlyall/mcp-submit",
+     "tag": "Some code"
+    },
+    {
+     "name": "Claude Code Hooks",
+     "kind": "Code",
+     "about": "Small helpers that keep AI coding sessions in order.",
+     "url": "https://github.com/jordanlyall/claude-code-hooks",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "purz",
+   "name": "Purz",
+   "site": "https://github.com/purzbeats",
+   "about": "Makes and teaches creative AI, glitch and motion. Host and creative at Comfy.",
+   "tools": [
+    {
+     "name": "Motion Graphics Tool",
+     "kind": "Motion and video",
+     "about": "Animates text, shapes and logos, and saves them as video.",
+     "url": "https://motion-graphics-tool-two.vercel.app/"
+    },
+    {
+     "name": "VIZ",
+     "kind": "Live visuals",
+     "about": "Visuals that move to your music, in the style of Milkdrop.",
+     "url": "https://vizzer.vercel.app/"
+    },
+    {
+     "name": "Interfaces",
+     "kind": "Live visuals",
+     "about": "Endless animated sci-fi screens.",
+     "url": "https://interfaces-sandy.vercel.app/"
+    },
+    {
+     "name": "NES Shader Lab",
+     "kind": "Glitch and texture",
+     "about": "Makes visual loops under old Nintendo limits.",
+     "url": "https://nes-shader.vercel.app/"
+    },
+    {
+     "name": "CRT-256",
+     "kind": "Live visuals",
+     "about": "256 old school effects in one page, made for old TVs.",
+     "url": "https://tv-psi-three.vercel.app/"
+    },
+    {
+     "name": "SNES PPU Corruption",
+     "kind": "Glitch and texture",
+     "about": "Breaks a simulated Super Nintendo, beautifully.",
+     "url": "https://snes-ppu-corruption.vercel.app/"
+    },
+    {
+     "name": "Blur Fill",
+     "kind": "Convert",
+     "about": "Fills the empty sides of a picture with a soft blur of itself.",
+     "url": "https://blanking-fill.vercel.app/"
+    },
+    {
+     "name": "Village Generator",
+     "kind": "Vectors and patterns",
+     "about": "Builds little villages out of a font.",
+     "url": "https://p5-villager.vercel.app/"
+    },
+    {
+     "name": "purzOS Plugins",
+     "kind": "Glitch and texture",
+     "about": "64 retro, glitch and VHS effects for DaVinci Resolve.",
+     "url": "https://github.com/purzbeats/purzos-ofx"
+    },
+    {
+     "name": "Blobs",
+     "kind": "Motion and video",
+     "about": "Finds shapes in your video and draws boxes, lines and labels on them.",
+     "url": "https://github.com/purzbeats/blobs"
+    },
+    {
+     "name": "Fieldwork",
+     "kind": "3D",
+     "about": "54 texture tools for Blender, with examples.",
+     "url": "https://github.com/purzbeats/fieldwork"
+    },
+    {
+     "name": "NTSC Web",
+     "kind": "Glitch and texture",
+     "about": "Gives video the look of an old TV or VHS tape.",
+     "url": "https://github.com/purzbeats/ntsc-web",
+     "tag": "Some code"
+    },
+    {
+     "name": "Ideogram Deforum for ComfyUI",
+     "kind": "Motion and video",
+     "about": "Makes a flying, changing animation in a single run.",
+     "url": "https://github.com/purzbeats/ComfyUI-Ideogram_Deforum",
+     "tag": "Some code"
+    },
+    {
+     "name": "PETSCII for ComfyUI",
+     "kind": "Glitch and texture",
+     "about": "Turns pictures and video into Commodore 64 characters.",
+     "url": "https://github.com/purzbeats/ComfyUI-Petscii",
+     "tag": "Some code"
+    },
+    {
+     "name": "ComfyUI-Purz",
+     "kind": "Vectors and patterns",
+     "about": "Picture effects and moving patterns for ComfyUI.",
+     "url": "https://github.com/purzbeats/ComfyUI-Purz",
+     "tag": "Some code"
+    },
+    {
+     "name": "Purz ComfyUI Workflows",
+     "kind": "Learn",
+     "about": "Ready made ComfyUI setups to open and learn from.",
+     "url": "https://github.com/purzbeats/purz-comfyui-workflows"
+    },
+    {
+     "name": "LoRA Tester",
+     "kind": "Code",
+     "about": "Compares your trained styles side by side.",
+     "url": "https://github.com/purzbeats/lora_tester",
+     "tag": "Some code"
+    },
+    {
+     "name": "OnlyViewer",
+     "kind": "Convert",
+     "about": "Sorts and shows your AI pictures, all on your own computer.",
+     "url": "https://github.com/purzbeats/onlyviewer",
+     "tag": "Some code"
+    },
+    {
+     "name": "Comfy Darkroom",
+     "kind": "Paint and draw",
+     "about": "A simple picture maker that runs on your computer with your own key.",
+     "url": "https://github.com/purzbeats/comfy-darkroom",
+     "tag": "Some code"
+    },
+    {
+     "name": "Comfy Router for DaVinci Resolve",
+     "kind": "Motion and video",
+     "about": "Makes AI pictures and video inside DaVinci Resolve with your own key.",
+     "url": "https://github.com/purzbeats/comfy-router-ofx",
+     "tag": "Paid"
+    },
+    {
+     "name": "Sprite Booth",
+     "kind": "Games and stories",
+     "about": "Turns a photo of you into moving pixel art.",
+     "url": "https://github.com/purzbeats/sprite-booth",
+     "tag": "Some code"
+    },
+    {
+     "name": "Blender AI Keyframes",
+     "kind": "Motion and video",
+     "about": "Turns sound into movement for AI animation.",
+     "url": "https://github.com/purzbeats/blender-ai-keyframes",
+     "tag": "Some code"
+    },
+    {
+     "name": "Generative Art Playground",
+     "kind": "Code",
+     "about": "A place to make and repeat code art with p5.js and three.js.",
+     "url": "https://github.com/purzbeats/gen-art-playground",
+     "tag": "Some code"
+    },
+    {
+     "name": "Open Lights",
+     "kind": "Live visuals",
+     "about": "Runs Govee lights from your own computer.",
+     "url": "https://github.com/purzbeats/open-lights",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "brinkman",
+   "name": "Bryan Brinkman",
+   "site": "https://bryanbrinkman.com/",
+   "about": "A New York animator and digital artist with a love of clouds and bright color.",
+   "tools": [
+    {
+     "name": "ChainPainter",
+     "kind": "Motion and video",
+     "about": "Draws lines that wiggle and saves them as an animated SVG. Minting is optional.",
+     "url": "https://www.chainpainter.app/"
+    },
+    {
+     "name": "Squeegee",
+     "kind": "Paint and draw",
+     "about": "Draw paint, then drag a squeegee through it. Double tap for the controls.",
+     "url": "https://squeegee.bryanbrinkman.com/"
+    }
+   ]
+  },
+  {
+   "id": "ripe",
+   "name": "ripe",
+   "site": "https://www.ripe.wtf/",
+   "about": "Designer and creative engineer who builds tools so artists can sell without a platform.",
+   "tools": [
+    {
+     "name": "PND",
+     "kind": "Onchain",
+     "about": "Publish, show and auction your work from a site and contract you own.",
+     "url": "https://pnd.fyi/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "Artist Auction Page",
+     "kind": "Onchain",
+     "about": "Your own auction page on your own domain.",
+     "url": "https://github.com/ripe0x/sovereign-artist-site",
+     "tag": "Some code"
+    },
+    {
+     "name": "CommonGround",
+     "kind": "Onchain",
+     "about": "An independent way to reach work on the old Foundation contracts.",
+     "url": "https://github.com/ripe0x/commonground",
+     "tag": "Some code"
+    },
+    {
+     "name": "Burn Redeem",
+     "kind": "Onchain",
+     "about": "Redeems many Manifold burns in one sitting.",
+     "url": "https://burnredeem.ripe.wtf/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "artcoins",
+     "kind": "Onchain",
+     "about": "Launches a token tied to an art project. Read the risks first.",
+     "url": "https://artcoins.art/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "Surface Images",
+     "kind": "Onchain",
+     "about": "Makes still pictures of onchain work and can store them on Arweave.",
+     "url": "https://github.com/ripe0x/surface-images",
+     "tag": "Some code"
+    },
+    {
+     "name": "Ripe Bot",
+     "kind": "Onchain",
+     "about": "Posts your mints, bids and sales to X.",
+     "url": "https://github.com/ripe0x/ripe-bot",
+     "tag": "Some code"
+    },
+    {
+     "name": "NP1 Gradient System",
+     "kind": "Colour",
+     "about": "Turns two wallet addresses into a smooth gradient.",
+     "url": "https://github.com/ripe0x/np1-gradient-system",
+     "tag": "Some code"
+    },
+    {
+     "name": "Zero Deps Zorbs",
+     "kind": "Colour",
+     "about": "Makes a round gradient profile picture from any wallet.",
+     "url": "https://github.com/ripe0x/zero-deps-zorbs",
+     "tag": "Some code"
+    }
+   ]
+  },
+  {
+   "id": "santoro",
+   "name": "Stephen Santoro",
+   "site": "https://stephensantoro.studio/",
+   "about": "Curator at Vertu Fine Art and an onchain tinkerer.",
+   "tools": [
+    {
+     "name": "Forum",
+     "kind": "Onchain",
+     "about": "An onchain forum for posting, sharing and finding art.",
+     "url": "https://www.artforum.fun/"
+    },
+    {
+     "name": "The Vessel",
+     "kind": "Onchain",
+     "about": "10,000 Crafts that build one shared archive together.",
+     "url": "https://www.thevessel.fun/",
+     "tag": "Needs a wallet"
+    },
+    {
+     "name": "Visualizer",
+     "kind": "Live visuals",
+     "about": "Flies you through The Vessel as a living map.",
+     "url": "https://visualizer.thevessel.fun/"
+    }
+   ]
+  },
+  {
+   "id": "oshea",
+   "name": "Andre Oshea",
+   "site": "https://www.andreoshea.com/",
+   "about": "A 3D artist and animator who runs Deer Crxssing Studio and gives a lot away.",
+   "tools": [
+    {
+     "name": "Word Wave",
+     "kind": "Type",
+     "about": "Turns a word into waves of moving type.",
+     "url": "https://wordwavegen.web.app/"
+    },
+    {
+     "name": "Shift Grid",
+     "kind": "Vectors and patterns",
+     "about": "Makes a fresh shifting grid each time. Saves a picture or a video.",
+     "url": "https://shiftgrid.web.app/"
+    },
+    {
+     "name": "Index Grids",
+     "kind": "Vectors and patterns",
+     "about": "Makes grid designs you can download.",
+     "url": "https://indexgrids.web.app/"
+    },
+    {
+     "name": "Tile Studio",
+     "kind": "Paint and draw",
+     "about": "Stamp tiles in three sizes to build a pattern.",
+     "url": "https://aquamarine-beta.web.app/"
+    },
+    {
+     "name": "Gameboy Generator",
+     "kind": "Glitch and texture",
+     "about": "Gives your picture the look of an old Game Boy screen.",
+     "url": "https://gameboygenerator.web.app/"
+    },
+    {
+     "name": "13 Grunge Textures",
+     "kind": "Glitch and texture",
+     "about": "Rough, lo-fi textures to lay over your work.",
+     "url": "https://deercrxssingstudio.gumroad.com/l/13GungeTextures",
+     "tag": "Pay what you want"
+    },
+    {
+     "name": "Glass Pack",
+     "kind": "Motion and video",
+     "about": "26 glassy 3D videos and stills in 4K.",
+     "url": "https://deercrxssingstudio.gumroad.com/l/glasspack",
+     "tag": "Pay what you want"
+    },
+    {
+     "name": "Soundscape",
+     "kind": "Motion and video",
+     "about": "20 moving 3D pieces, square and tall.",
+     "url": "https://deercrxssingstudio.gumroad.com/l/soundscape",
+     "tag": "Pay what you want"
+    },
+    {
+     "name": "Unexplainable Animations",
+     "kind": "Motion and video",
+     "about": "30 odd little 3D animations. A second pack has 20 more.",
+     "url": "https://deercrxssingstudio.gumroad.com/l/unexplainableanimations",
+     "tag": "Pay what you want"
+    },
+    {
+     "name": "Cucumber Font",
+     "kind": "Type",
+     "about": "A font by Andre Oshea.",
+     "url": "https://deercrxssingstudio.gumroad.com/l/cucumber",
+     "tag": "Pay what you want"
+    },
+    {
+     "name": "App Source Code",
+     "kind": "Code",
+     "about": "The code behind all five of these apps. Word Wave costs $4.",
+     "url": "https://deercrxssingstudio.gumroad.com/",
+     "tag": "Pay what you want"
+    }
+   ]
+  },
+  {
+   "id": "noper",
+   "name": "Noper (bagdelete)",
+   "site": "https://noper.xyz/",
+   "about": "A Florida artist who makes dreamy, sun bleached video.",
+   "tools": [
+    {
+     "name": "vid2ascii",
+     "kind": "Glitch and texture",
+     "about": "Turns a video into moving ASCII art.",
+     "url": "https://noperworks.gumroad.com/l/vid2ascii",
+     "tag": "$9"
+    },
+    {
+     "name": "GIFDROP",
+     "kind": "Convert",
+     "about": "Turns lots of videos into GIFs, offline.",
+     "url": "https://noperworks.gumroad.com/l/gifdrop",
+     "tag": "$10"
+    }
+   ]
+  },
+  {
+   "id": "rainisto",
+   "name": "Roope Rainisto",
+   "site": "https://beatbandit.ai/",
+   "about": "Artist known for AI photography. Built a writing room for film stories.",
+   "tools": [
+    {
+     "name": "BeatBandit",
+     "kind": "Games and stories",
+     "about": "Takes one idea through beats and scenes to a finished screenplay.",
+     "url": "https://beatbandit.ai/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "BeatBandit Beat Library",
+     "kind": "Learn",
+     "about": "Breaks down the beats of famous films.",
+     "url": "https://beatbandit.ai/library"
+    }
+   ]
+  },
+  {
+   "id": "claire",
+   "name": "Claire Silver",
+   "site": "https://www.clairesilver.com/",
+   "about": "AI collaborative artist who says taste is the new skill. Her picks are under For artists.",
+   "tools": [
+    {
+     "name": "Midjourney Tutorial",
+     "kind": "Learn",
+     "about": "Her long guide to teaching Midjourney your own taste.",
+     "url": "https://threadreaderapp.com/thread/1961515106400981491.html",
+     "tag": "Lessons"
+    },
+    {
+     "name": "Flux LoRA Recipe",
+     "kind": "Learn",
+     "about": "Train your own style, step by step, from public domain art.",
+     "url": "https://threadreaderapp.com/thread/1838281211057262919.html",
+     "tag": "Lessons"
+    },
+    {
+     "name": "Claude and Unreal Engine",
+     "kind": "Learn",
+     "about": "How to let Claude build a 3D world for you.",
+     "url": "https://threadreaderapp.com/thread/2003198927236137271.html",
+     "tag": "Lessons"
+    },
+    {
+     "name": "AI Tools for Artists",
+     "kind": "Learn",
+     "about": "The tools she suggested for her 2024 AI art contest.",
+     "url": "https://threadreaderapp.com/thread/1790541477610705149.html",
+     "tag": "Lessons"
     }
    ]
   },
@@ -754,21 +1556,6 @@
    ]
   },
   {
-   "id": "jalil",
-   "name": "Jalil Wahdatehagh",
-   "site": "https://jalil.eth.limo/",
-   "about": "Works on onchain art and the tools around it.",
-   "tools": [
-    {
-     "name": "Mint",
-     "kind": "Onchain",
-     "about": "Deploy your own contract and mint short open editions.",
-     "url": "https://mint.vv.xyz/",
-     "tag": "Needs a wallet"
-    }
-   ]
-  },
-  {
    "id": "brandel",
    "name": "Jono Brandel",
    "site": "https://jonobr1.com/",
@@ -935,6 +1722,180 @@
   }
  ],
  "for": [
+  {
+   "name": "Claire Silver's picks",
+   "about": "Tools Claire Silver has mentioned or used, from her posts and interviews. ComfyUI, Artbreeder, TouchDesigner and Blender are further down.",
+   "tools": [
+    {
+     "name": "Midjourney",
+     "kind": "Claire Silver's picks",
+     "about": "Makes pictures from words, and learns your taste.",
+     "url": "https://www.midjourney.com/",
+     "tag": "Paid"
+    },
+    {
+     "name": "Krea",
+     "kind": "Claire Silver's picks",
+     "about": "Paints along with you in real time.",
+     "url": "https://www.krea.ai/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Runway",
+     "kind": "Claire Silver's picks",
+     "about": "Makes and changes video with AI.",
+     "url": "https://runwayml.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Adobe Firefly",
+     "kind": "Claire Silver's picks",
+     "about": "Adobe's AI for pictures, video and sound.",
+     "url": "https://firefly.adobe.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Project Neo",
+     "kind": "Claire Silver's picks",
+     "about": "Simple 3D shapes in the browser that end up as flat art.",
+     "url": "https://projectneo.adobe.com/"
+    },
+    {
+     "name": "Scenario",
+     "kind": "Claire Silver's picks",
+     "about": "Train a picture model on your own style.",
+     "url": "https://www.scenario.com/",
+     "tag": "Paid"
+    },
+    {
+     "name": "3D AI Studio",
+     "kind": "Claire Silver's picks",
+     "about": "Turns words or one picture into a 3D model.",
+     "url": "https://www.3daistudio.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "AccuRIG",
+     "kind": "Claire Silver's picks",
+     "about": "Puts bones in a 3D character so it can move.",
+     "url": "https://actorcore.reallusion.com/auto-rig"
+    },
+    {
+     "name": "Move AI",
+     "kind": "Claire Silver's picks",
+     "about": "Captures your movement with just a phone.",
+     "url": "https://www.move.ai/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Substance 3D Modeler",
+     "kind": "Claire Silver's picks",
+     "about": "Sculpt in 3D on a desk or in VR.",
+     "url": "https://www.adobe.com/products/substance3d/apps/modeler.html",
+     "tag": "Paid"
+    },
+    {
+     "name": "Substance 3D Stager",
+     "kind": "Claire Silver's picks",
+     "about": "Arrange and light a 3D scene.",
+     "url": "https://www.adobe.com/products/substance3d/apps/stager.html",
+     "tag": "Paid"
+    },
+    {
+     "name": "Unreal Engine",
+     "kind": "Claire Silver's picks",
+     "about": "Builds whole 3D worlds.",
+     "url": "https://www.unrealengine.com/en-US/download"
+    },
+    {
+     "name": "Unreal Engine MCP",
+     "kind": "Claire Silver's picks",
+     "about": "Lets Claude build inside Unreal Engine.",
+     "url": "https://github.com/flopperam/unreal-engine-mcp",
+     "tag": "Some code"
+    },
+    {
+     "name": "Claude",
+     "kind": "Claire Silver's picks",
+     "about": "An AI helper that can write, code and run other tools.",
+     "url": "https://claude.ai/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "ChatGPT",
+     "kind": "Claire Silver's picks",
+     "about": "An AI helper. She uses it to write code for interactive art.",
+     "url": "https://chatgpt.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Stability Matrix",
+     "kind": "Claire Silver's picks",
+     "about": "Installs free AI picture tools on your computer in one click.",
+     "url": "https://lykos.ai/"
+    },
+    {
+     "name": "Stable Diffusion WebUI",
+     "kind": "Claire Silver's picks",
+     "about": "A free picture maker that runs on your own computer.",
+     "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+     "tag": "Some code"
+    },
+    {
+     "name": "ControlNet",
+     "kind": "Claire Silver's picks",
+     "about": "Keeps the pose or outline of a picture while AI changes the rest.",
+     "url": "https://github.com/lllyasviel/ControlNet",
+     "tag": "Some code"
+    },
+    {
+     "name": "Deforum",
+     "kind": "Claire Silver's picks",
+     "about": "Makes dreamy animations that fly through changing pictures.",
+     "url": "https://deforum.studio/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "Civitai",
+     "kind": "Claire Silver's picks",
+     "about": "Share and train picture styles. Turn on its filter first: it has adult work.",
+     "url": "https://civitai.com/"
+    },
+    {
+     "name": "Playground",
+     "kind": "Claire Silver's picks",
+     "about": "An easy design and picture maker.",
+     "url": "https://playground.com/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "ProsePainter",
+     "kind": "Claire Silver's picks",
+     "about": "Paint with words, one area at a time.",
+     "url": "https://prosepainter.com/"
+    },
+    {
+     "name": "Artvee",
+     "kind": "Claire Silver's picks",
+     "about": "Public domain art to start from.",
+     "url": "https://artvee.com/"
+    },
+    {
+     "name": "SOUNDRAW",
+     "kind": "Claire Silver's picks",
+     "about": "Makes music for your videos.",
+     "url": "https://soundraw.io/",
+     "tag": "Free and paid"
+    },
+    {
+     "name": "ElevenLabs",
+     "kind": "Claire Silver's picks",
+     "about": "Makes spoken voices.",
+     "url": "https://elevenlabs.io/",
+     "tag": "Free and paid"
+    }
+   ]
+  },
   {
    "name": "Paint and draw",
    "tools": [
@@ -2328,12 +3289,6 @@
      "tag": "Needs a wallet"
     },
     {
-     "name": "networked.art",
-     "kind": "Onchain",
-     "about": "Describes itself as by artists, for artists.",
-     "url": "https://networked.art/"
-    },
-    {
      "name": "objkt",
      "kind": "Onchain",
      "about": "The busy marketplace on Tezos.",
@@ -2547,6 +3502,27 @@
      "about": "Pictures, video and sound through Comfy Cloud.",
      "url": "https://github.com/Comfy-Org/comfy-skills",
      "by": "Comfy"
+    },
+    {
+     "name": "Visualize Value Plugin",
+     "kind": "Picture and design",
+     "about": "Gives your AI helper a line and gets a drawing back.",
+     "url": "https://visualizevalue.com/plugin",
+     "by": "Jack Butcher"
+    },
+    {
+     "name": "Fresh Eyes",
+     "kind": "Picture and design",
+     "about": "Has your copy and design judged by an AI that did not make them.",
+     "url": "https://github.com/jordanlyall/fresh-eyes",
+     "by": "Jordan Lyall"
+    },
+    {
+     "name": "AB Deck",
+     "kind": "Picture and design",
+     "about": "Turns an outline into a slide deck in the Art Blocks style.",
+     "url": "https://github.com/jordanlyall/ab-deck",
+     "by": "Jordan Lyall"
     }
    ]
   },
@@ -2702,6 +3678,48 @@
      "about": "Takes the robot voice out of your text.",
      "url": "https://github.com/blader/humanizer",
      "by": "blader"
+    },
+    {
+     "name": "jackbutcher.md",
+     "kind": "Sound and words",
+     "about": "How he writes, drawn from 50,000 posts, in one file.",
+     "url": "https://github.com/visualizevalue/jackbutcher.md",
+     "by": "Jack Butcher"
+    },
+    {
+     "name": "VVriter",
+     "kind": "Sound and words",
+     "about": "Drafts articles from his posts and pictures.",
+     "url": "https://github.com/visualizevalue/vvriter",
+     "by": "Jack Butcher"
+    },
+    {
+     "name": "Typos",
+     "kind": "Sound and words",
+     "about": "Adds a few small mistakes to a website so it feels human.",
+     "url": "https://github.com/visualizevalue/typos",
+     "by": "Jack Butcher"
+    },
+    {
+     "name": "Writing Voice",
+     "kind": "Sound and words",
+     "about": "A template that teaches Claude to write like you.",
+     "url": "https://github.com/jordanlyall/writing-voice-skill",
+     "by": "Jordan Lyall"
+    },
+    {
+     "name": "jordanlyall.md",
+     "kind": "Sound and words",
+     "about": "How he writes, drawn from 17 years of posts.",
+     "url": "https://github.com/jordanlyall/jordanlyall.md",
+     "by": "Jordan Lyall"
+    },
+    {
+     "name": "BeatBandit Connector",
+     "kind": "Sound and words",
+     "about": "Lets your AI helper work on your BeatBandit screenplay.",
+     "url": "https://beatbandit.ai/mcp",
+     "by": "Roope Rainisto"
     }
    ]
   },
@@ -2728,8 +3746,63 @@
      "about": "A long list to browse when you need something else.",
      "url": "https://github.com/travisvn/awesome-claude-skills",
      "by": "travisvn"
+    },
+    {
+     "name": "1001 Agent Guide",
+     "kind": "Onchain and finding more",
+     "about": "Helps an AI build an onchain website with good parts.",
+     "url": "https://github.com/1001-digital/agent-guide",
+     "by": "Jalil Wahdatehagh"
+    },
+    {
+     "name": "Get Unstuck",
+     "kind": "Onchain and finding more",
+     "about": "Calls a council of helpers when you are stuck.",
+     "url": "https://github.com/0xdiid/skills",
+     "by": "DIID"
+    },
+    {
+     "name": "Claims",
+     "kind": "Onchain and finding more",
+     "about": "Checks that an app really does what it says.",
+     "url": "https://0xdiid.github.io/claims/",
+     "by": "DIID"
+    },
+    {
+     "name": "Idea Destroy",
+     "kind": "Onchain and finding more",
+     "about": "Tests an idea hard before you spend time on it.",
+     "url": "https://github.com/jordanlyall/idea-destroy",
+     "by": "Jordan Lyall"
     }
    ]
   }
- ]
+ ],
+ "picks": {
+  "name": "Tools MLow uses",
+  "about": "MLow works with all three. Some links earn MLow money or credits, and the card says so.",
+  "tools": [
+   {
+    "name": "FLORA",
+    "kind": "AI canvas",
+    "about": "Pictures, video, sound and 3D on one big canvas.",
+    "url": "https://refer.flora.ai/m-low",
+    "tag": "Referral link. MLow earns if you subscribe."
+   },
+   {
+    "name": "Dreamina",
+    "kind": "AI pictures and video",
+    "about": "Pictures and video from words or your own art.",
+    "url": "https://dreamina.capcut.com/",
+    "tag": "MLow gets free credits as a partner."
+   },
+   {
+    "name": "Adobe Creative Cloud",
+    "kind": "Design apps",
+    "about": "Photoshop, Illustrator, Firefly and the rest.",
+    "url": "https://www.adobe.com/creativecloud.html",
+    "tag": "MLow is an Adobe ambassador."
+   }
+  ]
+ }
 }
