@@ -18,7 +18,7 @@ def outside(q):
     if "graphql.json" in u:
         assert q.headers["x-shopify-access-token"] == "tok"; drafts.append(json.loads(q.content)["variables"]["input"])
         return httpx.Response(200, json={"data": {"draftOrderCreate": {"draftOrder": {"id": "x", "invoiceUrl": "https://shop.myshopify.com/invoices/1"}, "userErrors": []}}})
-    if "/products/71" in u: return httpx.Response(200, json={"result": {"variants": [{"id": 5, "size": "L", "color": "Black"}, {"id": 6, "size": "2XL", "color": "Black"}]}})
+    if "/products/71" in u: return httpx.Response(200, json={"result": {"variants": [{"id": 5, "size": "L", "color": "Black"}, {"id": 6, "size": "2XL", "color": "Black"}, {"id": 7, "size": "XL", "color": "Black", "in_stock": False}]}})
     if "mockup-generator/printfiles/71" in u:
         assert q.headers["authorization"] == "Bearer pf"
         sew = "EMBROIDERY" in u; pl = {"embroidery_chest_left": 2} if sew else {"front": 1, "back": 1}
@@ -116,6 +116,24 @@ hook("orders/paid", {**bought(521, x), "shipping_address": fr, "note": x["note"]
 F = w["items"][0]["files"]; assert [q["type"] for q in F] == ["embroidery_chest_left", "back", "label_inside"] and F[0]["options"] == [{"id": "auto_thread_color", "value": True}] and F[2]["options"][0]["value"] == "native" and F[0]["position"] == {"area_width": 1200, "area_height": 1200, "width": 900, "height": 900, "top": 150, "left": 150} and F[1]["position"] == {"area_width": 1800, "area_height": 2400, "width": 900, "height": 1800, "top": 0, "left": 600}, F
 assert all(out.get(q["url"].replace("https://lab.test", "")).status_code == 200 for q in F) and "Ana" not in "".join(p.read_text() for p in (find.STORE / "members").rglob("*.json"))
 assert K.position({"wide": 12, "down": 0, "x": 0, "px": [1000, 1000]}, 1500, 1000, 150) == {"area_width": 1500, "area_height": 1000, "width": 1000, "height": 1000, "top": 0, "left": 250}, "a smaller area only shrinks it"
+# what the printer refuses never gets as far as a payment (its answers of Dec 31 2026)
+had = len(drafts); assert f(out, piece=j, colour="Black", size="XL").headers["location"].endswith("note=out") and "sold out" in out.get(f"/m/{j}?note=out").text and P(a, "order", piece=j, colour="Black", size="XL", qty=1).status_code == 400 and len(drafts) == had
+two_ = lambda first: one_(place=first, wide=3, down=.5) + one_(place="Back", wide=6, down=0)
+def no(item, prints, **o): r = P(a, "piece", **{**base, "colours": ["Black"], "pics": [SHOT], "item": item, "prints": prints, **o}); return r.status_code == 400 and r.json()["error"]
+tag = {"text": "MINE", "art": pic(400, 200)}; stitch = "Left chest, embroidered"
+assert "by itself" in no("champhoodie", two_(stitch)) and "by itself" in no("heavyhoodie", one_(place=stitch, wide=3, down=.5), label=tag) and "back print" in no("heavytee", two_("Front"), label=tag)
+assert "none of these" in no("uahoodie", one_()) if K.ITEMS["uahoodie"].get("out") else True
+assert K.ITEMS["hoodie"]["label"] == K.ITEMS["crew"]["label"] == "label_inside_dtf" and K.ITEMS["tote"]["printful"] != 641, "641 only goes to Australia"
+# the printer's own answers of Dec 31 2026: hats have no plain front listed, posters lie down, a canvas needs its sides, hoodies start lower
+pl = lambda t, n, w, h, dpi, turn=False: {"variant_printfiles": [{"variant_id": 9, "placements": {t: n}}], "printfiles": [{"printfile_id": n, "width": w, "height": h, "dpi": dpi, "can_rotate": turn}]}
+spot = lambda k, n=0: K.ITEMS[k]["places"][n]
+assert spot("hat")["type"] == "embroidery_front" and K.area(pl("embroidery_front_large", 75, 1650, 600, 300), 9, spot("hat")) == (1200, 525, 300)
+assert K.area(pl("default", 1, 7200, 5400, 300, True), 9, spot("poster")) == (5400, 7200, 300) and K.area(pl("default", 1, 7800, 6600, 300, True), 9, spot("canvas")) == (6600, 7800, 300)
+assert K.area(pl("front", 57, 1500, 1500, 150), 9, spot("tote")) == (1500, 1500, 150) and spot("tote")["area"] == [10, 10]
+sq = {"wide": 11, "down": 0, "x": 0, "px": [1000, 1000]}; assert K.position(sq, 2100, 2100, 150, spot("hoodie")["drop"])["top"] == 450 and K.position(sq, 1800, 1800, 150, spot("uahoodie")["drop"])["top"] == 150
+real = {"hoodie": (14, 14, 12, 16), "champhoodie": (14, 14, 12, 16), "heavyhoodie": (11, 11, 12, 16), "uahoodie": (12, 12, 11.5, 15.3)}
+assert all(spot(k, n)["area"][0] <= z[n * 2] and spot(k, n)["area"][1] + spot(k, n)["drop"] <= z[n * 2 + 1] for k, z in real.items() for n in (0, 1)), "a print would run off the garment"
+src = Image.new("RGB", (160, 200), "#fff"); src.putpixel((0, 100), (255, 0, 0)); o = io.BytesIO(); src.save(o, "PNG"); big = Image.open(io.BytesIO(K.edges(o.getvalue(), K.ITEMS["canvas"]))); assert big.size == (220, 260) and big.getpixel((30, 130)) == big.getpixel((29, 130)) == (255, 0, 0)
 # packed by MLow: it goes to him first, and the slip still carries the buyer's name
 f(out, piece=g, colour="Black", size="L", box="studio"); hook("orders/paid", bought(522, drafts[-1])); assert printed[-1][1]["recipient"]["name"] == "The Studio" and "1 Main" not in json.dumps(printed[-1][1])
 # asking for a price, answering it, and the tray going to the other printer

@@ -1,5 +1,5 @@
 """MLow Graphics Lab server. Serves the studio and runs the engines that cannot run in a browser."""
-import asyncio, functools, io, json, os, re, shutil, subprocess, sys, tempfile, time, uuid
+import asyncio, functools, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
 from urllib.parse import quote
 

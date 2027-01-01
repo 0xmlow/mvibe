@@ -28,31 +28,33 @@ NEVER = "RU BY EC CU IR SY KP".split()                      # the printer does n
 # ---- colours we show, for each printer's own colour names
 MANY = ["White", "Black", "Natural", "Sand", "Ivory", "Bone", "Navy", "Forest", "Forest Green", "Red", "Light Blue", "Athletic Heather", "Sport Grey", "Carbon Grey", "Pepper", "Blue Jean", "Moss", "Berry", "Cream", "Vintage White", "Team Royal", "Maroon", "Light Pink", "Light Steel", "Grey", "Oyster", "Camel", "Khaki", "Pink", "Spruce", "Cranberry", "Royal Blue", "Red Oak", "Vintage Black", "Navy Blazer"]
 DTG, SEW = "Print", "Embroidery"
-P = lambda name, kind, view, w, h, cost=0., price=0, how=DTG, at=(0, 0): {"at": list(at), "name": name, "type": kind, "view": view, "area": [w, h], "cost": cost, "price": price, "how": how}
+# drop: inches to skip at the top of the printer's area, so a hoodie print clears the cords and the hood and lands where the picture shows it.
+P = lambda name, kind, view, w, h, cost=0., price=0, how=DTG, at=(0, 0), drop=0: {**({"drop": drop} if drop else {}), "at": list(at), "name": name, "type": kind, "view": view, "area": [w, h], "cost": cost, "price": price, "how": how}
 # A second side is a second pass through the printer. Embroidery also has a one-time $6.50 set-up at the most, so it is counted in every price.
-BACK = lambda v, h=16: P("Back", "back", v + "-b", 12, h, 5.95, 9)
-STITCH = lambda v: [P("Left chest, embroidered", "embroidery_chest_left", v + "-f", 4, 4, 9.45, 13, SEW, (4.1, .4)), P("Center chest, embroidered", "embroidery_chest_center", v + "-f", 4, 4, 9.45, 13, SEW, (0, .4))]
-top = lambda v, h=16: [P("Front", "default", v + "-f", 12, h), BACK(v), *STITCH(v)]
-CAP = [P("Front, embroidered", "default", "hat-f", 4, 1.75, 6.5, 0, SEW)]
+BACK = lambda v, w=12, h=16, drop=0: P("Back", "back", v + "-b", w, h, 5.95, 9, drop=drop)
+STITCH = lambda v, x, y=1.6: [P("Left chest, embroidered", "embroidery_chest_left", v + "-f", 4, 4, 9.45, 13, SEW, (x, y)), P("Center chest, embroidered", "embroidery_chest_center", v + "-f", 4, 4, 9.45, 13, SEW, (0, y))]
+top = lambda v, x: [P("Front", "default", v + "-f", 12, 16), BACK(v), *STITCH(v, x)]                  # x: how far the left chest is from the middle
+hood = lambda x, w=12, h=11, drop=3: [P("Front", "default", "hoodie-f", w, h, drop=drop), BACK("hoodie", 12, 14, 2), *STITCH("hoodie", x, -.8)]
+CAP = [P("Front, embroidered", "embroidery_front", "hat-f", 4, 1.75, 6.5, 0, SEW)]
 sheet = lambda w, h, **k: {"sheet": True, "places": [P("Whole sheet", "default", "flat", w, h)], **k}
 I = {
-    "tee": dict(group="Clothes", name="Tee", brand="Bella + Canvas", blank="Bella + Canvas 3001", pf=71, price=32, ship="tee", lb=.4, places=top("tee"), label="label_inside"),
-    "heavytee": dict(group="Clothes", name="Heavy tee", brand="Comfort Colors", blank="Comfort Colors 1717", pf=586, price=38, ship="tee", lb=.5, places=top("tee"), label="label_outside"),
-    "champtee": dict(group="Clothes", name="Champion tee", brand="Champion", blank="Champion T105", pf=373, price=48, ship="tee", lb=.5, places=top("tee"), label="label_outside"),
-    "long": dict(group="Clothes", name="Long sleeve tee", brand="Bella + Canvas", blank="Bella + Canvas 3501", pf=356, price=42, ship="tee", lb=.5, places=top("long"), label="label_inside"),
-    "crew": dict(group="Clothes", name="Crewneck", brand="Gildan", blank="Gildan 18000", pf=145, price=46, ship="fleece", lb=1.1, places=top("crew"), label="label_outside"),
-    "champcrew": dict(group="Clothes", name="Champion crewneck", brand="Champion", blank="Champion S149", pf=318, price=88, ship="fleece", lb=1.3, places=top("crew")),
-    "hoodie": dict(group="Clothes", name="Hoodie", brand="Gildan", blank="Gildan 18500", pf=146, price=54, ship="fleece", lb=1.4, places=top("hoodie", 11), label="label_outside"),
-    "heavyhoodie": dict(group="Clothes", name="Heavy hoodie", brand="Bella + Canvas", blank="Bella + Canvas 4719, 10 oz", pf=892, price=76, ship="fleece", lb=1.8, places=top("hoodie", 11), label="label_outside"),
-    "champhoodie": dict(group="Clothes", name="Champion hoodie", brand="Champion", blank="Champion Powerblend S700", pf=842, price=74, ship="fleece", lb=1.5, places=top("hoodie", 11), label="label_outside"),
-    "uahoodie": dict(group="Clothes", name="Under Armour hoodie", brand="Under Armour", blank="Under Armour Rival Fleece", pf=765, price=104, ship="fleece", lb=1.4, places=[P("Front", "default", "hoodie-f", 12, 11), BACK("hoodie")], label="label_outside"),
+    "tee": dict(group="Clothes", name="Tee", brand="Bella + Canvas", blank="Bella + Canvas 3001", pf=71, price=32, ship="tee", lb=.4, places=top("tee", 3.6), label="label_inside"),
+    "heavytee": dict(group="Clothes", name="Heavy tee", brand="Comfort Colors", blank="Comfort Colors 1717", pf=586, price=38, ship="tee", lb=.5, places=top("tee", 4.1), label="label_outside"),
+    "champtee": dict(group="Clothes", name="Champion tee", brand="Champion", blank="Champion T105", pf=373, price=48, ship="tee", lb=.5, places=top("tee", 4.2), label="label_outside"),
+    "long": dict(group="Clothes", name="Long sleeve tee", brand="Bella + Canvas", blank="Bella + Canvas 3501", pf=356, price=42, ship="tee", lb=.5, places=top("long", 4), label="label_inside"),
+    "crew": dict(group="Clothes", name="Crewneck", brand="Gildan", blank="Gildan 18000", pf=145, price=46, ship="fleece", lb=1.1, places=top("crew", 4.9), label="label_inside_dtf"),
+    "champcrew": dict(group="Clothes", name="Champion crewneck", brand="Champion", blank="Champion S149", pf=318, price=88, ship="fleece", lb=1.3, places=top("crew", 4.8)),
+    "hoodie": dict(group="Clothes", name="Hoodie", brand="Gildan", blank="Gildan 18500", pf=146, price=54, ship="fleece", lb=1.4, places=hood(5), label="label_inside_dtf"),
+    "heavyhoodie": dict(group="Clothes", name="Heavy hoodie", brand="Bella + Canvas", blank="Bella + Canvas 4719, 10 oz", pf=892, price=76, ship="fleece", lb=1.8, places=hood(4.1, 11, 10, 1), label="label_outside", alone=True),
+    "champhoodie": dict(group="Clothes", name="Champion hoodie", brand="Champion", blank="Champion Powerblend S700", pf=842, price=74, ship="fleece", lb=1.5, places=hood(4), label="label_outside", alone=True),
+    "uahoodie": dict(group="Clothes", name="Under Armour hoodie", brand="Under Armour", blank="Under Armour Rival Fleece", pf=765, price=104, ship="fleece", lb=1.4, places=[P("Front", "default", "hoodie-f", 12, 11, drop=1), BACK("hoodie", 11.5, 13.3, 2)], label="label_outside"),
     "hat": dict(group="Hats and bags", name="Dad hat", brand="Yupoong", blank="Yupoong 6245CM", pf=206, price=38, ship="hat", lb=.3, places=CAP),
     "adihat": dict(group="Hats and bags", name="Adidas hat", brand="Adidas", blank="Adidas Dad Hat", pf=638, price=56, ship="hat", lb=.3, places=CAP),
-    "tote": dict(group="Hats and bags", name="Tote bag", brand="AS Colour", blank="AS Colour 1001", pf=641, price=34, ship="tote", lb=.5, places=[P("Front", "default", "tote-f", 10, 12), P("Back", "back", "tote-f", 10, 12, 5.95, 9)]),
+    "tote": dict(group="Hats and bags", name="Tote bag", brand="Econscious", blank="Econscious EC8000", pf=367, price=34, ship="tote", lb=.5, places=[P("Front", "default", "tote-f", 10, 10), P("Back", "back", "tote-f", 10, 10, 5.95, 9)]),
     "poster": dict(group="For the wall", name="Poster, 18 x 24 in", blank="Enhanced matte paper", pf=1, size="18″×24″", price=36, ship="poster", lb=.6, **sheet(18, 24)),
     "bigposter": dict(group="For the wall", name="Poster, 24 x 36 in", blank="Enhanced matte paper", pf=1, size="24″×36″", price=48, ship="bigposter", lb=1, **sheet(24, 36)),
     "framed": dict(group="For the wall", name="Framed poster, 18 x 24 in", blank="Matte paper in a wood frame", pf=2, size="18″×24″", price=98, ship="framed", lb=6, **sheet(18, 24, frame=.75)),
-    "canvas": dict(group="For the wall", name="Canvas, 16 x 20 in", blank="Stretched canvas", pf=3, size="16″×20″", price=72, ship="canvas", lb=3, **sheet(16, 20, depth=1)),
+    "canvas": dict(group="For the wall", name="Canvas, 16 x 20 in", blank="Stretched canvas", pf=3, size="16″×20″", price=72, ship="canvas", lb=3, **sheet(16, 20, depth=1, edge=3)),
     "metal": dict(group="For the wall", name="Metal print, 16 x 20 in", blank="Glossy metal", pf=588, size="16″×20″", price=140, ship="metal", lb=4, **sheet(16, 20, depth=.4)),
     "journal": dict(group="Art supplies and desk", name="Hardcover journal", blank="Matte hardcover, 5.75 x 8 in", pf=867, size="8″×5.75″", price=26, ship="book", lb=.8, **sheet(5.75, 8, spine=True)),
     "notebook": dict(group="Art supplies and desk", name="Dotted spiral notebook", blank="Spiral notebook, 5.5 x 8.5 in", pf=474, size="5.5″×8.5″", price=28, ship="book", lb=.7, **sheet(5.5, 8.5, spiral=True)),
@@ -63,7 +65,7 @@ I = {
     "tray": dict(group="For the table", name="Acrylic tray, 11 x 17 in", blank="Clear acrylic with your print inside", ask=1, maker="Printify", printify=780, guide="Printify's page showed 65.77 euros for one, before shipping. Connect a Printify account to see dollars.", lb=5, **sheet(17, 11, photo="tray-f")),
     "pencils": dict(group="Art supplies and desk", name="Art pencil set", blank="Drawing pencils in a printed tin", ask=25, maker="4AllPromos", guide="From $5.85 each at 25, before set-up and shipping (4allpromos.com/product/art-pencil-set).", lb=.4, **sheet(7, 3, photo="tin-f")),
     "sketchset": dict(group="Art supplies and desk", name="Sketch pad and colored pencils", blank="Sketch pad with 10 pencils", ask=50, maker="4AllPromos", guide="From $5.14 each at 50, before set-up and shipping (4allpromos.com/product/artisan-sketch-pad-10-piece-colored-pencil-set).", lb=.6, **sheet(5.5, 8.5, photo="sketch-f")),
-    "silktee": dict(group="Clothes", name="Silk screen tees", brand="Any brand", blank="The shirt you choose", ask=24, maker="Custom Ink", guide="Custom Ink or Scalable Press. Price falls with fewer inks and more shirts.", lb=.5, places=[P("Front", "default", "tee-f", 12, 14, how="Silk screen"), P("Back", "back", "tee-b", 12, 14, how="Silk screen")]),
+    "silktee": dict(group="Clothes", name="Silk screen tees", brand="Any brand", blank="The shirt you choose", ask=24, maker="Custom Ink", guide="Custom Ink or Scalable Press. Price falls with fewer inks and more shirts.", lb=.5, places=[P("Front", "default", "tee-f", 12, 14, how="Silk screen", at=(0, 1.5)), P("Back", "back", "tee-b", 12, 14, how="Silk screen", at=(0, 2.5))]),
 }
 SET = {"note": "Made by server/merchmake.py. Change prices there, not here.", "day": time.strftime("%Y-%m-%d"), "share": .8, "plus": 29, "free": {"boards": 5, "pieces": 5}, "hold": 30, "least": 25,
        "label": {"cost": 2.49, "price": 5},
@@ -75,6 +77,8 @@ SET = {"note": "Made by server/merchmake.py. Change prices there, not here.", "d
        "fee": [.029, .30]}
 
 
+# alone: the printer sews this garment or prints it, never both, so embroidery there goes by itself.
+# label: one printed outside sits at the back of the neck, so the printer refuses it together with a back print.
 def main():
     c = httpx.Client(headers={"User-Agent": "graphics-lab/1.0"}, timeout=30)
     items, bad = {}, []
@@ -86,6 +90,11 @@ def main():
             it |= {"printful": d["pf"], "maker": "Printful"}
             if d.get("size"):
                 it["pfsize"] = d["size"]
+            stock = [x for x in v if any(a["region"] == "US" and a["status"] == "in_stock" for a in x.get("availability_status") or [])]
+            if not stock:                                  # kept, so old pieces still open, but hidden from the shop until the printer has it again
+                it["out"] = True
+                print("SOLD OUT:", d["name"])
+            v = stock or v
             names = {x["color"] for x in v} - {None}
             pick = [n for n in MANY if n in names][:10] or sorted(names)[:8]
             if pick:

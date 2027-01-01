@@ -39,7 +39,7 @@ STUDIO = json.loads(E("LAB_STUDIO_TO") or "null") if E("LAB_STUDIO") == "on" els
 PF, GO = E("LAB_PRINTFUL"), E("LAB_PRINTFUL_GO") == "1"
 on = lambda: bool(M.MODE and E("LAB_MERCH") == "on" and re.fullmatch(r"[a-z0-9-]+\.myshopify\.com", SHOP) and SECRET and TOKEN)
 ID, HANDLE = r"[0-9a-f]{16}", r"[a-z0-9][a-z0-9-]{1,28}[a-z0-9]"
-OPEN = re.compile(rf"/(market|m/{ID}|u/{HANDLE}|embed/{ID}|embed/u/{HANDLE}|api/shop/(order|report|pic/{ID}/\d\.webp|print/{ID}/(a\d|l)/\d{{10}}/[0-9a-f]{{64}}\.png))")
+OPEN = re.compile(rf"/(market|m/{ID}|u/{HANDLE}|embed/{ID}|embed/u/{HANDLE}|api/shop/(order|report|pic/{ID}/\d\.webp|print/{ID}/(a\d|w\d|l)/\d{{10}}/[0-9a-f]{{64}}\.png))")
 TAKEN = {"mlow", "admin", "graphicslab", "graphics-lab", "market", "shop", "help", "support", "n3w", "n3wyorkers", "n3w-yorkers", "blossom"}
 off, day = M.off, 86400
 usd = lambda c: f"${c / 100:.2f}".replace(".00", "")
@@ -153,6 +153,8 @@ async def piece(request, me):
     names, prints = {x["name"]: x for x in k["places"]}, d.get("prints")
     if not isinstance(prints, list) or not 1 <= len(prints) <= len(names) or len({r.get("place") for r in prints}) != len(prints) or any(r.get("place") not in names for r in prints):
         raise Bad("Pick where to print it")
+    if k.get("out"):
+        raise Bad("The printer has none of these left right now. Pick something else.")
     if sum("chest" in names[r["place"]]["type"] or r["place"] == "Front" for r in prints) > 1:
         raise Bad("Pick one thing for the front: a print, or embroidery")
     colours = list(dict.fromkeys(d.get("colours") or []))
@@ -173,6 +175,11 @@ async def piece(request, me):
     label = d.get("label")
     if label and (not k.get("label") or not isinstance(label, dict)):
         raise Bad("This one cannot carry your own label")
+    kinds, sewn = [names[r["place"]]["type"] for r in prints], any(names[r["place"]]["how"] == "Embroidery" for r in prints)
+    if k.get("alone") and sewn and (len(prints) > 1 or label):
+        raise Bad("Embroidery goes by itself on this one, with no other print and no label")
+    if label and k["label"] == "label_outside" and "back" in kinds:
+        raise Bad("On this one your label goes where the back print would be. Pick one of the two.")
     sale = d.get("sale") is True
     M.slow("piece", me["id"], 30, 3600)
     if sale and not plus(me) and sum(x["state"] in ("live", "waiting") for x in await off(mine, me["id"])) >= FREE["pieces"]:
@@ -332,6 +339,27 @@ async def checkout(ref, title, cents, qty, send=None, note=""):
     return url
 
 
+SHELF = {}
+
+
+async def stocked(k, colour, size):
+    """Asks the printer before anybody pays. If the printer does not answer, the order goes ahead and waits on the desk as before."""
+    if k.get("out"):
+        return False
+    if not PF or not k.get("printful"):
+        return True
+    at, L = SHELF.get(k["printful"], (0, None))
+    if time.time() - at > 600:
+        try:
+            L = (await asyncio.wait_for(pf(f"products/{k['printful']}"), 5))["variants"]
+            SHELF[k["printful"]] = (time.time(), L)
+        except Exception as x:
+            print("could not ask about stock:", type(x).__name__, file=sys.stderr)
+            return True
+    v = variant(k, L, colour, size, None)
+    return bool(v and next(x for x in L if x["id"] == v).get("in_stock", True))
+
+
 async def start(d, me, at):
     p = await off(M.read, "m/" + d["piece"]) if re.fullmatch(ID, str(d.get("piece", ""))) else None
     own = bool(me and p and p["owner"] == me["id"])
@@ -346,6 +374,8 @@ async def start(d, me, at):
     ship = post(p["item"], land, qty, box)
     if ship is None:
         raise Bad("That cannot be sent there. Try another box, fewer pieces, or something else.")
+    if not await stocked(k, colour, size):
+        raise Bad("That color and size is sold out at the printer. Try another.")
     note = re.sub(r"\s+", " ", re.sub(r"[<>\x00-\x1f]", " ", str(d.get("note") or ""))).strip()[:200]
     M.slow("order", at, 20, 3600)
     await off(M.daily, "drafts", 500, "The market is very busy today. Please come back tomorrow.")
@@ -457,8 +487,8 @@ async def pf(path, **o):
     return r.json()["result"]
 
 
-def variant(k, L, colour, size):
-    return next(x["id"] for x in L if (not k.get("pfsize") or x["size"] == k["pfsize"]) and (size == "One size" or x["size"] == size) and (len(k["colours"]) < 2 or x["color"] == colour))
+def variant(k, L, colour, size, *none):
+    return next((x["id"] for x in L if (not k.get("pfsize") or x["size"] == k["pfsize"]) and (size == "One size" or x["size"] == size) and (len(k["colours"]) < 2 or x["color"] == colour)), *none)
 
 
 async def sheets(item):
@@ -469,20 +499,37 @@ async def sheets(item):
     return both[0], lambda kind: both[2 if kind.startswith("embroidery") else 1]
 
 
-def area(F, vid, kind):
+def area(F, vid, q):
     """The real print area for one place on one garment, in the printer's dots."""
+    kind, (a, b) = q["type"], q["area"]
     got = next(v for v in F["variant_printfiles"] if v["variant_id"] == vid)["placements"]
-    n = next(got[t] for t in ((kind,) if kind != "default" else ("default", "front", "embroidery_front")) if t in got)
+    if kind == "embroidery_front" and kind not in got and "embroidery_front_large" in got:
+        return round(a * 300), round(b * 300), 300             # the free size on a hat. The printer only lists the larger one, which costs more
+    n = next(got[t] for t in ((kind,) if kind != "default" else ("default", "front")) if t in got)
     f = next(f for f in F["printfiles"] if f["printfile_id"] == n)
-    return f["width"], f["height"], f["dpi"]
+    W, H = f["width"], f["height"]
+    return (H, W, f["dpi"]) if f.get("can_rotate") and (W > H) != (a > b) else (W, H, f["dpi"])     # posters are listed lying down
 
 
-def position(r, W, H, dpi):
+def edges(b, item):
+    """A canvas is folded round its frame, so the picture carries on over the sides as its own mirror image."""
+    im = Image.open(io.BytesIO(b)).convert("RGB")
+    e, o = round(im.width * item["edge"] / item["places"][0]["area"][0]), io.BytesIO()
+    w, h, out = im.width, im.height, Image.new("RGB", (im.width + 2 * e, im.height + 2 * e))
+    for x, fx in ((e - w, 1), (e, 0), (e + w, 1)):
+        for y, fy in ((e - h, 1), (e, 0), (e + h, 1)):
+            t = im.transpose(Image.FLIP_LEFT_RIGHT) if fx else im
+            out.paste(t.transpose(Image.FLIP_TOP_BOTTOM) if fy else t, (x, y))
+    out.save(o, "PNG")
+    return o.getvalue()
+
+
+def position(r, W, H, dpi, drop=0):
     """Keeps the size and height the maker chose, on the printer's own area. Only shrinks if that area is smaller than ours."""
     w, h = r["wide"] * dpi, r["wide"] * dpi * r["px"][1] / r["px"][0]
     z = min(1, W / w, H / h)
     w, h = w * z, h * z
-    return {"area_width": W, "area_height": H, "width": round(w), "height": round(h), "top": round(max(0, min(r["down"] * dpi, H - h))), "left": round(max(0, min((W - w) / 2 + r["x"] * dpi, W - w)))}
+    return {"area_width": W, "area_height": H, "width": round(w), "height": round(h), "top": round(max(0, min((r["down"] + drop) * dpi, H - h))), "left": round(max(0, min((W - w) / 2 + r["x"] * dpi, W - w)))}
 
 
 async def printful(k, d):
@@ -494,16 +541,18 @@ async def printful(k, d):
     for i, r in enumerate(p["prints"]):
         q = place(p, r)
         f = {"type": q["type"], "url": link(p["id"], f"a{i}")}
-        W, H, dpi = area(F(q["type"]), vid, q["type"])
+        (W, H, dpi), e = area(F(q["type"]), vid, q), item.get("edge", 0) * 2
+        if e:
+            f["url"] = link(p["id"], f"w{i}")
         if not item.get("sheet"):
-            f["position"] = position(r, W, H, dpi)
-        elif not item.get("cut") and abs(W / H / (q["area"][0] / q["area"][1]) - 1) > .03:
+            f["position"] = position(r, W, H, dpi, q.get("drop", 0))
+        elif not item.get("cut") and abs(W / H / ((q["area"][0] + e) / (q["area"][1] + e)) - 1) > .03:
             raise RuntimeError(f"the printer wants {W} x {H} for this sheet, so the file needs a look first")
         if q["how"] == "Embroidery":
             f["options"] = [{"id": "auto_thread_color", "value": True}]
         files.append(f)
     if p.get("label"):
-        files.append({"type": item["label"], "url": link(p["id"], "l"), **({"options": [{"id": "template_type", "value": "native"}]} if item["label"] == "label_inside" else {})})
+        files.append({"type": item["label"], "url": link(p["id"], "l"), **({"options": [{"id": "template_type", "value": "native"}]} if item["label"].startswith("label_inside") else {})})
     first = str(a.get("name") or "").split(" ")[0][:40]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2"), "city": a.get("city"), "state_code": a.get("province_code"), "country_code": a.get("country_code"), "zip": a.get("zip"), "phone": a.get("phone"), "email": d.get("email")}
     words = str(d.get("note") or "").strip()[:200] or f"Hi {first or 'there'}. This was made for you when you ordered it. Thank you for giving {p['title']} a home. MLow"
@@ -568,7 +617,7 @@ async def one(request):
     if not p:
         return nope()
     k, note = ITEMS[p["item"]], request.query_params.get("note", "")
-    notes = {"sent": "Thank you. MLow will look at it.", "wrong": "That could not be ordered. Check your choices and try again.", "far": "That cannot be sent there. Try another box, fewer pieces, or something else."}
+    notes = {"sent": "Thank you. MLow will look at it.", "wrong": "That could not be ordered. Check your choices and try again.", "out": "That color and size is sold out at the printer. Try another.", "far": "That cannot be sent there. Try another box, fewer pieces, or something else."}
     hexes = k["colours"]
     pick = "".join(f'<label><input type="radio" name="colour" value="{X(c)}" id="c{n}"{" checked" if n == 0 else ""}><span><i style="background:{hexes[c]}"></i>{X(c)}</span></label>' for n, c in enumerate(p["colours"]))
     sizes = "".join(f'<option value="{X(z)}"{" selected" if z == "L" else ""}>{X(z)}{", " + usd(price(p, z, own)) if k["more"].get(z) else ""}</option>' for z in k["sizes"])
@@ -646,7 +695,10 @@ async def print_file(request):
     i, n, until, sig = (request.path_params[k] for k in ("id", "n", "until", "sig"))
     if not on() or not re.fullmatch(ID, i) or not until.isdigit() or int(until) < time.time() or not hmac.compare_digest(sig.encode(), sign(i, n, until).encode()):
         return Response(status_code=404)
-    b = await off(get, f"{i}-{n}.png") if re.fullmatch(r"a\d|l", n) else None
+    b = await off(get, f"{i}-{n.replace('w', 'a')}.png") if re.fullmatch(r"[aw]\d|l", n) else None
+    if b and n[0] == "w":
+        p = await off(M.read, "m/" + i)
+        b = await off(edges, b, ITEMS[p["item"]]) if p else None
     return Response(b, media_type="image/png", headers={"cache-control": "no-store"}) if b else Response(status_code=404)
 
 
@@ -667,7 +719,7 @@ def form(fn):
             return RedirectResponse(await fn(request, d), 303)
         except (Bad, ValueError, httpx.HTTPError) as e:
             print("order page:", type(e).__name__, str(e)[:160], file=sys.stderr)
-            return RedirectResponse(f"/m/{i}?note={'far' if 'sent there' in str(e) else 'wrong'}", 303)
+            return RedirectResponse(f"/m/{i}?note={'far' if 'sent there' in str(e) else 'out' if 'sold out' in str(e) else 'wrong'}", 303)
     return wrap
 
 
@@ -787,7 +839,7 @@ When it is on its way, mark it sent in Shopify, then run: python market.py sent 
                 vid = variant(t, prod["variants"], next(iter(t["colours"])), "L" if "L" in t["sizes"] else t["sizes"][0])
                 for q in t["places"]:
                     try:
-                        W, H, dpi = area(F(q["type"]), vid, q["type"])
+                        W, H, dpi = area(F(q["type"]), vid, q)
                         print(f"{t['name']:30}{q['name']:28}ours {q['area'][0]} x {q['area'][1]}   theirs {W / dpi:.2f} x {H / dpi:.2f}")
                     except StopIteration:
                         print(f"{t['name']:30}{q['name']:28}the printer lists no area for this place")

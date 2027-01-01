@@ -22,11 +22,11 @@ const weigh=art=>{const s=small(art,90),D=ctx(s).getImageData(0,0,s.width,s.heig
 export const FITS=['Best fit','As big as it goes','Center chest','Small, left chest','Upper back'];
 export function fit(place,art,how='Best fit'){const[W,H]=place.area,a=art.height/art.width,h=/^hoodie-f/.test(place.view),back=/-b$/.test(place.view),big=Math.min(W,H/a);let w=big,down=0,x=0;
   if(place.how==='Embroidery'){w=Math.min(W,H/a)*.96;return{wide:w,down:(H-w*a)/2,x:0}}
-  if(how==='Small, left chest'){w=Math.min(3.5,4/a);return{wide:w,down:h?.1:.6,x:4.1}}
+  if(how==='Small, left chest'){w=Math.min(3.5,4/a);return{wide:w,down:h?.1:2,x:4.1}}
   if(how==='Center chest')w=Math.min(8,8/a,big);
   else if(how==='Upper back')w=Math.min(11,6/a,big);
   else if(how!=='As big as it goes')w=Math.min(a<.5?11:a<1.15?10.5:10,(back?14:13)/a,big);
-  if(h&&how!=='As big as it goes')w=Math.min(w,(H-1.9)/a);const room=H-w*a;down=how==='As big as it goes'?room/2:h?Math.min(1.9+(room-1.9)*.4,4.4):Math.min(room*.4,back?.6:a<.5?2.2:1);
+  if(h&&how!=='As big as it goes')w=Math.min(w,(H-1.9)/a);const room=H-w*a;down=how==='As big as it goes'?room/2:h?Math.min(1.9+(room-1.9)*.4,4.4):Math.min(room*.5,/hoodie/.test(place.view)?.6:/tote/.test(place.view)?1:back?2.2:a<.5?3.6:2.2);
   x=how==='As big as it goes'?0:Math.max(-(W-w)/2,Math.min((W-w)/2,-weigh(art)*w*.6));return{wide:w,down,x}}
 // ---- the pictures
 const soft=(c,n)=>{const s=mk(c.width/n,c.height/n),x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,s.width,s.height);const b=mk(c.width,c.height),y=ctx(b);y.imageSmoothingQuality='high';y.drawImage(s,0,0,b.width,b.height);return b};
