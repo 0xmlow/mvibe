@@ -1,0 +1,428 @@
+[
+ {
+  "id": "peng1",
+  "name": "Peng1",
+  "site": "https://peng1.art/peng1-labs",
+  "about": "Digital and physical art about humans, machines and lost signals. Peng1 Labs is a free workshop for other artists.",
+  "tools": [
+   {
+    "name": "Frame Studio",
+    "kind": "Motion",
+    "about": "Records HTML, SVG and WebGL pieces, OpenSea works or video as MP4 or WebM.",
+    "url": "https://peng1.art/frame-studio/"
+   },
+   {
+    "name": "Pixel Playground",
+    "kind": "Glitch and texture",
+    "about": "Glitches and reworks the pixels of a picture.",
+    "url": "https://peng1.art/Glitch.html"
+   },
+   {
+    "name": "Signal Glitch Lab",
+    "kind": "Glitch and texture",
+    "about": "Live signal damage you paint on with a mask. Saves PNG and WebM.",
+    "url": "https://peng1.art/signal-glitch-lab.html"
+   },
+   {
+    "name": "GlitchSkin",
+    "kind": "Glitch and texture",
+    "about": "Adds surface noise meant to get in the way of AI training and scraping.",
+    "url": "https://peng1.art/GlitchSkin.html"
+   },
+   {
+    "name": "FlexReel",
+    "kind": "Motion",
+    "about": "Stacks several works into one looping reel for walls and sideways TVs.",
+    "url": "https://peng1.art/flexreel.html"
+   },
+   {
+    "name": "FlexFrame",
+    "kind": "Convert and frame",
+    "about": "Frames a work for showing, with its title and artist.",
+    "url": "https://peng1.art/flexframe.html"
+   },
+   {
+    "name": "Image Filters",
+    "kind": "Glitch and texture",
+    "about": "Effects and filters for pictures, in the browser.",
+    "url": "https://peng1.art/Image-Filter-Tool/"
+   },
+   {
+    "name": "Kaleidoscope Animation",
+    "kind": "Motion",
+    "about": "Mirrored motion studies and loops.",
+    "url": "https://peng1.art/kal/"
+   },
+   {
+    "name": "Old Movie Effect",
+    "kind": "Motion",
+    "about": "Makes a picture flicker like old film.",
+    "url": "https://peng1.art/MovieEffect/"
+   },
+   {
+    "name": "Groovy Color Animation",
+    "kind": "Motion",
+    "about": "Moving colour treatments.",
+    "url": "https://peng1.art/Groove/"
+   },
+   {
+    "name": "SVG and Pixel Art Animator",
+    "kind": "Motion",
+    "about": "Simple animation for SVG and pixel art.",
+    "url": "https://peng1.art/SVGANI/"
+   },
+   {
+    "name": "SVG Creator",
+    "kind": "Draw and type",
+    "about": "Makes animated SVG pieces.",
+    "url": "https://peng1.art/animatedsvg2.html"
+   },
+   {
+    "name": "Color Harmony Generator",
+    "kind": "Colour",
+    "about": "Builds palettes from how colours relate.",
+    "url": "https://peng1.art/chg/"
+   },
+   {
+    "name": "SVG to PNG",
+    "kind": "Convert and frame",
+    "about": "Turns SVG files into PNG.",
+    "url": "https://peng1.art/svgconverter.html"
+   },
+   {
+    "name": "PNG and JPG to WebP",
+    "kind": "Convert and frame",
+    "about": "Smaller files for the web.",
+    "url": "https://peng1.art/webp/"
+   },
+   {
+    "name": "WebP to PNG",
+    "kind": "Convert and frame",
+    "about": "Runs in the browser, with no upload.",
+    "url": "https://peng1.art/webp-to-png.html"
+   },
+   {
+    "name": "AVIF to PNG",
+    "kind": "Convert and frame",
+    "about": "Opens AVIF pictures as PNG.",
+    "url": "https://peng1.art/aviftopng/"
+   },
+   {
+    "name": "Holder Allowlist Export",
+    "kind": "Onchain",
+    "about": "Combines the holders of up to five OpenSea collections into one list.",
+    "url": "https://peng1.art/nft-holder-export/"
+   },
+   {
+    "name": "Collection Inspector",
+    "kind": "Onchain",
+    "about": "Looks at the token data, metadata and contract of a collection.",
+    "url": "https://peng1.art/tools/collection-inspector/"
+   },
+   {
+    "name": "Update TokenURI and Metadata",
+    "kind": "Onchain",
+    "about": "How to point a token at new metadata.",
+    "url": "https://peng1.art/MetadataUpdate/",
+    "tag": "Guide"
+   },
+   {
+    "name": "Contract Interactions",
+    "kind": "Onchain",
+    "about": "Minting, royalties and provenance, explained for artists.",
+    "url": "https://peng1.art/Blockchain-Contract-Interactions/",
+    "tag": "Guide"
+   },
+   {
+    "name": "Free Software Alternatives",
+    "kind": "Lists and learning",
+    "about": "Free and open source swaps for costly art software.",
+    "url": "https://peng1.art/Alts/",
+    "tag": "List"
+   }
+  ]
+ },
+ {
+  "id": "diid",
+  "name": "DIID",
+  "site": "https://diid.art/",
+  "about": "A compressionist who makes art fully onchain. Makes tools with CADA, the Center for the Advancement of Digital Art.",
+  "tools": [
+   {
+    "name": "Diither",
+    "kind": "Glitch and texture",
+    "about": "Dithers pictures and video, and makes the files much smaller. Does many at once.",
+    "url": "https://dither.diid.art/"
+   },
+   {
+    "name": "Efficax",
+    "kind": "Onchain",
+    "about": "Mints art fully onchain through a Manifold creator contract, for less.",
+    "url": "https://efficax.diid.art/",
+    "tag": "Needs a wallet"
+   }
+  ]
+ },
+ {
+  "id": "ella",
+  "name": "Ella Whit",
+  "site": "https://x.com/bright_lightart",
+  "about": "Also known as @bright_lightart.",
+  "tools": [
+   {
+    "name": "GEOM ASCII Generator",
+    "kind": "Glitch and texture",
+    "about": "Turns a picture into layered, coloured characters, up to five layers deep.",
+    "url": "https://ascii-art-generator-sigma.vercel.app/"
+   }
+  ]
+ },
+ {
+  "id": "maning",
+  "name": "Maning",
+  "site": "https://maning.art/",
+  "about": "Artist with a small tools lab on their own site.",
+  "tools": [
+   {
+    "name": "Base64 SVG Converter",
+    "kind": "Onchain",
+    "about": "Turns files into Base64, data links, SVG or hex, ready for a contract.",
+    "url": "https://maning.art/assets/maning-tools/base64-svg-converter/"
+   }
+  ]
+ },
+ {
+  "id": "amadon",
+  "name": "Patrick Amadon",
+  "site": "https://www.patrickamadon.com/",
+  "about": "Digital artist working in glitch and digital disobedience.",
+  "tools": [
+   {
+    "name": "The Noise Project",
+    "kind": "Glitch and texture",
+    "about": "Glitch noise given to everyone as CC0. Some of it is already inside MOSH LAB here.",
+    "url": "https://www.patrickamadon.com/"
+   }
+  ]
+ },
+ {
+  "id": "jack",
+  "name": "Olivia Jack",
+  "site": "https://ojack.xyz/",
+  "about": "Artist and programmer.",
+  "tools": [
+   {
+    "name": "Hydra",
+    "kind": "Code",
+    "about": "Live coded video synthesis. Change a line and the picture moves.",
+    "url": "https://hydra.ojack.xyz/",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "gysin",
+  "name": "Andreas Gysin",
+  "site": "https://ertdfgcvb.xyz/",
+  "about": "Design and code from Lugano, Switzerland.",
+  "tools": [
+   {
+    "name": "Play",
+    "kind": "Code",
+    "about": "A live code room for moving pictures made only of text.",
+    "url": "https://play.ertdfgcvb.xyz/",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "lotvonen",
+  "name": "Heikki Lotvonen",
+  "site": "https://blog.glyphdrawing.club/",
+  "about": "Writes about and makes text art.",
+  "tools": [
+   {
+    "name": "Glyph Drawing Club",
+    "kind": "Draw and type",
+    "about": "Draw with letters and symbols from any font.",
+    "url": "https://glyphdrawing.club/"
+   }
+  ]
+ },
+ {
+  "id": "nijhoff",
+  "name": "Reinder Nijhoff",
+  "site": "https://reindernijhoff.net/",
+  "about": "Creative coder.",
+  "tools": [
+   {
+    "name": "Turtletoy",
+    "kind": "Code",
+    "about": "Write a little code, get line art ready for a pen plotter.",
+    "url": "https://turtletoy.net/",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "kiel",
+  "name": "Kiel M.",
+  "site": "https://www.kielm.com/",
+  "about": "Designer known for letters that move.",
+  "tools": [
+   {
+    "name": "Space Type Generator",
+    "kind": "Draw and type",
+    "about": "Type your words and watch them wrap, wave and spin.",
+    "url": "https://spacetypegenerator.com/"
+   }
+  ]
+ },
+ {
+  "id": "custer",
+  "name": "Grant Custer",
+  "site": "https://grantcuster.com/",
+  "about": "Designer and engineer.",
+  "tools": [
+   {
+    "name": "Constraint Systems",
+    "kind": "Draw and type",
+    "about": "38 odd little editors for pictures and text. Slice, flow, fracture and tile.",
+    "url": "https://constraint.systems/"
+   }
+  ]
+ },
+ {
+  "id": "turner",
+  "name": "Felix Turner",
+  "site": "https://www.airtightinteractive.com/",
+  "about": "Airtight Interactive, with Neu Interactive.",
+  "tools": [
+   {
+    "name": "Mosh-Pro",
+    "kind": "Glitch and texture",
+    "about": "75 live effects for pictures, video and GIFs. Free to use in the browser, with a paid version.",
+    "url": "https://photomosh.com/",
+    "tag": "Free and paid"
+   }
+  ]
+ },
+ {
+  "id": "vishnevsky",
+  "name": "Yuri Vishnevsky",
+  "site": "https://yuriv.com/",
+  "about": "Silk has sound by Mat Jarvis.",
+  "tools": [
+   {
+    "name": "Silk",
+    "kind": "Draw and type",
+    "about": "Draw with flowing, mirrored light.",
+    "url": "https://weavesilk.com/"
+   }
+  ]
+ },
+ {
+  "id": "asendorf",
+  "name": "Kim Asendorf",
+  "site": "https://kimasendorf.com/",
+  "about": "Artist whose pixel sorting script spread a whole look.",
+  "tools": [
+   {
+    "name": "ASDF Pixel Sort",
+    "kind": "Code",
+    "about": "The pixel sorting script, open for anyone. Runs in Processing.",
+    "url": "https://github.com/kimasendorf/ASDFPixelSort",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "mccarthy",
+  "name": "Lauren Lee McCarthy",
+  "site": "https://lauren-mccarthy.com/",
+  "about": "Artist who started p5.js in 2013. A community looks after it now.",
+  "tools": [
+   {
+    "name": "p5.js Editor",
+    "kind": "Code",
+    "about": "Learn to draw with code, right in the browser.",
+    "url": "https://editor.p5js.org/",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "vivo",
+  "name": "Patricio Gonzalez Vivo",
+  "site": "https://patriciogonzalezvivo.com/",
+  "about": "New media artist working in oil paint and code.",
+  "tools": [
+   {
+    "name": "The Book of Shaders",
+    "kind": "Lists and learning",
+    "about": "A gentle, step by step way into shaders. Made with Jen Lowe.",
+    "url": "https://thebookofshaders.com/",
+    "tag": "Guide"
+   }
+  ]
+ },
+ {
+  "id": "deslauriers",
+  "name": "Matt DesLauriers",
+  "site": "https://github.com/mattdesl",
+  "about": "Generative artist. The riso colours and GIF maker are already inside this lab.",
+  "tools": [
+   {
+    "name": "canvas-sketch",
+    "kind": "Code",
+    "about": "A frame for making generative art, sized for print.",
+    "url": "https://github.com/mattdesl/canvas-sketch",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "textmode",
+  "name": "humanbydefinition",
+  "site": "https://code.textmode.art/",
+  "about": "Maker of textmode.js.",
+  "tools": [
+   {
+    "name": "textmode.js",
+    "kind": "Code",
+    "about": "Real-time ASCII art on the web.",
+    "url": "https://code.textmode.art/",
+    "tag": "Some code"
+   }
+  ]
+ },
+ {
+  "id": "ledoux",
+  "name": "Adam Le Doux",
+  "site": "https://ledoux.itch.io/",
+  "about": "Maker of small games.",
+  "tools": [
+   {
+    "name": "Bitsy",
+    "kind": "Draw and type",
+    "about": "Make a tiny game, world or story, no code needed.",
+    "url": "https://ledoux.itch.io/bitsy"
+   }
+  ]
+ },
+ {
+  "id": "pipkin",
+  "name": "Everest Pipkin",
+  "site": "https://tinytools.directory/",
+  "about": "Keeps a careful list of small and strange tools.",
+  "tools": [
+   {
+    "name": "Tiny Tools Directory",
+    "kind": "Lists and learning",
+    "about": "A big, well kept list of free and experimental tools. A good next stop.",
+    "url": "https://tinytools.directory/",
+    "tag": "List"
+   }
+  ]
+ }
+]

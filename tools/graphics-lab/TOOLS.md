@@ -72,3 +72,30 @@ N3W Redacted and N3W Skyline are drawn on Anton, which is OFL. Art made with the
 - **OpenMoji:** share-alike, so changed versions must carry the same license.
 - **Game-icons:** credit required.
 - **Nutlope LogoCreator, p5.variableFont:** no license file found.
+
+## By Artists, For Artists
+
+The Artists page links to tools other artists and makers run on their own sites. Nothing is copied in. Each link was opened on January 1, 2027. The list is `web/makers.json`, the page is `web/makers.js`.
+
+| Maker | Tools |
+|---|---|
+| [Peng1](https://peng1.art/peng1-labs) | [Frame Studio](https://peng1.art/frame-studio/), [Pixel Playground](https://peng1.art/Glitch.html), [Signal Glitch Lab](https://peng1.art/signal-glitch-lab.html), [GlitchSkin](https://peng1.art/GlitchSkin.html), [FlexReel](https://peng1.art/flexreel.html), [FlexFrame](https://peng1.art/flexframe.html), [Image Filters](https://peng1.art/Image-Filter-Tool/), [Kaleidoscope Animation](https://peng1.art/kal/), [Old Movie Effect](https://peng1.art/MovieEffect/), [Groovy Color Animation](https://peng1.art/Groove/), [SVG and Pixel Art Animator](https://peng1.art/SVGANI/), [SVG Creator](https://peng1.art/animatedsvg2.html), [Color Harmony Generator](https://peng1.art/chg/), [SVG to PNG](https://peng1.art/svgconverter.html), [PNG and JPG to WebP](https://peng1.art/webp/), [WebP to PNG](https://peng1.art/webp-to-png.html), [AVIF to PNG](https://peng1.art/aviftopng/), [Holder Allowlist Export](https://peng1.art/nft-holder-export/), [Collection Inspector](https://peng1.art/tools/collection-inspector/), [Update TokenURI and Metadata](https://peng1.art/MetadataUpdate/), [Contract Interactions](https://peng1.art/Blockchain-Contract-Interactions/), [Free Software Alternatives](https://peng1.art/Alts/) |
+| [DIID](https://diid.art/) | [Diither](https://dither.diid.art/), [Efficax](https://efficax.diid.art/) |
+| [Ella Whit](https://x.com/bright_lightart) | [GEOM ASCII Generator](https://ascii-art-generator-sigma.vercel.app/) |
+| [Maning](https://maning.art/) | [Base64 SVG Converter](https://maning.art/assets/maning-tools/base64-svg-converter/) |
+| [Patrick Amadon](https://www.patrickamadon.com/) | [The Noise Project](https://www.patrickamadon.com/) |
+| [Olivia Jack](https://ojack.xyz/) | [Hydra](https://hydra.ojack.xyz/) |
+| [Andreas Gysin](https://ertdfgcvb.xyz/) | [Play](https://play.ertdfgcvb.xyz/) |
+| [Heikki Lotvonen](https://blog.glyphdrawing.club/) | [Glyph Drawing Club](https://glyphdrawing.club/) |
+| [Reinder Nijhoff](https://reindernijhoff.net/) | [Turtletoy](https://turtletoy.net/) |
+| [Kiel M.](https://www.kielm.com/) | [Space Type Generator](https://spacetypegenerator.com/) |
+| [Grant Custer](https://grantcuster.com/) | [Constraint Systems](https://constraint.systems/) |
+| [Felix Turner](https://www.airtightinteractive.com/) | [Mosh-Pro](https://photomosh.com/) |
+| [Yuri Vishnevsky](https://yuriv.com/) | [Silk](https://weavesilk.com/) |
+| [Kim Asendorf](https://kimasendorf.com/) | [ASDF Pixel Sort](https://github.com/kimasendorf/ASDFPixelSort) |
+| [Lauren Lee McCarthy](https://lauren-mccarthy.com/) | [p5.js Editor](https://editor.p5js.org/) |
+| [Patricio Gonzalez Vivo](https://patriciogonzalezvivo.com/) | [The Book of Shaders](https://thebookofshaders.com/) |
+| [Matt DesLauriers](https://github.com/mattdesl) | [canvas-sketch](https://github.com/mattdesl/canvas-sketch) |
+| [humanbydefinition](https://code.textmode.art/) | [textmode.js](https://code.textmode.art/) |
+| [Adam Le Doux](https://ledoux.itch.io/) | [Bitsy](https://ledoux.itch.io/bitsy) |
+| [Everest Pipkin](https://tinytools.directory/) | [Tiny Tools Directory](https://tinytools.directory/) |
